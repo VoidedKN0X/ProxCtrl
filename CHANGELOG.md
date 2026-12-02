@@ -4,6 +4,14 @@ What changed in each ProxCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.14.3 (2026-12-03)
+
+Built and checked by CI only: nothing in this release had been run on a phone when it was published.
+
+### Fixed
+
+- **Text in the cards no longer touches the edge.** The filled cards, such as the Memory and Root disk tiles on the Overview, had space above and below their contents but none on the left and right, so labels, numbers and rows sat right against the card's rounded edge. Every card now keeps 16dp of space on each side, like the design.
+
 ## v1.14.2 (2026-12-03)
 
 Built and checked by CI only: nothing in this release had been run on a phone when it was published.
