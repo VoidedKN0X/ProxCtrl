@@ -342,7 +342,7 @@ private fun NodeDetails(node: NodeEntry, status: NodeStatus, rrd: List<RrdPoint>
 /** The CPU history as small bars on the hero card; the latest few are drawn solid. */
 @Composable
 private fun CpuBars(values: List<Double?>) {
-    val ink = CtrlColors.OnAccent
+    val ink = CtrlColors.Text
     Canvas(Modifier.fillMaxWidth().height(34.dp)) {
         val n = values.size
         val gap = 4.dp.toPx()

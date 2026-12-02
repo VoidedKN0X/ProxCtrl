@@ -4,6 +4,14 @@ What changed in each ProxCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.12.1 (2026-12-02)
+
+Built and checked by CI only: not yet run on a phone when it was published.
+
+### Fixed
+
+- **The CPU history bars under the Overview ring are visible again.** They were still drawn in the dark colour meant for the old coloured card, so on the black background they disappeared; they're now white (black in light mode).
+
 ## v1.12.0 (2026-12-02)
 
 Built and checked by CI only: nothing in this release had been run on a phone when it was published.
