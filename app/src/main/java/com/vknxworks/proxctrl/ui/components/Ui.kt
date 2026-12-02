@@ -1,5 +1,6 @@
 package com.vknxworks.proxctrl.ui.components
 
+import com.vknxworks.proxctrl.ui.theme.pulseBackground
 import com.vknxworks.proxctrl.ui.theme.PulseColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -92,7 +93,7 @@ fun ScreenTopBar(
     Row(
         Modifier
             .fillMaxWidth()
-            .background(CtrlColors.Background)
+            .pulseBackground()
             .statusBarsPadding()
             .heightIn(min = 64.dp)
             .padding(start = Gutter, end = 12.dp, top = 8.dp, bottom = 8.dp),

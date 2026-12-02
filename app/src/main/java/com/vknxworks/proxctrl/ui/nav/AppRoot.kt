@@ -1,5 +1,6 @@
 package com.vknxworks.proxctrl.ui.nav
 
+import com.vknxworks.proxctrl.ui.theme.pulseBackground
 import com.vknxworks.proxctrl.ui.theme.PulseStatusBar
 import com.vknxworks.proxctrl.ui.theme.pulseGlow
 import com.vknxworks.proxctrl.ui.theme.LocalCtrlColors
@@ -94,7 +95,7 @@ import com.vknxworks.proxctrl.ui.tasks.TasksScreen
 fun AppRoot() {
     val c = LocalContext.current.container
     val servers by c.sessions.servers.collectAsStateWithLifecycle()
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent) {
         if (servers.isEmpty()) {
             // First start (or every server removed): setup fills the screen, no tabs.
             SetupScreen(onDone = {}, onCancel = null)
@@ -173,7 +174,7 @@ private fun MainScaffold() {
                 // Tablets, unfolded foldables and landscape: a side rail.
                 Row(Modifier.fillMaxSize()) {
                     if (!inConsole) NavigationRail(
-                        containerColor = CtrlColors.Background,
+                        containerColor = androidx.compose.ui.graphics.Color.Transparent,
                         modifier = Modifier.fillMaxHeight().statusBarsPadding(),
                     ) {
                         Spacer(Modifier.weight(1f))

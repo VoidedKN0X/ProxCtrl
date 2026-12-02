@@ -1,5 +1,6 @@
 package com.vknxworks.proxctrl.ui.storage
 
+import com.vknxworks.proxctrl.ui.theme.pulseBackground
 import com.vknxworks.proxctrl.ui.components.CtrlMenuItem
 import com.vknxworks.proxctrl.ui.components.CtrlExposedDropdownMenu
 import com.vknxworks.proxctrl.ui.theme.isSystemDark
@@ -153,7 +154,7 @@ private fun ShareIsoScreen(uri: Uri?, onClose: () -> Unit) {
     Column(
         Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .pulseBackground()
             .statusBarsPadding()
             .navigationBarsPadding()
             .imePadding()

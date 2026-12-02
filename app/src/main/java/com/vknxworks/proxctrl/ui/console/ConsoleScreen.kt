@@ -1,5 +1,6 @@
 package com.vknxworks.proxctrl.ui.console
 
+import com.vknxworks.proxctrl.ui.theme.pulseBackground
 import androidx.activity.enableEdgeToEdge
 import com.vknxworks.proxctrl.ui.theme.isSystemDark
 import com.vknxworks.proxctrl.ui.components.CtrlSecondaryButton
@@ -506,7 +507,7 @@ fun ConsoleScreen(target: ConsoleTarget, title: String) {
         }
     }
 
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()) {
+    Column(Modifier.fillMaxSize().pulseBackground().imePadding()) {
         // Compact bar: back, title, and tools.
         Row(
             Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 4.dp),
