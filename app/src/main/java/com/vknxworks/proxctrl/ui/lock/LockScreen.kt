@@ -95,7 +95,7 @@ fun LockScreen(activity: FragmentActivity) {
     val state by AppLock.state.collectAsStateWithLifecycle()
     // Back leaves the app instead of reaching the screens behind the lock.
     BackHandler { activity.moveTaskToBack(true) }
-    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent) {
+    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground) {
         if (state == AppLock.State.LOCKED) {
             if (AppLock.legacy) LegacyLockedScreen(activity) else PinLockScreen(activity)
         }
@@ -575,7 +575,7 @@ private fun PinPadScreen(
 ) {
     ShieldScreen(sensitiveData = true)
     val haptics = LocalHapticFeedback.current
-    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent) {
+    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground) {
         Column(
             Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 32.dp, vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,

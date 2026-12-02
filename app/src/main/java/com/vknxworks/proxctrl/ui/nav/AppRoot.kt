@@ -95,7 +95,7 @@ import com.vknxworks.proxctrl.ui.tasks.TasksScreen
 fun AppRoot() {
     val c = LocalContext.current.container
     val servers by c.sessions.servers.collectAsStateWithLifecycle()
-    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent) {
+    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground) {
         if (servers.isEmpty()) {
             // First start (or every server removed): setup fills the screen, no tabs.
             SetupScreen(onDone = {}, onCancel = null)
@@ -174,7 +174,7 @@ private fun MainScaffold() {
                 // Tablets, unfolded foldables and landscape: a side rail.
                 Row(Modifier.fillMaxSize()) {
                     if (!inConsole) NavigationRail(
-                        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                        containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.fillMaxHeight().statusBarsPadding(),
                     ) {
                         Spacer(Modifier.weight(1f))
