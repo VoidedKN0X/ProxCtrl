@@ -1,5 +1,6 @@
 package com.vknxworks.proxctrl.ui.overview
 
+import com.vknxworks.proxctrl.ui.theme.CtrlHeroRing
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
@@ -254,17 +255,23 @@ private fun NodeDetails(node: NodeEntry, status: NodeStatus, rrd: List<RrdPoint>
     val cpus = status.cpus.takeIf { it > 0 } ?: node.maxcpu.toInt()
     val cpuHistory = rrd.takeLast(24).map { p -> p.values["cpu"] }
     CtrlHeroCard(onClick = onClick) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.signal_cpu_load).uppercase(), style = CtrlType.Label.copy(fontWeight = FontWeight.SemiBold), modifier = Modifier.weight(1f))
-            if (cpus > 0) Text(stringResource(R.string.signal_threads, cpus).uppercase(), style = CtrlType.Label.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.sp))
+        // Pulse: the CPU load as one glowing ring, the number inside, the thread count under it.
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            CtrlHeroRing(status.cpu.toFloat()) {
+                Text(
+                    buildAnnotatedString {
+                        append(percent(status.cpu).toString())
+                        withStyle(SpanStyle(fontSize = 28.sp, letterSpacing = 0.sp)) { append("%") }
+                    },
+                    style = CtrlType.BigNumber,
+                    maxLines = 1,
+                )
+                Text(stringResource(R.string.signal_cpu_load), style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Muted, maxLines = 1)
+            }
+            if (cpus > 0) {
+                Text(stringResource(R.string.signal_threads, cpus), style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Muted, modifier = Modifier.padding(top = 8.dp))
+            }
         }
-        Text(
-            buildAnnotatedString {
-                append(percent(status.cpu).toString())
-                withStyle(SpanStyle(fontSize = 28.sp, letterSpacing = 0.sp)) { append("%") }
-            },
-            style = CtrlType.BigNumber,
-        )
         if (cpuHistory.count { it != null } >= 2) CpuBars(cpuHistory)
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {

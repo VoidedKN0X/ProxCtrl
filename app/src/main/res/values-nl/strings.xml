@@ -1412,4 +1412,7 @@
     <string name="pin_reset_prompt_title">App-vergrendeling van ProxCtrl resetten</string>
     <string name="pin_reset_prompt_subtitle">Bevestig met de schermvergrendeling van je telefoon dat jij het bent</string>
     <string name="pin_reset_prompt_failed">De schermvergrendeling kon niet getoond worden</string>
+    <string name="pulse_appearance">Weergave</string>
+    <string name="pulse_wallpaper">Kleur uit je achtergrond</string>
+    <string name="pulse_wallpaper_subtitle">Gebruik de kleur van je achtergrond als accentkleur in plaats van die van de app</string>
 </resources>

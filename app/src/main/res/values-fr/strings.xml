@@ -1485,4 +1485,7 @@
     <string name="pin_reset_prompt_title">Réinitialiser le verrouillage de ProxCtrl</string>
     <string name="pin_reset_prompt_subtitle">Utilisez le verrouillage d’écran de votre téléphone pour confirmer votre identité</string>
     <string name="pin_reset_prompt_failed">Impossible d’afficher le verrouillage d’écran</string>
+    <string name="pulse_appearance">Apparence</string>
+    <string name="pulse_wallpaper">Couleur du fond d\'écran</string>
+    <string name="pulse_wallpaper_subtitle">Utiliser la couleur de votre fond d\'écran comme couleur d\'accent au lieu de celle de l\'app</string>
 </resources>
