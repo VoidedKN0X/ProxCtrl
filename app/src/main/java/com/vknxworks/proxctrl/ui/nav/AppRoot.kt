@@ -1,4 +1,5 @@
 package com.vknxworks.proxctrl.ui.nav
+import com.vknxworks.proxctrl.ui.theme.islandSource
 
 import com.vknxworks.proxctrl.ui.theme.pulseBackground
 import com.vknxworks.proxctrl.ui.theme.PulseStatusBar
@@ -257,7 +258,7 @@ private fun PhoneLayout(
 
 @Composable
 private fun AppNavHost(navController: NavHostController) {
-    NavHost(navController, startDestination = OverviewRoute) {
+    NavHost(navController, startDestination = OverviewRoute, modifier = Modifier.islandSource()) {
         tasksDestinations()
         createDestinations()
         guestDestinations()
