@@ -107,9 +107,12 @@ private fun GuestTitle(g: Guest, modifier: Modifier = Modifier) {
             color = CtrlColors.Muted,
         )
         Spacer(Modifier.width(8.dp))
+        // Easter egg: guest 1337 is elite, so its name is drawn in hacker green.
         Text(
             g.name.ifBlank { "—" },
             style = MaterialTheme.typography.titleMedium,
+            color = if (g.vmid == 1337) Color(0xFF39FF14) else Color.Unspecified,
+            fontFamily = if (g.vmid == 1337) androidx.compose.ui.text.font.FontFamily.Monospace else null,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
