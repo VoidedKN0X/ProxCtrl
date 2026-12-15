@@ -1,4 +1,5 @@
 package com.vknxworks.proxctrl.ui.console
+import com.vknxworks.proxctrl.ui.components.NoAutofill
 
 import com.vknxworks.proxctrl.ui.theme.pulseBackground
 import androidx.activity.enableEdgeToEdge
@@ -566,6 +567,7 @@ fun ConsoleScreen(target: ConsoleTarget, title: String) {
                     consoleBounds = listOf(pos.x.toInt(), pos.y.toInt(), coords.size.width, coords.size.height)
                 },
             )
+            NoAutofill() // What's typed into the console (passwords included) is never offered to a password manager.
             BasicTextField(
                 value = input,
                 onValueChange = ::onInput,

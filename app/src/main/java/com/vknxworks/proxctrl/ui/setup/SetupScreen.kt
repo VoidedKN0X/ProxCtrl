@@ -1,4 +1,5 @@
 package com.vknxworks.proxctrl.ui.setup
+import com.vknxworks.proxctrl.ui.components.NoAutofill
 
 import com.vknxworks.proxctrl.ui.components.CtrlTextField
 import androidx.compose.foundation.layout.Arrangement
@@ -400,6 +401,7 @@ fun SetupScreen(editId: String? = null, onDone: () -> Unit, onCancel: (() -> Uni
                             )
                         }
                     }
+                    NoAutofill(enabled = method == AuthMethod.TOKEN) // A token isn't a login to save in a password manager.
                     val secretTransform = if (showSecret) VisualTransformation.None else PasswordVisualTransformation()
 
                     when (method) {

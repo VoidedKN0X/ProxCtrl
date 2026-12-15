@@ -35,14 +35,26 @@ import com.vknxworks.proxctrl.ui.components.LocalAppCovered
 
 /** A FragmentActivity (not just a ComponentActivity) because the fingerprint prompt needs one. */
 class MainActivity : FragmentActivity() {
+    private val handledIntents = HandledIntents()
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        handledIntents.save(outState)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Debug builds only (QA on a phone with a password manager): no autofill pop-ups over the test's fields.
+        // Release builds keep the normal autofill behaviour.
+        if (BuildConfig.DEBUG) window.decorView.importantForAutofill = android.view.View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
         // Secure from the first frame (the lock is still being checked); lifted below once it's known.
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         isSystemDark().let { dark -> enableEdgeToEdge(statusBarStyle = signalBarStyle(dark), navigationBarStyle = signalBarStyle(dark)) }
         // A link like proxctrl://guest/103; not again when the activity is recreated (rotation).
-        if (savedInstanceState == null) handleLink(intent)
+        if (handledIntents.shouldTake(savedInstanceState, intent)) {
+            handledIntents.taken(intent)
+            handleLink(intent)
+        }
         val c = container
         AppLock.attach(this, c)
         setContent {
@@ -109,6 +121,7 @@ class MainActivity : FragmentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        handledIntents.taken(intent)
         setIntent(intent)
         handleLink(intent)
     }

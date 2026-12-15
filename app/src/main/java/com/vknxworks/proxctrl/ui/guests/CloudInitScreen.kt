@@ -1,4 +1,5 @@
 package com.vknxworks.proxctrl.ui.guests
+import com.vknxworks.proxctrl.ui.components.NoAutofill
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -263,6 +264,7 @@ private fun CiEditDialog(edit: CiEdit, onDismiss: () -> Unit, onSave: (String) -
         title = { Text(edit.label) },
         text = {
             Column {
+                NoAutofill(enabled = edit.secret) // A guest's cloud-init secret isn't a login to save in a password manager.
                 CtrlTextField(
                     value = text,
                     onValueChange = { text = it },

@@ -1,4 +1,5 @@
 package com.vknxworks.proxctrl.ui.guests
+import com.vknxworks.proxctrl.ui.components.NoAutofill
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -292,6 +293,7 @@ fun CreateLxcScreen() {
             }
             2 -> {
                 WizardHint(stringResource(R.string.create_login_hint))
+                NoAutofill() // The new container's password isn't a login to save in a password manager.
                 WizardField(
                     value = password,
                     onValueChange = { password = it; passwordTyped = it.isNotEmpty() },
