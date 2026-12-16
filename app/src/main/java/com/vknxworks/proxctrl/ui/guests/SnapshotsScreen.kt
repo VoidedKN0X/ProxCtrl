@@ -1,5 +1,6 @@
 package com.vknxworks.proxctrl.ui.guests
 
+import androidx.compose.ui.text.style.TextOverflow
 import com.vknxworks.proxctrl.ui.components.CtrlMenuItem
 import com.vknxworks.proxctrl.ui.components.CtrlDropdownMenu
 import com.vknxworks.proxctrl.ui.components.CtrlDialog
@@ -309,7 +310,7 @@ private fun SnapshotRow(
                 listOfNotNull(s.time?.let(::formatDateTime), s.description.takeIf { it.isNotBlank() }).joinToString("\n")
             }
             if (sub.isNotBlank()) {
-                Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 4)
+                Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 4, overflow = TextOverflow.Ellipsis)
             }
             if (s.withRam) {
                 AssistChip(

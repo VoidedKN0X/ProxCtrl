@@ -264,9 +264,9 @@ private fun NodeDetails(node: NodeEntry, status: NodeStatus, rrd: List<RrdPoint>
                         withStyle(SpanStyle(fontSize = 28.sp, letterSpacing = 0.sp)) { append("%") }
                     },
                     style = CtrlType.BigNumber,
-                    maxLines = 1,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = CtrlType.BigNumber.fontSize * 0.6f, maxFontSize = CtrlType.BigNumber.fontSize, stepSize = 1.sp),
                 )
-                Text(stringResource(R.string.signal_cpu_load), style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Muted, maxLines = 1)
+                Text(stringResource(R.string.signal_cpu_load), style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (cpus > 0) {
                 Text(stringResource(R.string.signal_threads, cpus), style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Muted, modifier = Modifier.padding(top = 8.dp))
@@ -372,7 +372,7 @@ private fun StatCard(label: String, used: String, total: String, fraction: Doubl
                     withStyle(SpanStyle(fontSize = 13.sp, color = CtrlColors.Muted, letterSpacing = 0.sp)) { append(" / $total") }
                 },
                 style = CtrlType.Readout.copy(fontSize = 22.sp),
-                maxLines = 2,
+                maxLines = 2, overflow = TextOverflow.Ellipsis,
             )
             UsageBar(fraction, color)
         }

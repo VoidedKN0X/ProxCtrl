@@ -1,5 +1,6 @@
 package com.vknxworks.proxctrl.ui.guests
 
+import androidx.compose.ui.text.style.TextOverflow
 import com.vknxworks.proxctrl.ui.components.CtrlDialog
 import com.vknxworks.proxctrl.ui.components.CtrlSecondaryButton
 import android.content.Context
@@ -82,7 +83,7 @@ fun BulkActionRow(onAction: (PowerAction) -> Unit) {
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Icon(action.icon(), null, Modifier.size(20.dp))
-                    Text(stringResource(action.label()), style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                    Text(stringResource(action.label()), style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }

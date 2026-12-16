@@ -1,5 +1,6 @@
 package com.vknxworks.proxctrl.ui.guests
 
+import androidx.compose.ui.text.style.TextOverflow
 import com.vknxworks.proxctrl.ui.components.CtrlMenuItem
 import com.vknxworks.proxctrl.ui.components.CtrlDropdownMenu
 import com.vknxworks.proxctrl.ui.components.CtrlExposedDropdownMenu
@@ -325,7 +326,7 @@ private fun BackupRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (backup.notes.isNotBlank()) {
-                Text(backup.notes, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3)
+                Text(backup.notes, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis)
             }
             if (backup.verification == "failed") {
                 Text(stringResource(R.string.backup_verify_failed), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)

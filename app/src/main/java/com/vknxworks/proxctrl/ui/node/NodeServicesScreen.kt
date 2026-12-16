@@ -1,5 +1,6 @@
 package com.vknxworks.proxctrl.ui.node
 
+import androidx.compose.ui.text.style.TextOverflow
 import com.vknxworks.proxctrl.ui.components.CtrlMenuItem
 import com.vknxworks.proxctrl.ui.components.CtrlDropdownMenu
 import androidx.compose.foundation.layout.Box
@@ -213,7 +214,7 @@ private fun ServiceRow(service: NodeService, showMenu: Boolean, enabled: Boolean
                 listOf(state, service.description).filter { it.isNotBlank() }.joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
                 color = if (service.isFailed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
+                maxLines = 2, overflow = TextOverflow.Ellipsis,
             )
         }
         if (showMenu) {

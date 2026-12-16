@@ -1,5 +1,6 @@
 package com.vknxworks.proxctrl.ui.lock
 
+import androidx.compose.ui.text.style.TextOverflow
 import com.vknxworks.proxctrl.ui.theme.pulseBackground
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
@@ -647,7 +648,7 @@ private fun PinPadScreen(
                                 if (showConfirm) Modifier.background(CtrlColors.Accent, KeyShape) else Modifier,
                             ),
                         ) {
-                            if (showConfirm) Text(confirmLabel, style = MaterialTheme.typography.labelLarge, color = CtrlColors.OnAccent, maxLines = 1)
+                            if (showConfirm) Text(confirmLabel, style = MaterialTheme.typography.labelLarge, color = CtrlColors.OnAccent, maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = MaterialTheme.typography.labelLarge.fontSize * 0.6f, maxFontSize = MaterialTheme.typography.labelLarge.fontSize, stepSize = 1.sp))
                         }
                     }
                     DigitKey("0", enabled, Modifier.weight(1f)) {

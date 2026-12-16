@@ -1,4 +1,5 @@
 package com.vknxworks.proxctrl.ui.components
+import androidx.compose.ui.unit.sp
 import com.vknxworks.proxctrl.ui.theme.islandToggle
 import com.vknxworks.proxctrl.ui.theme.islandTrack
 import com.vknxworks.proxctrl.ui.theme.islandInset
@@ -98,7 +99,7 @@ fun CtrlSectionLabel(text: String, modifier: Modifier = Modifier, color: Color =
 /** The "<NAME>/CTRL" wordmark with the slash in the accent. [name] is e.g. "PROX". */
 @Composable
 fun CtrlWordmark(name: String, modifier: Modifier = Modifier) {
-    androidx.compose.material3.Text(name.lowercase().replaceFirstChar { it.uppercase() } + "Ctrl", modifier = modifier, style = androidx.compose.material3.MaterialTheme.typography.titleSmall, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+    androidx.compose.material3.Text(name.lowercase().replaceFirstChar { it.uppercase() } + "Ctrl", modifier = modifier, style = androidx.compose.material3.MaterialTheme.typography.titleSmall, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
 // ---------- Cards ----------
@@ -221,7 +222,7 @@ fun CtrlListRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (meta != null) {
-                Text(meta, style = CtrlType.Mono, color = CtrlColors.Muted, modifier = Modifier.width(40.dp), maxLines = 1)
+                Text(meta, style = CtrlType.Mono, color = CtrlColors.Muted, modifier = Modifier.width(40.dp), maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = CtrlType.Mono.fontSize * 0.6f, maxFontSize = CtrlType.Mono.fontSize, stepSize = 1.sp))
                 Spacer(Modifier.width(10.dp))
             }
             Column(Modifier.weight(1f)) {
@@ -230,7 +231,7 @@ fun CtrlListRow(
             }
             if (status != null) {
                 Spacer(Modifier.width(10.dp))
-                Text(status.uppercase(), style = CtrlType.MonoStatus, color = statusColor, maxLines = 1)
+                Text(status.uppercase(), style = CtrlType.MonoStatus, color = statusColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.width(10.dp))
                 CtrlStatusDot(statusColor)
             }

@@ -1,5 +1,6 @@
 package com.vknxworks.proxctrl.ui.node
 
+import androidx.compose.ui.text.style.TextOverflow
 import com.vknxworks.proxctrl.ui.components.CtrlDialog
 import com.vknxworks.proxctrl.ui.components.CtrlSecondaryButton
 import androidx.compose.foundation.clickable
@@ -251,7 +252,7 @@ private fun UpdateRow(u: PackageUpdate, onClick: () -> Unit) {
         )
         val meta = listOf(u.title, u.origin).filter { it.isNotBlank() }.joinToString(" · ")
         if (meta.isNotBlank()) {
-            Text(meta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+            Text(meta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }

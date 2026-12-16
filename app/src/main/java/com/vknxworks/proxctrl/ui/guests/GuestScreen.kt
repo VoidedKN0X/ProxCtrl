@@ -1,5 +1,6 @@
 package com.vknxworks.proxctrl.ui.guests
 
+import androidx.compose.ui.text.style.TextOverflow
 import com.vknxworks.proxctrl.ui.components.CtrlMenuItem
 import com.vknxworks.proxctrl.ui.components.CtrlDropdownMenu
 import com.vknxworks.proxctrl.ui.components.CtrlDialog
@@ -719,7 +720,7 @@ private fun PowerRow(guest: Guest, runState: String?, allowed: Boolean, onAction
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(action.icon(), null, Modifier.size(20.dp))
-                        Text(stringResource(action.label()), style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                        Text(stringResource(action.label()), style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
