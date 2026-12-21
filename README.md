@@ -311,6 +311,22 @@ Android can delay background checks to save battery, and ColorOS (OPPO, OnePlus,
 - **Wake-on-LAN**: enter the node's MAC address (and, if needed, your network's broadcast address and port) from the menu on the Node tab, and ProxCtrl can turn the node back on. When the node can't be reached, the Node tab offers to wake it. The packet is sent from your phone, so your phone has to be on the same network as the node, and Wake-on-LAN must be turned on in the node's firmware and network card. ProxCtrl never looks at your Wi-Fi name or location.
 - Services, updates and changelogs need `Sys.Modify` on the node (see step 3 of the API token setup), and reboot and shutdown need `Sys.PowerMgmt`.
 
+## Consoles and the node shell
+
+- **Containers** open a terminal (xterm.js), **VMs** open their screen (noVNC), or a terminal when their display is set to a serial port, and the **node shell** opens from the Shell button on the node's card on the Overview.
+- ProxCtrl opens the console connection itself, signed with your token or session and pinned to your server's certificate, and shows it full screen with an extra-keys bar: Esc, Tab, Ctrl and Alt (and Super for VMs) that stay pressed for the next key, arrows, Home, End, Page Up/Down, Delete, Ctrl+Alt+Del for VMs, and Paste. Rotate to landscape with the rotate button.
+- Consoles need `VM.Console` on the guest, and the node shell needs `Sys.Console` on the node. They're hidden in read-only mode.
+- With an API token, the node shell asks for a Linux login, because Proxmox only skips the login for `root@pam`. Sign in with `root@pam` and its password if you want a root shell straight away.
+- **Select, copy and share text**: in a terminal (containers, the node shell, serial consoles), the copy button at the top shows what's on the terminal as ordinary text. Long-press to select a part with Android's own handles, or use **Copy all** or **Share**; **With scrollback** includes up to the last 2,000 lines. Copied console text is marked sensitive, so keyboards don't keep it in their clipboard history. A VM's screen is a picture, so there is no text to copy there. Check the text for passwords or keys before you share it.
+
+## Back up and restore settings
+
+**Settings → Back up and restore** writes ProxCtrl's own settings to a JSON file you choose and reads such a file back.
+
+- **In the file:** how the guest list is sorted and shown, the disk, memory and backup-age warning thresholds, the two Hide switches, and your notification choices (which events, how often, the CPU threshold and how long a high value must last).
+- **Never in the file:** servers and their addresses, API token secrets, passwords, sessions, pinned certificates, which addresses may use plain HTTP, the app lock, its PIN and fingerprint setting, whether background checks and push are switched on (they depend on this phone's permissions and its ntfy registration), and Wake-on-LAN addresses. Add your servers again on a new phone.
+- **Importing** shows which settings would be replaced and asks first. It only reads the settings listed above from the file and ignores everything else, so a file can't add a server, trust a certificate, allow plain HTTP or change the app lock. It can turn a Hide switch on, never off. Values the app doesn't know are skipped.
+
 ## App lock
 
 Turn it on under **Settings › Privacy and security › App lock** (tap your profile picture, then **Settings**). It's off until you turn it on.
@@ -336,22 +352,6 @@ Signing in to a server, creating a container and the lock and PIN screens are al
 
 While the lock, PIN, **Confirm changes** or sign-in screen or a confirmation such as shut down or delete is showing, other apps' floating windows (chat heads, overlays) are hidden so nothing can cover it, and apps that read the screen through accessibility can't see the PIN, lock or **Confirm changes** screens; real accessibility tools such as screen readers still work, and password managers can still fill the sign-in fields.
 
-## Consoles and the node shell
-
-- **Containers** open a terminal (xterm.js), **VMs** open their screen (noVNC), or a terminal when their display is set to a serial port, and the **node shell** opens from the Shell button on the node's card on the Overview.
-- ProxCtrl opens the console connection itself, signed with your token or session and pinned to your server's certificate, and shows it full screen with an extra-keys bar: Esc, Tab, Ctrl and Alt (and Super for VMs) that stay pressed for the next key, arrows, Home, End, Page Up/Down, Delete, Ctrl+Alt+Del for VMs, and Paste. Rotate to landscape with the rotate button.
-- Consoles need `VM.Console` on the guest, and the node shell needs `Sys.Console` on the node. They're hidden in read-only mode.
-- With an API token, the node shell asks for a Linux login, because Proxmox only skips the login for `root@pam`. Sign in with `root@pam` and its password if you want a root shell straight away.
-- **Select, copy and share text**: in a terminal (containers, the node shell, serial consoles), the copy button at the top shows what's on the terminal as ordinary text. Long-press to select a part with Android's own handles, or use **Copy all** or **Share**; **With scrollback** includes up to the last 2,000 lines. Copied console text is marked sensitive, so keyboards don't keep it in their clipboard history. A VM's screen is a picture, so there is no text to copy there. Check the text for passwords or keys before you share it.
-
-## Back up and restore settings
-
-**Settings → Back up and restore** writes ProxCtrl's own settings to a JSON file you choose and reads such a file back.
-
-- **In the file:** how the guest list is sorted and shown, the disk, memory and backup-age warning thresholds, the two Hide switches, and your notification choices (which events, how often, the CPU threshold and how long a high value must last).
-- **Never in the file:** servers and their addresses, API token secrets, passwords, sessions, pinned certificates, which addresses may use plain HTTP, the app lock, its PIN and fingerprint setting, whether background checks and push are switched on (they depend on this phone's permissions and its ntfy registration), and Wake-on-LAN addresses. Add your servers again on a new phone.
-- **Importing** shows which settings would be replaced and asks first. It only reads the settings listed above from the file and ignores everything else, so a file can't add a server, trust a certificate, allow plain HTTP or change the app lock. It can turn a Hide switch on, never off. Values the app doesn't know are skipped.
-
 ## Privacy
 
 **Telemetry-free.** ProxCtrl has no analytics, crash reporting, usage stats or tracking of any kind. It only talks to the servers you add.
@@ -367,6 +367,10 @@ While the lock, PIN, **Confirm changes** or sign-in screen or a confirmation suc
 - **No update check:** ProxCtrl never checks for its own updates; Obtainium or the F-Droid client does that if you use one. (The **Updates available** notification is about your Proxmox node's packages, read from your own server.)
 
 **Google-free.** No Google Play services, Firebase or other Google libraries, and nothing ever goes to Google. Every build checks its dependencies for them, and release builds write nothing about you to the phone's log.
+
+## Security
+
+Found a security problem? Please don't open a public issue: [report it privately](https://github.com/VoidedKN0X/ProxCtrl/security/advisories/new). [SECURITY.md](SECURITY.md) says what counts, which versions get fixes and how releases are built and protected.
 
 ## How ProxCtrl is made
 
