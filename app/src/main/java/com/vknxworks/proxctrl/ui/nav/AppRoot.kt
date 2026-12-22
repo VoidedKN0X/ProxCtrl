@@ -134,6 +134,8 @@ private fun MainScaffold() {
     val tabs = topDestinations.map { TabItem(stringResource(it.label), it.icon, it.selectedIcon) }
 
     fun selectTab(i: Int) {
+        // The tab you're already on: back to the top of its page.
+        if (i == selectedIndex) { TabReselect.fire(topDestinations[i].route); return }
         navController.navigate(topDestinations[i].route) {
             popUpTo(navController.graph.findStartDestination().id) { saveState = true }
             launchSingleTop = true
@@ -190,7 +192,7 @@ private fun MainScaffold() {
                                 selected = selected,
                                 onClick = { selectTab(i) },
                                 icon = { Icon(tab.icon, contentDescription = tab.label) },
-                                label = { Text(tab.label) },
+                                label = { Text(tab.label, Modifier.padding(horizontal = 8.dp), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
                                 colors = NavigationRailItemDefaults.colors(
                                     selectedIconColor = CtrlColors.OnAccent,
                                     selectedTextColor = CtrlColors.Text,

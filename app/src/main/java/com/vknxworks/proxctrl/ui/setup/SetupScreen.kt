@@ -447,6 +447,12 @@ fun SetupScreen(editId: String? = null, onDone: () -> Unit, onCancel: (() -> Uni
                                 value = username,
                                 onValueChange = { username = it.trim() },
                                 label = { Text(stringResource(R.string.field_username)) },
+                                // Signing in as root works, but gives the phone every right on the node: say so once, here.
+                                supportingText = if (username.substringBefore('@').equals("root", ignoreCase = true)) {
+                                    { Text(stringResource(R.string.field_username_root_note)) }
+                                } else {
+                                    null
+                                },
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Next, autoCorrectEnabled = false),
                                 modifier = Modifier.fillMaxWidth(),

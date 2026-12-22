@@ -353,8 +353,8 @@ fun CreateLxcScreen() {
                     ipv4, { ipv4 = it },
                 )
                 if (ipv4 == Ipv4Mode.STATIC) {
-                    WizardField(ipv4Cidr, { ipv4Cidr = it.trim() }, stringResource(R.string.create_ipv4_cidr), isError = ipv4Cidr.isNotEmpty() && !CreateChecks.ipv4Cidr(ipv4Cidr), placeholder = "192.168.1.50/24", keyboardType = KeyboardType.Uri)
-                    WizardField(ipv4Gw, { ipv4Gw = it.trim() }, stringResource(R.string.create_gateway), isError = ipv4Gw.isNotEmpty() && !CreateChecks.ipv4(ipv4Gw), placeholder = "192.168.1.1", keyboardType = KeyboardType.Uri)
+                    WizardField(ipv4Cidr, { ipv4Cidr = it.trim() }, stringResource(R.string.create_ipv4_cidr), isError = ipv4Cidr.isNotEmpty() && !CreateChecks.ipv4Cidr(ipv4Cidr), placeholder = "192.168.0.50/24", keyboardType = KeyboardType.Uri)
+                    WizardField(ipv4Gw, { ipv4Gw = it.trim() }, stringResource(R.string.create_gateway), isError = ipv4Gw.isNotEmpty() && !CreateChecks.ipv4(ipv4Gw), placeholder = "192.168.0.1", keyboardType = KeyboardType.Uri)
                 }
                 WizardLabel(stringResource(R.string.create_ipv6))
                 WizardChips(

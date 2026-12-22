@@ -47,9 +47,9 @@
     <string name="field_name">Name (optional)</string>
     <string name="field_name_hint">Standardmäßig der Name deiner Node oder deines Clusters</string>
     <string name="field_address">Adresse</string>
-    <string name="field_address_hint">192.168.1.10 oder https://pve.example.com</string>
+    <string name="field_address_hint">192.168.0.10 oder https://pve.example.com</string>
     <string name="address_resolves">Verbindet mit %1$s</string>
-    <string name="address_invalid">Gib die Adresse deiner Proxmox-Node ein, z. B. 192.168.1.10 oder https://pve.example.com</string>
+    <string name="address_invalid">Gib die Adresse deiner Proxmox-Node ein, z. B. 192.168.0.10 oder https://pve.example.com</string>
     <string name="address_http_warning">Nicht verschlüsselt (HTTP). In Ordnung im Heimnetz oder über ein VPN, überall sonst riskant. Lass das Schema weg oder verwende https:// für eine verschlüsselte Verbindung.</string>
     <string name="http_title">Unverschlüsselte Verbindung verwenden?</string>
     <string name="http_body">%1$s ist eine http://-Adresse. Dann werden dein API-Token oder Passwort, deine Sitzung und alles, was ProxCtrl anzeigt und ändert (auch Konsolen und Uploads), unverschlüsselt gesendet, und jeder im Netzwerk kann es mitlesen. Im Heimnetz oder über ein VPN ist das in Ordnung, überall sonst riskant. ProxCtrl verwendet HTTP nur für diese Adresse.</string>
@@ -66,6 +66,7 @@
     <string name="token_secret_reenter">Gib das Token-Secret erneut ein. Ein gespeichertes Secret wird nur an die Adresse und Token-ID gesendet, für die es gespeichert wurde.</string>
     <string name="token_id_invalid">Eine Token-ID sieht aus wie benutzer@realm!name, zum Beispiel proxctrl@pve!phone</string>
     <string name="field_username">Benutzername</string>
+    <string name="field_username_root_note">root darf auf dem Knoten alles. Ein Benutzer oder API-Token nur mit den Rechten, die ProxCtrl braucht, ist sicherer: Die README zeigt, wie.</string>
     <string name="field_password">Passwort</string>
     <string name="field_realm">Realm</string>
     <string name="realm_pam">Linux PAM (pam)</string>
@@ -108,6 +109,7 @@
     <string name="error_generic">Etwas ist schiefgelaufen.</string>
     <string name="error_read_only">Dieser Server ist im Nur-Lesen-Modus, daher wurde nichts geändert. Schalte den Nur-Lesen-Modus aus, um Änderungen vorzunehmen.</string>
     <string name="error_cleartext_blocked">Eine unverschlüsselte (HTTP-)Verbindung zu %1$s wurde blockiert. ProxCtrl verwendet HTTP nur für eine Serveradresse, für die du es gewählt hast.</string>
+    <string name="error_cleartext_public">%1$s liegt im Internet und verwendet unverschlüsseltes HTTP. ProxCtrl verbindet sich ohne Verschlüsselung nur mit einem Server in deinem eigenen Netzwerk (zu Hause oder über ein VPN). Verwende die https://-Adresse.</string>
     <string name="error_cancelled">Abgebrochen: Die Änderung wurde nicht mit Fingerabdruck oder App-PIN bestätigt.</string>
     <string name="connected_to">Verbunden mit %1$s</string>
     <string name="pve_version">Proxmox VE %1$s</string>
@@ -607,7 +609,19 @@
         <item quantity="one">%d Kern</item>
         <item quantity="other">%d Kerne</item>
     </plurals>
-    <string name="res_cpu_sockets">%1$d Sockets × %2$d Kerne (%3$d insgesamt)</string>
+    <string name="res_cpu_sockets">%1$s × %2$s (%3$d insgesamt)</string>
+    <plurals name="count_sockets">
+        <item quantity="one">%d Socket</item>
+        <item quantity="other">%d Sockets</item>
+    </plurals>
+    <plurals name="count_cores">
+        <item quantity="one">%d Kern</item>
+        <item quantity="other">%d Kerne</item>
+    </plurals>
+    <plurals name="count_cpus">
+        <item quantity="one">%d CPU</item>
+        <item quantity="other">%d CPUs</item>
+    </plurals>
     <string name="res_cpu_type">Typ %1$s</string>
     <string name="res_balloon_off">Ballooning aus</string>
     <string name="res_balloon_min">Ballooning bis %1$s</string>
@@ -809,7 +823,7 @@
     <string name="node_network_subtitle">Schnittstellen, Bridges und SDN</string>
     <string name="node_cpu_model">CPU</string>
     <string name="node_cpu_layout">Sockets und CPUs</string>
-    <string name="node_cpu_layout_value">%1$d Sockets, %2$d CPUs</string>
+    <string name="node_cpu_layout_value">%1$s, %2$s</string>
     <string name="node_ram_total">RAM</string>
     <string name="node_load_title">Last</string>
     <string name="node_kernel_title">Kernel</string>
@@ -846,7 +860,7 @@
     <string name="node_wol_mac_invalid">Gib sechs Paare Hexziffern ein, z. B. AA:BB:CC:DD:EE:FF</string>
     <string name="node_wol_broadcast">Broadcast-Adresse</string>
     <string name="node_wol_port">Port</string>
-    <string name="node_wol_broadcast_hint">255.255.255.255 und Port 9 funktionieren in den meisten Heimnetzen. Verwende die Broadcast-Adresse deines Netzwerks (zum Beispiel 192.168.1.255), wenn das Paket nicht ankommt.</string>
+    <string name="node_wol_broadcast_hint">255.255.255.255 und Port 9 funktionieren in den meisten Heimnetzen. Verwende die Broadcast-Adresse deines Netzwerks (zum Beispiel 192.168.0.255), wenn das Paket nicht ankommt.</string>
     <string name="node_wol_remove">Entfernen</string>
     <string name="node_wol_sent">Wake-on-LAN-Paket an %1$s gesendet. Die Node kann ein bis zwei Minuten zum Starten brauchen.</string>
     <string name="node_wol_failed">Das Wake-on-LAN-Paket konnte nicht gesendet werden. Prüfe, ob dein Handy mit dem Netzwerk verbunden ist.</string>
@@ -1166,7 +1180,7 @@
     <string name="create_dns_hint">Lass beides leer, um die DNS-Einstellungen der Node zu verwenden.</string>
     <string name="create_dns_domain">DNS-Domain</string>
     <string name="create_dns_servers">DNS-Server</string>
-    <string name="create_dns_servers_hint">Durch Leerzeichen getrennt, z. B. 192.168.1.1 1.1.1.1</string>
+    <string name="create_dns_servers_hint">Durch Leerzeichen getrennt, z. B. 192.168.0.1 1.1.1.1</string>
     <string name="create_start_after">Nach dem Erstellen starten</string>
     <string name="create_summary_cpu_mem_swap">%1$d Kerne · %2$s · %3$s Swap</string>
     <string name="create_summary_cpu">%1$d × %2$d Kerne · %3$s</string>
@@ -1274,7 +1288,7 @@
     <string name="fw_rule_port_hint">Ein Port, ein Bereich wie 8000:8100 oder eine Liste wie 80,443</string>
     <string name="fw_rule_source">Quelle (optional)</string>
     <string name="fw_rule_dest">Ziel (optional)</string>
-    <string name="fw_rule_addr_hint">Eine Adresse, ein Netzwerk wie 192.168.1.0/24, eine Liste oder ein IP-Set bzw. Alias</string>
+    <string name="fw_rule_addr_hint">Eine Adresse, ein Netzwerk wie 192.168.0.0/24, eine Liste oder ein IP-Set bzw. Alias</string>
     <string name="fw_rule_iface">Schnittstelle (optional)</string>
     <string name="fw_rule_iface_hint">Ein Netzwerkgerät dieses Gasts, wie net0</string>
     <string name="fw_rule_comment">Kommentar</string>
@@ -1363,7 +1377,7 @@
     <string name="ci_nameserver_hint">Eine oder mehrere Adressen, durch Leerzeichen getrennt. Leer lassen, um die des Hosts zu verwenden.</string>
     <string name="ci_host_settings">Wie der Host</string>
     <string name="ci_ip">IP-Einstellungen (%1$s)</string>
-    <string name="ci_ip_hint">So, wie Proxmox sie schreibt: ip=dhcp oder ip=192.168.1.50/24,gw=192.168.1.1. Für IPv6 ip6=auto, ip6=dhcp oder ip6=…/64,gw6=… ergänzen. Leer lassen für keine.</string>
+    <string name="ci_ip_hint">So, wie Proxmox sie schreibt: ip=dhcp oder ip=192.168.0.50/24,gw=192.168.0.1. Für IPv6 ip6=auto, ip6=dhcp oder ip6=…/64,gw6=… ergänzen. Leer lassen für keine.</string>
     <string name="ci_group_custom">Eigene Dateien</string>
     <string name="ci_custom_footer">Diese VM nutzt eigene Cloud-init-Dateien (Snippets), die die Einstellungen oben für die abgedeckten Teile ersetzen.</string>
     <string name="ci_regenerate">Image neu erzeugen</string>
@@ -1490,4 +1504,91 @@
     <string name="pulse_wallpaper_subtitle">Nutze die Farbe deines Hintergrundbilds als Akzentfarbe statt der eigenen Farbe der App</string>
     <string name="island_reduce_transparency">Transparenz reduzieren</string>
     <string name="island_reduce_transparency_subtitle">Feste Flächen statt Glas, nichts verschwommen</string>
+    <string name="filter_pool">Pool</string>
+    <string name="node_journal">Systemprotokoll</string>
+    <string name="node_journal_subtitle">Was die Node und ihre Dienste geschrieben haben, Neuestes unten</string>
+    <string name="node_journal_title">Systemprotokoll · %1$s</string>
+    <string name="node_journal_pause">Nicht mehr mitlesen</string>
+    <string name="node_journal_follow">Neue Zeilen mitlesen</string>
+    <string name="node_journal_filter_hint">Filter, z. B. ein Dienstname</string>
+    <string name="node_journal_filter_clear">Filter löschen</string>
+    <string name="node_journal_problems">Nur Probleme</string>
+    <string name="node_journal_paused">Angehalten: neue Zeilen kommen nicht hinzu</string>
+    <string name="node_journal_loading">Frühere Zeilen werden geladen…</string>
+    <string name="node_journal_earlier">Frühere Zeilen anzeigen</string>
+    <string name="node_journal_empty">Das Protokoll ist leer.</string>
+    <string name="node_journal_no_match">Keine Zeile passt.</string>
+    <string name="hfw_row_node">Firewall der Node</string>
+    <string name="hfw_row_node_subtitle">Ein oder aus, und die Regeln für diese Node selbst</string>
+    <string name="hfw_row_dc">Firewall des Rechenzentrums</string>
+    <string name="hfw_row_dc_subtitle">Regeln für jede Node, Sicherheitsgruppen, IP-Sets und Aliasse</string>
+    <string name="hfw_title_dc">Firewall des Rechenzentrums</string>
+    <string name="hfw_title_node">Firewall · %1$s</string>
+    <string name="hfw_title_group">Sicherheitsgruppe · %1$s</string>
+    <string name="hfw_title_ipset">IP-Set · %1$s</string>
+    <string name="hfw_not_allowed">Änderungen an der Firewall brauchen hier Sys.Modify.</string>
+    <string name="hfw_enabled">Firewall</string>
+    <string name="hfw_enabled_on">Ein</string>
+    <string name="hfw_enabled_off">Aus</string>
+    <string name="hfw_dc_footer">Solange die Firewall des Rechenzentrums aus ist, wird nirgends eine Firewall-Regel angewendet: weder auf Nodes noch auf Gästen.</string>
+    <string name="hfw_node_footer">Diese Regeln schützen die Node selbst. Sie gelten nur, wenn auch die Firewall des Rechenzentrums ein ist.</string>
+    <string name="hfw_group_rules_footer">Ein Gast oder eine Node nutzt diese Regeln, sobald eine Regel vom Typ „Sicherheitsgruppe“ diese Gruppe nennt (in der Weboberfläche einzustellen).</string>
+    <string name="hfw_groups">Sicherheitsgruppen</string>
+    <string name="hfw_groups_footer">Benannte Regelsätze, die Gäste und Nodes gemeinsam nutzen können.</string>
+    <string name="hfw_ipsets">IP-Sets</string>
+    <string name="hfw_ipsets_footer">Benannte Adresslisten. In einer Regel als +name verwenden.</string>
+    <string name="hfw_aliases">Aliasse</string>
+    <string name="hfw_aliases_footer">Ein Name für eine Adresse oder ein Netzwerk, zur Verwendung in Regeln. Zum Löschen antippen.</string>
+    <string name="hfw_none">Keine</string>
+    <string name="hfw_group_add">Sicherheitsgruppe hinzufügen</string>
+    <string name="hfw_ipset_add">IP-Set hinzufügen</string>
+    <string name="hfw_alias_add">Alias hinzufügen</string>
+    <string name="hfw_entry_add">Adresse hinzufügen</string>
+    <string name="hfw_entries">Adressen</string>
+    <string name="hfw_entries_none">Noch keine Adressen</string>
+    <string name="hfw_entries_footer">Eine Adresse antippen, um sie aus dem Set zu entfernen.</string>
+    <string name="hfw_entry_nomatch">Ausnahme: gehört nicht zum Set</string>
+    <string name="hfw_name">Name</string>
+    <string name="hfw_name_hint">Beginnt mit einem Buchstaben; Buchstaben, Ziffern, - und _</string>
+    <string name="hfw_address">Adresse oder Netzwerk</string>
+    <string name="hfw_address_hint">Zum Beispiel 192.168.0.10 oder 192.168.0.0/24</string>
+    <string name="hfw_group_delete">Diese Sicherheitsgruppe löschen</string>
+    <string name="hfw_group_delete_first">Zuerst die Regeln löschen; Proxmox löscht nur eine leere Gruppe.</string>
+    <string name="hfw_ipset_delete">Dieses IP-Set löschen</string>
+    <string name="hfw_ipset_delete_first">Zuerst die Adressen entfernen; Proxmox löscht nur ein leeres Set.</string>
+    <string name="hfw_group_delete_title">Sicherheitsgruppe %1$s löschen?</string>
+    <string name="hfw_ipset_delete_title">IP-Set %1$s löschen?</string>
+    <string name="hfw_delete_this_body">Regeln, die es noch nennen, funktionieren dann nicht mehr.</string>
+    <string name="hfw_alias_delete_title">Alias %1$s löschen?</string>
+    <string name="hfw_alias_delete_body">Regeln, die diesen Alias noch verwenden, funktionieren dann nicht mehr.</string>
+    <string name="hfw_entry_delete_title">%1$s entfernen?</string>
+    <string name="hfw_entry_delete_body">Die Adresse verlässt das IP-Set %1$s. Regeln, die das Set verwenden, ändern sich sofort.</string>
+    <string name="hfw_remove">Entfernen</string>
+    <string name="hfw_on_title">Firewall einschalten?</string>
+    <string name="hfw_off_title">Firewall ausschalten?</string>
+    <string name="hfw_on_body_dc">Jede Firewall-Regel auf Nodes und Gästen gilt sofort. Eingehende Verbindungen, die keine Regel erlaubt, werden dann blockiert, außer Weboberfläche und SSH aus dem eigenen Netzwerk der Node. Prüfe zuerst deine Regeln: Eine fehlende kann dich und diese App aussperren.</string>
+    <string name="hfw_on_body_node">Die Regeln dieser Node gelten sofort, wenn die Firewall des Rechenzentrums ein ist. Eine fehlende Regel kann dich und diese App von der Node aussperren.</string>
+    <string name="hfw_off_body_dc">Dann wird nirgends mehr eine Firewall-Regel angewendet: Nodes und Gäste sind auf jedem Port erreichbar, auf dem sie lauschen.</string>
+    <string name="hfw_off_body_node">Die eigenen Regeln dieser Node gelten dann nicht mehr: Die Node ist auf jedem Port erreichbar, auf dem sie lauscht. Gäste behalten ihre Firewall.</string>
+    <string name="hfw_turn_on">Einschalten</string>
+    <string name="hfw_turn_off">Ausschalten</string>
+    <string name="hfw_rule_delete_body">Die Regel wird entfernt.</string>
+    <string name="hfw_rule_delete_body_on">Die Regel wird entfernt. Die Firewall ist ein, das gilt also sofort.</string>
+    <string name="hfw_task_on">Firewall einschalten</string>
+    <string name="hfw_task_off">Firewall ausschalten</string>
+    <string name="hfw_task_alias_add">Alias %1$s hinzufügen</string>
+    <string name="hfw_task_alias_delete">Alias %1$s löschen</string>
+    <string name="hfw_task_ipset_add">IP-Set %1$s hinzufügen</string>
+    <string name="hfw_task_ipset_delete">IP-Set %1$s löschen</string>
+    <string name="hfw_task_group_add">Sicherheitsgruppe %1$s hinzufügen</string>
+    <string name="hfw_task_group_delete">Sicherheitsgruppe %1$s löschen</string>
+    <string name="hfw_task_entry_add">%1$s zum IP-Set hinzufügen</string>
+    <string name="hfw_task_entry_delete">%1$s aus dem IP-Set entfernen</string>
+    <string name="fw_rule_iface_hint_host">Eine Netzwerkschnittstelle der Node, z. B. vmbr0</string>
+    <string name="fw_rule_applies_now_host">Die Firewall ist ein: Die Regel gilt, sobald du speicherst. Eine neue Regel kommt an den Anfang der Liste.</string>
+    <string name="fw_rule_applies_later_host">Die Firewall ist hier aus, die Regel gilt also erst nach dem Einschalten. Eine neue Regel kommt an den Anfang der Liste.</string>
+    <plurals name="node_journal_count">
+        <item quantity="one">%d Zeile</item>
+        <item quantity="other">%d Zeilen</item>
+    </plurals>
 </resources>

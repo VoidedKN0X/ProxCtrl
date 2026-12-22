@@ -4,6 +4,34 @@ What changed in each ProxCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.18.0 (2026-12-22)
+
+Checked on a phone against a stand-in Proxmox server before this release was published: every tab and the new pages in dark and light, large text, landscape and four languages, and the update from 1.17.2 with a saved server.
+
+### Added
+- **Datacenter and node firewall** (Node tab): see whether each firewall is on, turn it on or off (the app always asks first and says what it means), and add, edit, reorder, switch and delete rules. For the datacenter also **security groups** with their rules, **IP sets** with their addresses, and **aliases**. Seeing them needs `Sys.Audit`, changing them `Sys.Modify`; read-only mode changes nothing.
+- **System log** of a node (Node tab, needs `Sys.Syslog`): the newest lines of the journal, new lines added every few seconds while you follow along, a word filter, "Problems only", and earlier lines on request. Nothing is fetched while the page isn't on screen or following is paused.
+- **Resource pools**: on servers that use pools, Guests can be filtered by pool, and the search finds guests by their pool's name.
+- **Tapping the tab you're already on** takes its page back to the top (bottom bar and side rail).
+
+### Changed
+- **A new server on plain HTTP** is only accepted when its address is on your own network (home, VPN); an internet address is refused with the reason, so a password or token never crosses the internet unencrypted. Servers you saved earlier keep working as they were.
+- Signing in as `root` now says once, under the username, that this gives the phone every right on the node.
+- The keyboard is asked not to learn from what you type in the app.
+- Address examples in hints now read 192.168.0.x.
+
+### Fixed
+- **The selected tab sometimes lost its name** in the bottom bar after switching tabs (often Overview → Guests); it now always shows when it fits.
+- "1 sockets, 16 CPUs" on the node's details now reads "1 socket, 16 CPUs" (also in a VM's resources, in every language).
+- Rows that only show information (a firewall rule's details, a long option) are no longer cut off after three lines.
+- Times inside a sentence in German and French ("Letzte Prüfung vor 13 Minuten") no longer carry a capital in the middle.
+- **The Guests filter and search** are kept when the screen turns or the language or text size changes.
+- At large text a meter's name in the guest list ("Disque") no longer breaks in the middle of the word.
+- The side rail's tab names keep a margin and shorten cleanly at large text.
+
+### Under the hood
+- Releases are now signed with APK signature scheme v3 as well as v2, and every release build checks the app's permissions against a list, its libraries against known vulnerabilities, that the app doesn't log, and runs the unit tests.
+
 ## v1.17.2 (2026-12-15)
 
 Checked on a phone with a debug build before this release was published, without a server: the setup screen in large text, landscape and Dutch, and coming back after Android closed the app. The other fixes are the same as in the Ctrl apps checked on the phone, and are checked here in code and unit tests.
@@ -980,7 +1008,7 @@ ProxCtrl now connects to your Proxmox VE server. The tabs still show placeholder
 
 ### New
 
-- **Add your Proxmox server** on first start. Type the node's address, like `192.168.1.10` (ProxCtrl adds port 8006 for you) or a reverse-proxy address like `https://pve.example.com` (port 443). The screen shows the exact address it will connect to before you tap Connect
+- **Add your Proxmox server** on first start. Type the node's address, like `192.168.0.10` (ProxCtrl adds port 8006 for you) or a reverse-proxy address like `https://pve.example.com` (port 443). The screen shows the exact address it will connect to before you tap Connect
 - **Sign in with an API token** (recommended), using the token ID and secret
 - **Or sign in with username and password**, with a realm picker that lists the realms your server offers (Linux PAM, Proxmox VE, LDAP and so on). You can also type `user@realm` directly. The login session is renewed automatically while you use the app, so without two-factor sign-in you don't have to sign in again every two hours
 - **Two-factor sign-in**: accounts with an authenticator app (TOTP) are asked for the 6-digit code, and a recovery key can be used instead. Accounts that only have a security key (WebAuthn) or Yubico OTP need an API token

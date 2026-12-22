@@ -39,6 +39,7 @@ import com.vknxworks.proxctrl.data.overview.Severity
 import com.vknxworks.proxctrl.ui.components.formatBytes
 import com.vknxworks.proxctrl.ui.components.percent
 import com.vknxworks.proxctrl.ui.components.relativeTime
+import com.vknxworks.proxctrl.ui.components.relativeTimeInline
 import com.vknxworks.proxctrl.ui.tasks.taskDescription
 import com.vknxworks.proxctrl.ui.theme.Gutter
 import com.vknxworks.proxctrl.ui.theme.Health
@@ -115,7 +116,7 @@ private fun detail(item: AttentionItem): String? = when (item) {
     is AttentionItem.NodeOffline -> stringResource(R.string.att_node_offline_detail)
     is AttentionItem.StoppedOnBoot -> stringResource(R.string.att_onboot_detail)
     is AttentionItem.FailedTasks -> item.tasks.first().let { t ->
-        stringResource(R.string.att_failed_tasks_detail, taskDescription(LocalContext.current, t.type, t.id), relativeTime(t.starttime * 1000))
+        stringResource(R.string.att_failed_tasks_detail, taskDescription(LocalContext.current, t.type, t.id), relativeTimeInline(t.starttime * 1000))
     }
     is AttentionItem.BackupFailed -> stringResource(R.string.att_backup_failed_detail, relativeTime(item.task.starttime * 1000), item.task.status)
     is AttentionItem.BackupOld -> names(item.guests)

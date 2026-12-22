@@ -44,9 +44,9 @@
     <string name="field_name">Naam (optioneel)</string>
     <string name="field_name_hint">Standaard de naam van je node of cluster</string>
     <string name="field_address">Adres</string>
-    <string name="field_address_hint">192.168.1.10 of https://pve.example.com</string>
+    <string name="field_address_hint">192.168.0.10 of https://pve.example.com</string>
     <string name="address_resolves">Verbindt met %1$s</string>
-    <string name="address_invalid">Geef het adres van je Proxmox-node in, zoals 192.168.1.10 of https://pve.example.com</string>
+    <string name="address_invalid">Geef het adres van je Proxmox-node in, zoals 192.168.0.10 of https://pve.example.com</string>
     <string name="address_http_warning">Niet versleuteld (HTTP). Prima op je thuisnetwerk of via een VPN, riskant op elke andere plek. Laat het schema weg of gebruik https:// voor een versleutelde verbinding.</string>
     <string name="http_title">Een onversleutelde verbinding gebruiken?</string>
     <string name="http_body">%1$s is een http://-adres. Dan worden je API-token of wachtwoord, je sessie en alles wat ProxCtrl toont en wijzigt (ook consoles en uploads) onversleuteld verstuurd, en kan iedereen op het netwerk meelezen. Dat is prima op je thuisnetwerk of via een VPN, maar riskant op elke andere plek. ProxCtrl gebruikt HTTP alleen voor dit adres.</string>
@@ -62,6 +62,7 @@
     <string name="token_secret_reenter">Geef het tokengeheim opnieuw in. Een bewaard geheim wordt alleen verstuurd naar het adres en de token-ID waarvoor het bewaard is.</string>
     <string name="token_id_invalid">Een token-ID ziet eruit als gebruiker@realm!naam, bijvoorbeeld proxctrl@pve!phone</string>
     <string name="field_username">Gebruikersnaam</string>
+    <string name="field_username_root_note">root mag alles op de node. Een gebruiker of API-token met alleen de rechten die ProxCtrl nodig heeft is veiliger: de README legt uit hoe.</string>
     <string name="field_password">Wachtwoord</string>
     <string name="field_realm">Realm</string>
     <string name="show_secret">Tonen</string>
@@ -101,6 +102,7 @@
     <string name="error_generic">Er ging iets mis.</string>
     <string name="error_read_only">Deze server staat in alleen-lezen modus, dus er is niets gewijzigd. Zet de alleen-lezen modus uit om wijzigingen te doen.</string>
     <string name="error_cleartext_blocked">Een onversleutelde (HTTP-)verbinding met %1$s is geblokkeerd. ProxCtrl gebruikt HTTP alleen voor een serveradres waarvoor je dat zelf gekozen hebt.</string>
+    <string name="error_cleartext_public">%1$s staat op het internet en gebruikt gewoon HTTP. ProxCtrl maakt alleen zonder versleuteling verbinding met een server op je eigen netwerk (thuis of via een VPN). Gebruik het https://-adres.</string>
     <string name="error_cancelled">Geannuleerd: de wijziging is niet bevestigd met je vingerafdruk of app-pincode.</string>
     <string name="connected_to">Verbonden met %1$s</string>
     <string name="signed_in_as">Aangemeld als %1$s</string>
@@ -572,7 +574,19 @@
         <item quantity="one">%d core</item>
         <item quantity="other">%d cores</item>
     </plurals>
-    <string name="res_cpu_sockets">%1$d sockets × %2$d cores (%3$d in totaal)</string>
+    <string name="res_cpu_sockets">%1$s × %2$s (%3$d in totaal)</string>
+    <plurals name="count_sockets">
+        <item quantity="one">%d socket</item>
+        <item quantity="other">%d sockets</item>
+    </plurals>
+    <plurals name="count_cores">
+        <item quantity="one">%d core</item>
+        <item quantity="other">%d cores</item>
+    </plurals>
+    <plurals name="count_cpus">
+        <item quantity="one">%d CPU</item>
+        <item quantity="other">%d CPU\'s</item>
+    </plurals>
     <string name="res_cpu_type">Type %1$s</string>
     <string name="res_balloon_off">Ballooning uit</string>
     <string name="res_balloon_min">Ballooning tot minimaal %1$s</string>
@@ -759,7 +773,7 @@
     <string name="node_network">Netwerk</string>
     <string name="node_network_subtitle">Interfaces, bridges en SDN</string>
     <string name="node_cpu_layout">Sockets en CPU\'s</string>
-    <string name="node_cpu_layout_value">%1$d sockets, %2$d CPU\'s</string>
+    <string name="node_cpu_layout_value">%1$s, %2$s</string>
     <string name="node_load_title">Belasting</string>
     <string name="node_boot_title">Opstartmodus</string>
     <string name="node_boot_efi_secure">EFI met Secure Boot</string>
@@ -790,7 +804,7 @@
     <string name="node_wol_mac_invalid">Geef zes paren hexadecimale cijfers in, zoals AA:BB:CC:DD:EE:FF</string>
     <string name="node_wol_broadcast">Broadcastadres</string>
     <string name="node_wol_port">Poort</string>
-    <string name="node_wol_broadcast_hint">255.255.255.255 en poort 9 werken op de meeste thuisnetwerken. Gebruik het broadcastadres van je netwerk (bijvoorbeeld 192.168.1.255) als het pakket niet aankomt.</string>
+    <string name="node_wol_broadcast_hint">255.255.255.255 en poort 9 werken op de meeste thuisnetwerken. Gebruik het broadcastadres van je netwerk (bijvoorbeeld 192.168.0.255) als het pakket niet aankomt.</string>
     <string name="node_wol_remove">Verwijderen</string>
     <string name="node_wol_sent">Wake-on-LAN-pakket verstuurd naar %1$s. Het kan een minuut of twee duren voor de node gestart is.</string>
     <string name="node_wol_failed">Kon het Wake-on-LAN-pakket niet versturen. Controleer of je telefoon met het netwerk verbonden is.</string>
@@ -1077,7 +1091,7 @@
     <string name="create_dns_hint">Laat beide leeg om de DNS-instellingen van de node te gebruiken.</string>
     <string name="create_dns_domain">DNS-domein</string>
     <string name="create_dns_servers">DNS-servers</string>
-    <string name="create_dns_servers_hint">Gescheiden door spaties, zoals 192.168.1.1 1.1.1.1</string>
+    <string name="create_dns_servers_hint">Gescheiden door spaties, zoals 192.168.0.1 1.1.1.1</string>
     <string name="create_start_after">Starten na het aanmaken</string>
     <string name="create_os_type">Besturingssysteem van de gast</string>
     <string name="create_os_other">Ander</string>
@@ -1168,7 +1182,7 @@
     <string name="fw_rule_port_hint">Eén poort, een bereik zoals 8000:8100 of een lijst zoals 80,443</string>
     <string name="fw_rule_source">Bron (optioneel)</string>
     <string name="fw_rule_dest">Doel (optioneel)</string>
-    <string name="fw_rule_addr_hint">Een adres, een netwerk zoals 192.168.1.0/24, een lijst, of een IP-set of alias</string>
+    <string name="fw_rule_addr_hint">Een adres, een netwerk zoals 192.168.0.0/24, een lijst, of een IP-set of alias</string>
     <string name="fw_rule_iface">Interface (optioneel)</string>
     <string name="fw_rule_iface_hint">Een netwerkapparaat van deze gast, zoals net0</string>
     <string name="fw_rule_comment">Opmerking</string>
@@ -1254,7 +1268,7 @@
     <string name="ci_nameserver_hint">Een of meer adressen, gescheiden door spaties. Laat leeg om die van de host te gebruiken.</string>
     <string name="ci_host_settings">Zelfde als de host</string>
     <string name="ci_ip">IP-instellingen (%1$s)</string>
-    <string name="ci_ip_hint">Zoals Proxmox ze schrijft: ip=dhcp, of ip=192.168.1.50/24,gw=192.168.1.1. Voeg voor IPv6 ip6=auto, ip6=dhcp of ip6=…/64,gw6=… toe. Laat leeg voor geen.</string>
+    <string name="ci_ip_hint">Zoals Proxmox ze schrijft: ip=dhcp, of ip=192.168.0.50/24,gw=192.168.0.1. Voeg voor IPv6 ip6=auto, ip6=dhcp of ip6=…/64,gw6=… toe. Laat leeg voor geen.</string>
     <string name="ci_group_custom">Eigen bestanden</string>
     <string name="ci_custom_footer">Deze VM gebruikt eigen cloud-init-bestanden (snippets), die de instellingen hierboven vervangen voor de delen die ze afdekken.</string>
     <string name="ci_regenerate">Image opnieuw genereren</string>
@@ -1417,4 +1431,91 @@
     <string name="pulse_wallpaper_subtitle">Gebruik de kleur van je achtergrond als accentkleur in plaats van die van de app</string>
     <string name="island_reduce_transparency">Minder transparantie</string>
     <string name="island_reduce_transparency_subtitle">Effen panelen in plaats van glas, niets wazig</string>
+    <string name="filter_pool">Pool</string>
+    <string name="node_journal">Systeemlogboek</string>
+    <string name="node_journal_subtitle">Wat de node en zijn diensten schreven, nieuwste onderaan</string>
+    <string name="node_journal_title">Systeemlogboek · %1$s</string>
+    <string name="node_journal_pause">Stoppen met volgen</string>
+    <string name="node_journal_follow">Nieuwe regels volgen</string>
+    <string name="node_journal_filter_hint">Filter, bv. de naam van een dienst</string>
+    <string name="node_journal_filter_clear">Filter wissen</string>
+    <string name="node_journal_problems">Alleen problemen</string>
+    <string name="node_journal_paused">Gepauzeerd: er komen geen nieuwe regels bij</string>
+    <string name="node_journal_loading">Eerdere regels laden…</string>
+    <string name="node_journal_earlier">Eerdere regels tonen</string>
+    <string name="node_journal_empty">Het logboek is leeg.</string>
+    <string name="node_journal_no_match">Geen enkele regel komt overeen.</string>
+    <string name="hfw_row_node">Firewall van de node</string>
+    <string name="hfw_row_node_subtitle">Aan of uit, en de regels voor deze node zelf</string>
+    <string name="hfw_row_dc">Firewall van het datacenter</string>
+    <string name="hfw_row_dc_subtitle">Regels voor elke node, beveiligingsgroepen, IP-sets en aliassen</string>
+    <string name="hfw_title_dc">Firewall van het datacenter</string>
+    <string name="hfw_title_node">Firewall · %1$s</string>
+    <string name="hfw_title_group">Beveiligingsgroep · %1$s</string>
+    <string name="hfw_title_ipset">IP-set · %1$s</string>
+    <string name="hfw_not_allowed">Voor wijzigingen aan de firewall is hier Sys.Modify nodig.</string>
+    <string name="hfw_enabled">Firewall</string>
+    <string name="hfw_enabled_on">Aan</string>
+    <string name="hfw_enabled_off">Uit</string>
+    <string name="hfw_dc_footer">Zolang de firewall van het datacenter uit staat, wordt nergens een firewallregel toegepast: niet op nodes en niet op gasten.</string>
+    <string name="hfw_node_footer">Deze regels beschermen de node zelf. Ze gelden alleen als ook de firewall van het datacenter aan staat.</string>
+    <string name="hfw_group_rules_footer">Een gast of node gebruikt deze regels zodra een regel van het type ‘beveiligingsgroep’ deze groep noemt (in te stellen in de webinterface).</string>
+    <string name="hfw_groups">Beveiligingsgroepen</string>
+    <string name="hfw_groups_footer">Benoemde sets regels die gasten en nodes kunnen delen.</string>
+    <string name="hfw_ipsets">IP-sets</string>
+    <string name="hfw_ipsets_footer">Benoemde lijsten met adressen. Gebruik er een in een regel als +naam.</string>
+    <string name="hfw_aliases">Aliassen</string>
+    <string name="hfw_aliases_footer">Een naam voor één adres of netwerk, om in regels te gebruiken. Tik erop om hem te verwijderen.</string>
+    <string name="hfw_none">Geen</string>
+    <string name="hfw_group_add">Beveiligingsgroep toevoegen</string>
+    <string name="hfw_ipset_add">IP-set toevoegen</string>
+    <string name="hfw_alias_add">Alias toevoegen</string>
+    <string name="hfw_entry_add">Adres toevoegen</string>
+    <string name="hfw_entries">Adressen</string>
+    <string name="hfw_entries_none">Nog geen adressen</string>
+    <string name="hfw_entries_footer">Tik op een adres om het uit de set te verwijderen.</string>
+    <string name="hfw_entry_nomatch">Uitzondering: valt buiten de set</string>
+    <string name="hfw_name">Naam</string>
+    <string name="hfw_name_hint">Begint met een letter; letters, cijfers, - en _</string>
+    <string name="hfw_address">Adres of netwerk</string>
+    <string name="hfw_address_hint">Zoals 192.168.0.10 of 192.168.0.0/24</string>
+    <string name="hfw_group_delete">Deze beveiligingsgroep verwijderen</string>
+    <string name="hfw_group_delete_first">Verwijder eerst de regels; Proxmox verwijdert alleen een lege groep.</string>
+    <string name="hfw_ipset_delete">Deze IP-set verwijderen</string>
+    <string name="hfw_ipset_delete_first">Verwijder eerst de adressen; Proxmox verwijdert alleen een lege set.</string>
+    <string name="hfw_group_delete_title">Beveiligingsgroep %1$s verwijderen?</string>
+    <string name="hfw_ipset_delete_title">IP-set %1$s verwijderen?</string>
+    <string name="hfw_delete_this_body">Regels die het nog noemen, werken dan niet meer.</string>
+    <string name="hfw_alias_delete_title">Alias %1$s verwijderen?</string>
+    <string name="hfw_alias_delete_body">Regels die deze alias nog gebruiken, werken dan niet meer.</string>
+    <string name="hfw_entry_delete_title">%1$s verwijderen?</string>
+    <string name="hfw_entry_delete_body">Het adres verdwijnt uit de IP-set %1$s. Regels die de set gebruiken, veranderen meteen.</string>
+    <string name="hfw_remove">Verwijderen</string>
+    <string name="hfw_on_title">Firewall inschakelen?</string>
+    <string name="hfw_off_title">Firewall uitschakelen?</string>
+    <string name="hfw_on_body_dc">Elke firewallregel op nodes en gasten gaat meteen gelden. Inkomende verbindingen die geen regel toelaat, worden dan geblokkeerd, behalve de webinterface en SSH vanuit het eigen netwerk van de node. Controleer eerst je regels: een ontbrekende regel kan jou, en deze app, buitensluiten.</string>
+    <string name="hfw_on_body_node">De regels van deze node gaan meteen gelden, als de firewall van het datacenter aan staat. Een ontbrekende regel kan jou, en deze app, van de node buitensluiten.</string>
+    <string name="hfw_off_body_dc">Er wordt dan nergens nog een firewallregel toegepast: nodes en gasten zijn bereikbaar op elke poort waarop ze luisteren.</string>
+    <string name="hfw_off_body_node">De eigen regels van deze node gelden dan niet meer: de node is bereikbaar op elke poort waarop hij luistert. Gasten houden hun firewall.</string>
+    <string name="hfw_turn_on">Inschakelen</string>
+    <string name="hfw_turn_off">Uitschakelen</string>
+    <string name="hfw_rule_delete_body">De regel wordt verwijderd.</string>
+    <string name="hfw_rule_delete_body_on">De regel wordt verwijderd. De firewall staat aan, dus dit geldt meteen.</string>
+    <string name="hfw_task_on">Firewall inschakelen</string>
+    <string name="hfw_task_off">Firewall uitschakelen</string>
+    <string name="hfw_task_alias_add">Alias %1$s toevoegen</string>
+    <string name="hfw_task_alias_delete">Alias %1$s verwijderen</string>
+    <string name="hfw_task_ipset_add">IP-set %1$s toevoegen</string>
+    <string name="hfw_task_ipset_delete">IP-set %1$s verwijderen</string>
+    <string name="hfw_task_group_add">Beveiligingsgroep %1$s toevoegen</string>
+    <string name="hfw_task_group_delete">Beveiligingsgroep %1$s verwijderen</string>
+    <string name="hfw_task_entry_add">%1$s aan de IP-set toevoegen</string>
+    <string name="hfw_task_entry_delete">%1$s uit de IP-set verwijderen</string>
+    <string name="fw_rule_iface_hint_host">Een netwerkinterface van de node, zoals vmbr0</string>
+    <string name="fw_rule_applies_now_host">De firewall staat aan: de regel geldt zodra je opslaat. Een nieuwe regel komt bovenaan de lijst.</string>
+    <string name="fw_rule_applies_later_host">De firewall staat hier uit, dus de regel geldt pas zodra hij wordt ingeschakeld. Een nieuwe regel komt bovenaan de lijst.</string>
+    <plurals name="node_journal_count">
+        <item quantity="one">%d regel</item>
+        <item quantity="other">%d regels</item>
+    </plurals>
 </resources>

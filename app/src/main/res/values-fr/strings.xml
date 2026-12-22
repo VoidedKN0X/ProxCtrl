@@ -47,9 +47,9 @@
     <string name="field_name">Nom (facultatif)</string>
     <string name="field_name_hint">Par défaut, le nom de votre nœud ou cluster</string>
     <string name="field_address">Adresse</string>
-    <string name="field_address_hint">192.168.1.10 ou https://pve.example.com</string>
+    <string name="field_address_hint">192.168.0.10 ou https://pve.example.com</string>
     <string name="address_resolves">Se connecte à %1$s</string>
-    <string name="address_invalid">Saisissez l’adresse de votre nœud Proxmox, par ex. 192.168.1.10 ou https://pve.example.com</string>
+    <string name="address_invalid">Saisissez l’adresse de votre nœud Proxmox, par ex. 192.168.0.10 ou https://pve.example.com</string>
     <string name="address_http_warning">Non chiffré (HTTP). Acceptable sur votre réseau domestique ou un VPN, risqué partout ailleurs. Omettez le schéma ou utilisez https:// pour une connexion chiffrée.</string>
     <string name="http_title">Utiliser une connexion non chiffrée ?</string>
     <string name="http_body">%1$s est une adresse http://. Votre jeton API ou mot de passe, votre session et tout ce que ProxCtrl affiche et modifie (consoles et envois compris) sont alors envoyés sans chiffrement, et n’importe qui sur le réseau peut les lire. C’est acceptable sur votre réseau domestique ou un VPN, mais risqué partout ailleurs. ProxCtrl n’utilise HTTP que pour cette adresse.</string>
@@ -66,6 +66,7 @@
     <string name="token_secret_reenter">Saisissez à nouveau le secret du jeton. Un secret enregistré n’est envoyé qu’à l’adresse et à l’ID de jeton pour lesquels il a été enregistré.</string>
     <string name="token_id_invalid">Un ID de jeton ressemble à utilisateur@realm!nom, par exemple proxctrl@pve!phone</string>
     <string name="field_username">Nom d’utilisateur</string>
+    <string name="field_username_root_note">root peut tout faire sur le nœud. Un utilisateur ou un jeton d\'API limité aux droits dont ProxCtrl a besoin est plus sûr : le README explique comment.</string>
     <string name="field_password">Mot de passe</string>
     <string name="field_realm">Realm</string>
     <string name="realm_pam">Linux PAM (pam)</string>
@@ -108,6 +109,7 @@
     <string name="error_generic">Une erreur s’est produite.</string>
     <string name="error_read_only">Ce serveur est en mode lecture seule : rien n’a été modifié. Désactivez le mode lecture seule pour faire des modifications.</string>
     <string name="error_cleartext_blocked">Une connexion non chiffrée (HTTP) vers %1$s a été bloquée. ProxCtrl n’utilise HTTP que pour une adresse de serveur pour laquelle vous l’avez choisi.</string>
+    <string name="error_cleartext_public">%1$s se trouve sur Internet et utilise HTTP sans chiffrement. ProxCtrl ne se connecte sans chiffrement qu\'à un serveur de votre propre réseau (à la maison ou via un VPN). Utilisez son adresse https://.</string>
     <string name="error_cancelled">Annulé : la modification n’a pas été confirmée avec votre empreinte ou le code PIN de l’appli.</string>
     <string name="connected_to">Connecté à %1$s</string>
     <string name="pve_version">Proxmox VE %1$s</string>
@@ -607,7 +609,19 @@
         <item quantity="one">%d cœur</item>
         <item quantity="other">%d cœurs</item>
     </plurals>
-    <string name="res_cpu_sockets">%1$d sockets × %2$d cœurs (%3$d au total)</string>
+    <string name="res_cpu_sockets">%1$s × %2$s (%3$d au total)</string>
+    <plurals name="count_sockets">
+        <item quantity="one">%d socket</item>
+        <item quantity="other">%d sockets</item>
+    </plurals>
+    <plurals name="count_cores">
+        <item quantity="one">%d cœur</item>
+        <item quantity="other">%d cœurs</item>
+    </plurals>
+    <plurals name="count_cpus">
+        <item quantity="one">%d CPU</item>
+        <item quantity="other">%d CPU</item>
+    </plurals>
     <string name="res_cpu_type">Type %1$s</string>
     <string name="res_balloon_off">Ballooning désactivé</string>
     <string name="res_balloon_min">Ballooning jusqu’à %1$s</string>
@@ -809,7 +823,7 @@
     <string name="node_network_subtitle">Interfaces, bridges et SDN</string>
     <string name="node_cpu_model">CPU</string>
     <string name="node_cpu_layout">Sockets et CPU</string>
-    <string name="node_cpu_layout_value">%1$d sockets, %2$d CPU</string>
+    <string name="node_cpu_layout_value">%1$s, %2$s</string>
     <string name="node_ram_total">RAM</string>
     <string name="node_load_title">Charge</string>
     <string name="node_kernel_title">Noyau</string>
@@ -846,7 +860,7 @@
     <string name="node_wol_mac_invalid">Saisissez six paires de chiffres hexadécimaux, par ex. AA:BB:CC:DD:EE:FF</string>
     <string name="node_wol_broadcast">Adresse de broadcast</string>
     <string name="node_wol_port">Port</string>
-    <string name="node_wol_broadcast_hint">255.255.255.255 et le port 9 fonctionnent sur la plupart des réseaux domestiques. Utilisez l’adresse de broadcast de votre réseau (par exemple 192.168.1.255) si le paquet n’arrive pas.</string>
+    <string name="node_wol_broadcast_hint">255.255.255.255 et le port 9 fonctionnent sur la plupart des réseaux domestiques. Utilisez l’adresse de broadcast de votre réseau (par exemple 192.168.0.255) si le paquet n’arrive pas.</string>
     <string name="node_wol_remove">Supprimer</string>
     <string name="node_wol_sent">Paquet Wake-on-LAN envoyé à %1$s. Le nœud peut mettre une minute ou deux à démarrer.</string>
     <string name="node_wol_failed">Impossible d’envoyer le paquet Wake-on-LAN. Vérifiez que votre téléphone est connecté au réseau.</string>
@@ -1166,7 +1180,7 @@
     <string name="create_dns_hint">Laissez les deux vides pour utiliser les paramètres DNS du nœud.</string>
     <string name="create_dns_domain">Domaine DNS</string>
     <string name="create_dns_servers">Serveurs DNS</string>
-    <string name="create_dns_servers_hint">Séparés par des espaces, par ex. 192.168.1.1 1.1.1.1</string>
+    <string name="create_dns_servers_hint">Séparés par des espaces, par ex. 192.168.0.1 1.1.1.1</string>
     <string name="create_start_after">Démarrer après la création</string>
     <string name="create_summary_cpu_mem_swap">%1$d cœurs · %2$s · %3$s de swap</string>
     <string name="create_summary_cpu">%1$d × %2$d cœurs · %3$s</string>
@@ -1274,7 +1288,7 @@
     <string name="fw_rule_port_hint">Un port, une plage comme 8000:8100, ou une liste comme 80,443</string>
     <string name="fw_rule_source">Source (facultative)</string>
     <string name="fw_rule_dest">Destination (facultative)</string>
-    <string name="fw_rule_addr_hint">Une adresse, un réseau comme 192.168.1.0/24, une liste, ou un IP set ou alias</string>
+    <string name="fw_rule_addr_hint">Une adresse, un réseau comme 192.168.0.0/24, une liste, ou un IP set ou alias</string>
     <string name="fw_rule_iface">Interface (facultative)</string>
     <string name="fw_rule_iface_hint">Un périphérique réseau de cet invité, comme net0</string>
     <string name="fw_rule_comment">Commentaire</string>
@@ -1363,7 +1377,7 @@
     <string name="ci_nameserver_hint">Une ou plusieurs adresses séparées par des espaces. Laissez vide pour utiliser ceux de l’hôte.</string>
     <string name="ci_host_settings">Comme l’hôte</string>
     <string name="ci_ip">Paramètres IP (%1$s)</string>
-    <string name="ci_ip_hint">Tels que Proxmox les écrit : ip=dhcp, ou ip=192.168.1.50/24,gw=192.168.1.1. Pour IPv6, ajoutez ip6=auto, ip6=dhcp ou ip6=…/64,gw6=…. Laissez vide pour aucun.</string>
+    <string name="ci_ip_hint">Tels que Proxmox les écrit : ip=dhcp, ou ip=192.168.0.50/24,gw=192.168.0.1. Pour IPv6, ajoutez ip6=auto, ip6=dhcp ou ip6=…/64,gw6=…. Laissez vide pour aucun.</string>
     <string name="ci_group_custom">Fichiers personnalisés</string>
     <string name="ci_custom_footer">Cette VM utilise ses propres fichiers cloud-init (snippets), qui remplacent les paramètres ci-dessus pour les parties qu’ils couvrent.</string>
     <string name="ci_regenerate">Régénérer l’image</string>
@@ -1490,4 +1504,91 @@
     <string name="pulse_wallpaper_subtitle">Utiliser la couleur de votre fond d\'écran comme couleur d\'accent au lieu de celle de l\'app</string>
     <string name="island_reduce_transparency">Réduire la transparence</string>
     <string name="island_reduce_transparency_subtitle">Des panneaux pleins au lieu du verre, sans flou</string>
+    <string name="filter_pool">Pool</string>
+    <string name="node_journal">Journal système</string>
+    <string name="node_journal_subtitle">Ce que le nœud et ses services ont écrit, le plus récent en bas</string>
+    <string name="node_journal_title">Journal système · %1$s</string>
+    <string name="node_journal_pause">Ne plus suivre</string>
+    <string name="node_journal_follow">Suivre les nouvelles lignes</string>
+    <string name="node_journal_filter_hint">Filtre, par ex. le nom d’un service</string>
+    <string name="node_journal_filter_clear">Effacer le filtre</string>
+    <string name="node_journal_problems">Problèmes uniquement</string>
+    <string name="node_journal_paused">En pause : les nouvelles lignes ne s’ajoutent pas</string>
+    <string name="node_journal_loading">Chargement des lignes précédentes…</string>
+    <string name="node_journal_earlier">Afficher les lignes précédentes</string>
+    <string name="node_journal_empty">Le journal est vide.</string>
+    <string name="node_journal_no_match">Aucune ligne ne correspond.</string>
+    <string name="hfw_row_node">Pare-feu du nœud</string>
+    <string name="hfw_row_node_subtitle">Activé ou non, et les règles pour ce nœud lui-même</string>
+    <string name="hfw_row_dc">Pare-feu du centre de données</string>
+    <string name="hfw_row_dc_subtitle">Règles pour chaque nœud, groupes de sécurité, ensembles d’IP et alias</string>
+    <string name="hfw_title_dc">Pare-feu du centre de données</string>
+    <string name="hfw_title_node">Pare-feu · %1$s</string>
+    <string name="hfw_title_group">Groupe de sécurité · %1$s</string>
+    <string name="hfw_title_ipset">Ensemble d’IP · %1$s</string>
+    <string name="hfw_not_allowed">Modifier le pare-feu nécessite Sys.Modify ici.</string>
+    <string name="hfw_enabled">Pare-feu</string>
+    <string name="hfw_enabled_on">Activé</string>
+    <string name="hfw_enabled_off">Désactivé</string>
+    <string name="hfw_dc_footer">Tant que le pare-feu du centre de données est désactivé, aucune règle n’est appliquée : ni sur les nœuds ni sur les invités.</string>
+    <string name="hfw_node_footer">Ces règles protègent le nœud lui-même. Elles ne s’appliquent que si le pare-feu du centre de données est aussi activé.</string>
+    <string name="hfw_group_rules_footer">Un invité ou un nœud utilise ces règles dès qu’une règle de type « groupe de sécurité » nomme ce groupe (à régler dans l’interface web).</string>
+    <string name="hfw_groups">Groupes de sécurité</string>
+    <string name="hfw_groups_footer">Jeux de règles nommés que les invités et les nœuds peuvent partager.</string>
+    <string name="hfw_ipsets">Ensembles d’IP</string>
+    <string name="hfw_ipsets_footer">Listes d’adresses nommées. À utiliser dans une règle sous la forme +nom.</string>
+    <string name="hfw_aliases">Alias</string>
+    <string name="hfw_aliases_footer">Un nom pour une adresse ou un réseau, à utiliser dans les règles. Touchez-en un pour le supprimer.</string>
+    <string name="hfw_none">Aucun</string>
+    <string name="hfw_group_add">Ajouter un groupe de sécurité</string>
+    <string name="hfw_ipset_add">Ajouter un ensemble d’IP</string>
+    <string name="hfw_alias_add">Ajouter un alias</string>
+    <string name="hfw_entry_add">Ajouter une adresse</string>
+    <string name="hfw_entries">Adresses</string>
+    <string name="hfw_entries_none">Aucune adresse pour l’instant</string>
+    <string name="hfw_entries_footer">Touchez une adresse pour la retirer de l’ensemble.</string>
+    <string name="hfw_entry_nomatch">Exception : exclue de l’ensemble</string>
+    <string name="hfw_name">Nom</string>
+    <string name="hfw_name_hint">Commence par une lettre ; lettres, chiffres, - et _</string>
+    <string name="hfw_address">Adresse ou réseau</string>
+    <string name="hfw_address_hint">Par exemple 192.168.0.10 ou 192.168.0.0/24</string>
+    <string name="hfw_group_delete">Supprimer ce groupe de sécurité</string>
+    <string name="hfw_group_delete_first">Supprimez d’abord ses règles ; Proxmox ne supprime qu’un groupe vide.</string>
+    <string name="hfw_ipset_delete">Supprimer cet ensemble d’IP</string>
+    <string name="hfw_ipset_delete_first">Retirez d’abord ses adresses ; Proxmox ne supprime qu’un ensemble vide.</string>
+    <string name="hfw_group_delete_title">Supprimer le groupe de sécurité %1$s ?</string>
+    <string name="hfw_ipset_delete_title">Supprimer l’ensemble d’IP %1$s ?</string>
+    <string name="hfw_delete_this_body">Les règles qui le nomment encore cesseront de fonctionner.</string>
+    <string name="hfw_alias_delete_title">Supprimer l’alias %1$s ?</string>
+    <string name="hfw_alias_delete_body">Les règles qui utilisent encore cet alias cesseront de fonctionner.</string>
+    <string name="hfw_entry_delete_title">Retirer %1$s ?</string>
+    <string name="hfw_entry_delete_body">L’adresse quitte l’ensemble d’IP %1$s. Les règles qui l’utilisent changent aussitôt.</string>
+    <string name="hfw_remove">Retirer</string>
+    <string name="hfw_on_title">Activer le pare-feu ?</string>
+    <string name="hfw_off_title">Désactiver le pare-feu ?</string>
+    <string name="hfw_on_body_dc">Chaque règle de pare-feu sur les nœuds et les invités s’applique aussitôt. Les connexions entrantes qu’aucune règle n’autorise sont alors bloquées, sauf l’interface web et SSH depuis le réseau du nœud. Vérifiez d’abord vos règles : une règle manquante peut vous bloquer, vous et cette application.</string>
+    <string name="hfw_on_body_node">Les règles de ce nœud s’appliquent aussitôt, si le pare-feu du centre de données est activé. Une règle manquante peut vous bloquer, vous et cette application.</string>
+    <string name="hfw_off_body_dc">Plus aucune règle de pare-feu n’est appliquée, nulle part : les nœuds et les invités sont joignables sur tous les ports qu’ils écoutent.</string>
+    <string name="hfw_off_body_node">Les règles propres à ce nœud ne s’appliquent plus : le nœud est joignable sur tous les ports qu’il écoute. Les invités gardent leur pare-feu.</string>
+    <string name="hfw_turn_on">Activer</string>
+    <string name="hfw_turn_off">Désactiver</string>
+    <string name="hfw_rule_delete_body">La règle est supprimée.</string>
+    <string name="hfw_rule_delete_body_on">La règle est supprimée. Le pare-feu est activé : l’effet est immédiat.</string>
+    <string name="hfw_task_on">Activer le pare-feu</string>
+    <string name="hfw_task_off">Désactiver le pare-feu</string>
+    <string name="hfw_task_alias_add">Ajouter l’alias %1$s</string>
+    <string name="hfw_task_alias_delete">Supprimer l’alias %1$s</string>
+    <string name="hfw_task_ipset_add">Ajouter l’ensemble d’IP %1$s</string>
+    <string name="hfw_task_ipset_delete">Supprimer l’ensemble d’IP %1$s</string>
+    <string name="hfw_task_group_add">Ajouter le groupe de sécurité %1$s</string>
+    <string name="hfw_task_group_delete">Supprimer le groupe de sécurité %1$s</string>
+    <string name="hfw_task_entry_add">Ajouter %1$s à l’ensemble d’IP</string>
+    <string name="hfw_task_entry_delete">Retirer %1$s de l’ensemble d’IP</string>
+    <string name="fw_rule_iface_hint_host">Une interface réseau du nœud, par ex. vmbr0</string>
+    <string name="fw_rule_applies_now_host">Le pare-feu est activé : la règle s’applique dès l’enregistrement. Une nouvelle règle se place en tête de liste.</string>
+    <string name="fw_rule_applies_later_host">Le pare-feu est désactivé ici : la règle ne s’appliquera qu’une fois activé. Une nouvelle règle se place en tête de liste.</string>
+    <plurals name="node_journal_count">
+        <item quantity="one">%d ligne</item>
+        <item quantity="other">%d lignes</item>
+    </plurals>
 </resources>

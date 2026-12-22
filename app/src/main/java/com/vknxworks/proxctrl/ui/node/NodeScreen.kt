@@ -1,5 +1,6 @@
 package com.vknxworks.proxctrl.ui.node
 
+import com.vknxworks.proxctrl.ui.nav.ScrollToTopOnReselect
 import com.vknxworks.proxctrl.ui.components.CtrlMenuItem
 import com.vknxworks.proxctrl.ui.components.CtrlDropdownMenu
 import com.vknxworks.proxctrl.ui.components.CtrlSecondaryButton
@@ -21,6 +22,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Subject
+import androidx.compose.material.icons.outlined.Security
+import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.DeveloperBoard
 import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.Lan
@@ -237,6 +241,8 @@ fun NodeScreen() {
                 }
             }
         }
+        val page = rememberScrollState()
+        ScrollToTopOnReselect(com.vknxworks.proxctrl.ui.nav.NodeRoute, page)
         PullToRefreshBox(
             isRefreshing = refreshing,
             onRefresh = {
@@ -251,7 +257,7 @@ fun NodeScreen() {
             modifier = Modifier.weight(1f),
         ) {
             Column(
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = LocalBottomClearance.current + 16.dp),
+                Modifier.fillMaxSize().verticalScroll(page).padding(bottom = LocalBottomClearance.current + 16.dp),
             ) {
                 if (unreachable && server != null) {
                     WakeCard(node ?: server.name, wol != null, onWake = ::wake, onSetUp = { editingWol = true })
@@ -287,6 +293,33 @@ fun NodeScreen() {
                             icon = Icons.Outlined.Tune,
                             showChevron = true,
                             onClick = { nav.navigate(NodeServicesRoute(node)) },
+                        )
+                    }
+                    if (access.permissions.has(path, com.vknxworks.proxctrl.data.node.JournalApi.PRIV)) {
+                        GroupRow(
+                            title = stringResource(R.string.node_journal),
+                            subtitle = stringResource(R.string.node_journal_subtitle),
+                            icon = Icons.AutoMirrored.Outlined.Subject,
+                            showChevron = true,
+                            onClick = { nav.navigate(NodeJournalRoute(node)) },
+                        )
+                    }
+                    if (canAudit) {
+                        GroupRow(
+                            title = stringResource(R.string.hfw_row_node),
+                            subtitle = stringResource(R.string.hfw_row_node_subtitle),
+                            icon = Icons.Outlined.Shield,
+                            showChevron = true,
+                            onClick = { nav.navigate(FirewallRoute("node", node)) },
+                        )
+                    }
+                    if (access.permissions.has("/", NodeApi.PRIV_AUDIT)) {
+                        GroupRow(
+                            title = stringResource(R.string.hfw_row_dc),
+                            subtitle = stringResource(R.string.hfw_row_dc_subtitle),
+                            icon = Icons.Outlined.Security,
+                            showChevron = true,
+                            onClick = { nav.navigate(FirewallRoute("dc")) },
                         )
                     }
                     if (canListUpdates || canAudit) {
@@ -518,7 +551,7 @@ private fun DetailsGroup(st: NodeStatus) {
         if (st.cpus > 0) {
             GroupRow(
                 stringResource(R.string.node_cpu_layout),
-                if (st.sockets > 0) stringResource(R.string.node_cpu_layout_value, st.sockets, st.cpus) else st.cpus.toString(),
+                if (st.sockets > 0) stringResource(R.string.node_cpu_layout_value, pluralStringResource(R.plurals.count_sockets, st.sockets, st.sockets), pluralStringResource(R.plurals.count_cpus, st.cpus, st.cpus)) else st.cpus.toString(),
             )
         }
         if (st.memTotal > 0) GroupRow(stringResource(R.string.node_ram_total), formatBytes(st.memTotal))

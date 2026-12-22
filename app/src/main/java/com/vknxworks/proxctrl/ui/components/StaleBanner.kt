@@ -33,7 +33,7 @@ fun StaleBanner(updatedAt: Long, error: Throwable, host: String, auth: AuthMetho
     val context = LocalContext.current
     val reason = errorMessage(context, error, host, auth)
     val text = if (updatedAt > 0) {
-        stringResource(R.string.stale_banner, relativeTime(updatedAt), reason)
+        stringResource(R.string.stale_banner, relativeTimeInline(updatedAt), reason)
     } else {
         reason
     }

@@ -1,5 +1,7 @@
 package com.vknxworks.proxctrl.ui.overview
 
+import androidx.compose.foundation.lazy.rememberLazyListState
+import com.vknxworks.proxctrl.ui.nav.ScrollToTopOnReselect
 import com.vknxworks.proxctrl.ui.theme.CtrlHeroRing
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.Canvas
@@ -140,7 +142,9 @@ fun OverviewScreen() {
             },
             modifier = Modifier.weight(1f),
         ) {
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LocalBottomClearance.current + 16.dp)) {
+            val list = rememberLazyListState()
+            ScrollToTopOnReselect(com.vknxworks.proxctrl.ui.nav.OverviewRoute, list)
+            LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = LocalBottomClearance.current + 16.dp)) {
                 items(state.nodes, key = { "node-" + it.node }) { node ->
                     NodeSection(
                         node = node,

@@ -94,7 +94,8 @@ class PveClient(
 
     fun url(path: String, query: Map<String, String> = emptyMap()): HttpUrl {
         val b = apiBase.newBuilder()
-        path.trim('/').split('/').filter { it.isNotEmpty() }.forEach { b.addPathSegment(it) }
+        // "%2F" inside one part of the path is a slash that belongs to that part (a network like 10.0.0.0/8 in an IP set).
+        path.trim('/').split('/').filter { it.isNotEmpty() }.forEach { b.addPathSegment(it.replace("%2F", "/")) }
         query.forEach { (k, v) -> b.addQueryParameter(k, v) }
         return b.build()
     }

@@ -1,5 +1,7 @@
 package com.vknxworks.proxctrl.ui.storage
 
+import androidx.compose.foundation.lazy.rememberLazyListState
+import com.vknxworks.proxctrl.ui.nav.ScrollToTopOnReselect
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -130,7 +132,9 @@ fun StorageScreen() {
             modifier = Modifier.weight(1f),
         ) {
             val nodes = data
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LocalBottomClearance.current + 16.dp)) {
+            val list = rememberLazyListState()
+            ScrollToTopOnReselect(com.vknxworks.proxctrl.ui.nav.StorageRoute, list)
+            LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = LocalBottomClearance.current + 16.dp)) {
                 when {
                     nodes == null && err != null -> item { ErrorText(err) }
                     nodes == null -> item { LoadingBox() }

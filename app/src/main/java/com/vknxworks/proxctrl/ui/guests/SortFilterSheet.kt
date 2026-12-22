@@ -32,6 +32,7 @@ fun SortFilterSheet(
     sort: GuestSort,
     descending: Boolean,
     nodes: List<String>,
+    pools: List<String>,
     tags: List<String>,
     tagColors: TagColors,
     onFilter: (GuestFilter) -> Unit,
@@ -109,6 +110,17 @@ fun SortFilterSheet(
                     FilterChip(selected = filter.node == null, onClick = { onFilter(filter.copy(node = null)) }, label = { Text(stringResource(R.string.filter_all)) })
                     nodes.forEach { n ->
                         FilterChip(selected = filter.node == n, onClick = { onFilter(filter.copy(node = n)) }, label = { Text(n) })
+                    }
+                }
+            }
+
+            // Only on servers that group their guests in pools.
+            if (pools.isNotEmpty()) {
+                Heading(stringResource(R.string.filter_pool))
+                ChipRow {
+                    FilterChip(selected = filter.pool == null, onClick = { onFilter(filter.copy(pool = null)) }, label = { Text(stringResource(R.string.filter_all)) })
+                    pools.forEach { p ->
+                        FilterChip(selected = filter.pool == p, onClick = { onFilter(filter.copy(pool = p)) }, label = { Text(p) })
                     }
                 }
             }

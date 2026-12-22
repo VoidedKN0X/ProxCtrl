@@ -1,5 +1,7 @@
 package com.vknxworks.proxctrl.ui.tasks
 
+import androidx.compose.foundation.lazy.rememberLazyListState
+import com.vknxworks.proxctrl.ui.nav.ScrollToTopOnReselect
 import com.vknxworks.proxctrl.ui.components.CtrlSecondaryButton
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -176,7 +178,10 @@ fun TaskListContent(
                 },
                 modifier = Modifier.weight(1f),
             ) {
-                LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = bottomPadding + 16.dp)) {
+                val listState = rememberLazyListState()
+                // On the Tasks tab, tapping the tab again returns to the newest task.
+                if (fixedVmid == null) ScrollToTopOnReselect(com.vknxworks.proxctrl.ui.nav.TasksRoute, listState)
+                LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(bottom = bottomPadding + 16.dp)) {
                     if (running.isNotEmpty()) {
                         item(key = "running-title") { SectionTitle(stringResource(R.string.tasks_section_running)) }
                         items(running, key = { "run-" + it.upid }) { t ->

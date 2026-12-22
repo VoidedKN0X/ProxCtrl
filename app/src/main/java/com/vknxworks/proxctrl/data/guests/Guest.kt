@@ -60,6 +60,8 @@ data class Guest(
     val tags: List<String>,
     val haState: String,
     val lock: String,
+    /** The resource pool the guest is in; empty when it is in none. */
+    val pool: String = "",
 ) {
     val isRunning: Boolean get() = status == "running"
     val isStopped: Boolean get() = status == "stopped"
@@ -96,6 +98,7 @@ data class Guest(
                 tags = r.tags.split(';', ',', ' ').map { it.trim() }.filter { it.isNotEmpty() },
                 haState = r.hastate,
                 lock = r.lock,
+                pool = r.pool,
             )
         }
     }

@@ -107,11 +107,11 @@ class GuestEditingTest {
     fun `cloud-init settings are read from the configuration`() {
         val o = Json.parseToJsonElement(
             """{"ide2":"local-lvm:vm-100-cloudinit,media=cdrom","scsi0":"local-lvm:vm-100-disk-0,size=8G","net0":"virtio=AA:BB,bridge=vmbr0","net1":"virtio=CC:DD,bridge=vmbr1",
-               "ciuser":"axel","cipassword":"**********","sshkeys":"ssh-ed25519%20AAAA%2Bb%2Fc%20me%40pc%0Assh-rsa%20BBBB%20other","ipconfig0":"ip=dhcp","ciupgrade":0,"digest":"dg"}""",
+               "ciuser":"alice","cipassword":"**********","sshkeys":"ssh-ed25519%20AAAA%2Bb%2Fc%20me%40pc%0Assh-rsa%20BBBB%20other","ipconfig0":"ip=dhcp","ciupgrade":0,"digest":"dg"}""",
         ).jsonObject
         val c = CloudInitApi.parse(o)
         assertTrue(c.hasDrive)
-        assertEquals("axel", c.user)
+        assertEquals("alice", c.user)
         assertTrue(c.passwordSet)
         assertEquals("ssh-ed25519 AAAA+b/c me@pc\nssh-rsa BBBB other", c.sshKeys)
         assertEquals(listOf("ipconfig0" to "ip=dhcp", "ipconfig1" to null), c.ipConfigs)

@@ -87,6 +87,7 @@ import com.vknxworks.proxctrl.data.guests.SnapshotApi
 import com.vknxworks.proxctrl.ui.nav.BackupsRoute
 import com.vknxworks.proxctrl.ui.nav.SnapshotsRoute
 import com.vknxworks.proxctrl.ui.components.relativeTime
+import com.vknxworks.proxctrl.ui.components.relativeTimeInline
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.PhotoCamera
 import com.vknxworks.proxctrl.data.guests.power
@@ -865,7 +866,7 @@ private fun ProtectionGroup(
             subtitle = when (lastBackup) {
                 null -> "…"
                 0L -> stringResource(R.string.backups_none)
-                else -> stringResource(R.string.backups_last, relativeTime(lastBackup * 1000))
+                else -> stringResource(R.string.backups_last, relativeTimeInline(lastBackup * 1000))
             },
             icon = Icons.Outlined.Inventory2,
             showChevron = true,

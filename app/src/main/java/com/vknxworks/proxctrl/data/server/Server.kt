@@ -17,7 +17,7 @@ data class Server(
     val id: String,
     /** What the user calls it; defaults to the cluster or node name. */
     val name: String,
-    /** Base address without a path, e.g. https://192.168.1.10:8006. */
+    /** Base address without a path, e.g. https://192.168.0.10:8006. */
     val url: String,
     val auth: AuthMethod,
     /** Token ID for [AuthMethod.TOKEN], e.g. proxctrl@pve!phone. */
@@ -63,7 +63,7 @@ object ServerAddress {
 
     /**
      * Turns what the user typed into a base URL. No scheme and no port means a Proxmox node on
-     * its usual port 8006 ("192.168.1.10" → https://192.168.1.10:8006): leaving the scheme out is
+     * its usual port 8006 ("192.168.0.10" → https://192.168.0.10:8006): leaving the scheme out is
      * always HTTPS. An explicit https:// address without a port keeps the standard port 443, which is
      * what a reverse proxy like Nginx Proxy Manager uses. An explicit http:// address (a reverse proxy
      * on the home network) is kept as typed, port 80 by default; the app only connects to it after

@@ -38,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -80,7 +81,7 @@ internal fun ResourcesGroup(
 ) {
     Group(stringResource(R.string.group_resources)) {
         val cpu = if (type == GuestType.QEMU && res.sockets > 1) {
-            stringResource(R.string.res_cpu_sockets, res.sockets, res.cores, res.sockets * res.cores)
+            stringResource(R.string.res_cpu_sockets, pluralStringResource(R.plurals.count_sockets, res.sockets, res.sockets), pluralStringResource(R.plurals.count_cores, res.cores, res.cores), res.sockets * res.cores)
         } else {
             pluralStringRes(R.plurals.res_cores, res.cores)
         }

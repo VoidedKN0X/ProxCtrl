@@ -229,7 +229,7 @@ fun GuestOptionsScreen(node: String, type: String, vmid: Int, name: String) {
 }
 
 @Composable
-private fun RuleRow(r: FirewallRule, canEdit: Boolean, onClick: () -> Unit, onToggle: (Boolean) -> Unit) {
+internal fun RuleRow(r: FirewallRule, canEdit: Boolean, onClick: () -> Unit, onToggle: (Boolean) -> Unit) {
     val head = buildString {
         append(r.type.uppercase())
         append("  ")

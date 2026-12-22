@@ -311,7 +311,7 @@ private fun RowIcon(icon: ImageVector, tint: Color) {
 }
 
 @Composable
-private fun RowTexts(title: String, subtitle: String?, titleColor: Color, modifier: Modifier) {
+private fun RowTexts(title: String, subtitle: String?, titleColor: Color, modifier: Modifier, subtitleLines: Int = 3) {
     Column(modifier) {
         Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = titleColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
         if (!subtitle.isNullOrBlank()) {
@@ -319,7 +319,7 @@ private fun RowTexts(title: String, subtitle: String?, titleColor: Color, modifi
                 subtitle,
                 style = MaterialTheme.typography.bodySmall,
                 color = CtrlColors.Muted,
-                maxLines = 3,
+                maxLines = subtitleLines,
                 overflow = TextOverflow.Ellipsis,
             )
         }
@@ -346,7 +346,8 @@ fun GroupRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) RowIcon(icon, iconTint)
-        RowTexts(title, subtitle, titleColor, Modifier.weight(1f))
+        // A row that only shows information says all of it; one you tap keeps to six lines.
+        RowTexts(title, subtitle, titleColor, Modifier.weight(1f), subtitleLines = if (onClick == null) Int.MAX_VALUE else 6)
         if (trailing != null) {
             Spacer(Modifier.width(12.dp))
             trailing()

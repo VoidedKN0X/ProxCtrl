@@ -67,6 +67,7 @@ import com.vknxworks.proxctrl.ui.components.GroupSwitch
 import com.vknxworks.proxctrl.ui.components.ScreenTopBar
 import com.vknxworks.proxctrl.ui.components.copySensitive
 import com.vknxworks.proxctrl.ui.components.relativeTime
+import com.vknxworks.proxctrl.ui.components.relativeTimeInline
 import com.vknxworks.proxctrl.ui.components.rememberNotificationAccess
 import com.vknxworks.proxctrl.ui.theme.Gutter
 import kotlinx.coroutines.launch
@@ -164,8 +165,8 @@ fun NotificationsScreen() {
                     val st = lastCheck[server.id]
                     val subtitle = when {
                         st == null || st.lastCheckAt == 0L -> stringResource(R.string.last_check_never)
-                        st.lastResult == "ok" -> stringResource(R.string.last_check, relativeTime(st.lastCheckAt * 1000))
-                        else -> stringResource(R.string.last_check_failed, relativeTime(st.lastCheckAt * 1000))
+                        st.lastResult == "ok" -> stringResource(R.string.last_check, relativeTimeInline(st.lastCheckAt * 1000))
+                        else -> stringResource(R.string.last_check_failed, relativeTimeInline(st.lastCheckAt * 1000))
                     }
                     GroupRow(server.name, subtitle)
                 }

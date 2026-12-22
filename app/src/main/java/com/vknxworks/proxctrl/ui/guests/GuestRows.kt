@@ -180,7 +180,8 @@ private fun Meter(label: String, fraction: Double?, warnAt: Int?, modifier: Modi
     val color = if (warnAt != null) usageColor(fraction, warnAt, accent) else accent
     Column(modifier) {
         Row {
-            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+            // One line: at large text a long name ("Disque") shortens instead of breaking in the middle of the word.
+            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             Text(
                 fraction?.let { stringResource(R.string.percent, percent(it)) } ?: stringResource(R.string.no_value),
                 style = MaterialTheme.typography.labelSmall,

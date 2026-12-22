@@ -28,6 +28,12 @@ sealed class PveError(val detail: String? = null, cause: Throwable? = null) : IO
      */
     class CleartextBlocked(val host: String) : PveError(null)
 
+    /**
+     * A new address on plain HTTP that isn't on the user's own network (home, VPN): refused, so a password or
+     * token never crosses the internet unencrypted. Nothing was sent.
+     */
+    class CleartextPublic(val host: String) : PveError(null)
+
     /** 401: wrong token or password, or the session ended. */
     class Unauthorized(detail: String?) : PveError(detail)
 

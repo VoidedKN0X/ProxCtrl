@@ -1,5 +1,7 @@
 package com.vknxworks.proxctrl.ui.guests
 
+import androidx.compose.foundation.lazy.rememberLazyListState
+import com.vknxworks.proxctrl.ui.nav.ScrollToTopOnReselect
 import com.vknxworks.proxctrl.ui.components.CtrlTextField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -85,9 +87,9 @@ fun GuestsScreen() {
     val access by c.sessions.access.collectAsStateWithLifecycle()
     val server = active?.server
 
-    var filter by remember { mutableStateOf(GuestFilter()) }
+    var filter by rememberSaveable(stateSaver = GuestFilterSaver) { mutableStateOf(GuestFilter()) }
     var searching by rememberSaveable { mutableStateOf(false) }
-    var sheetOpen by remember { mutableStateOf(false) }
+    var sheetOpen by rememberSaveable { mutableStateOf(false) }
     var selection by remember { mutableStateOf(emptySet<Int>()) }
     var pendingAction by remember { mutableStateOf<PowerAction?>(null) }
     var refreshing by remember { mutableStateOf(false) }
@@ -103,6 +105,7 @@ fun GuestsScreen() {
         all.filter(filter::matches).sortedFor(settings.guestSort, settings.guestSortDescending)
     }
     val nodes = remember(all) { all.map { it.node }.distinct().sorted() }
+    val pools = remember(all) { all.map { it.pool }.filter { it.isNotBlank() }.distinct().sortedBy { it.lowercase() } }
     val allTags = remember(all) { all.flatMap { it.tags }.distinct().sortedBy { it.lowercase() } }
 
     // Bulk actions need VM.PowerMgmt somewhere and read-only mode off.
@@ -163,6 +166,8 @@ fun GuestsScreen() {
                 }
             }
 
+            val list = rememberLazyListState()
+            ScrollToTopOnReselect(com.vknxworks.proxctrl.ui.nav.GuestsRoute, list)
             PullToRefreshBox(
                 isRefreshing = refreshing,
                 onRefresh = {
@@ -193,6 +198,7 @@ fun GuestsScreen() {
                     )
                     else -> LazyColumn(
                         Modifier.fillMaxSize(),
+                        state = list,
                         contentPadding = PaddingValues(bottom = LocalBottomClearance.current + 88.dp),
                     ) {
                         item(key = "summary") {
@@ -246,6 +252,7 @@ fun GuestsScreen() {
             sort = settings.guestSort,
             descending = settings.guestSortDescending,
             nodes = nodes,
+            pools = pools,
             tags = allTags,
             tagColors = state.tagColors,
             onFilter = { filter = it },

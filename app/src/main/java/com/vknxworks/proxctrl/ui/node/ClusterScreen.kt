@@ -41,6 +41,7 @@ import com.vknxworks.proxctrl.ui.components.errorMessage
 import com.vknxworks.proxctrl.ui.components.formatBytes
 import com.vknxworks.proxctrl.ui.components.percent
 import com.vknxworks.proxctrl.ui.components.relativeTime
+import com.vknxworks.proxctrl.ui.components.relativeTimeInline
 import com.vknxworks.proxctrl.ui.theme.Gutter
 import com.vknxworks.proxctrl.ui.theme.Health
 import kotlinx.coroutines.async
@@ -138,7 +139,7 @@ fun ClusterScreen(node: String) {
                                 subtitle = listOfNotNull(
                                     if (job.disabled) stringResource(R.string.storage_job_disabled) else null,
                                     job.schedule.takeIf { it.isNotBlank() }?.let { stringResource(R.string.storage_job_schedule, it) },
-                                    if (job.lastSync > 0) stringResource(R.string.cluster_repl_last, relativeTime(job.lastSync * 1000)) else stringResource(R.string.cluster_repl_never),
+                                    if (job.lastSync > 0) stringResource(R.string.cluster_repl_last, relativeTimeInline(job.lastSync * 1000)) else stringResource(R.string.cluster_repl_never),
                                     if (job.failCount > 0) stringResource(R.string.cluster_repl_failed, job.failCount) else null,
                                     job.error,
                                 ).joinToString("\n"),

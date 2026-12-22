@@ -89,16 +89,22 @@ object FirewallApi {
         }
     }
 
-    suspend fun create(client: PveClient, ref: GuestRef, draft: RuleDraft) {
-        client.post("${ref.base}/firewall/rules", ruleParams(draft, null))
+    suspend fun create(client: PveClient, ref: GuestRef, draft: RuleDraft) = create(client, "${ref.base}/firewall/rules", draft)
+
+    suspend fun create(client: PveClient, rulesPath: String, draft: RuleDraft) {
+        client.post(rulesPath, ruleParams(draft, null))
     }
 
-    suspend fun update(client: PveClient, ref: GuestRef, original: FirewallRule, draft: RuleDraft) {
-        client.put("${ref.base}/firewall/rules/${original.pos}", ruleParams(draft, original))
+    suspend fun update(client: PveClient, ref: GuestRef, original: FirewallRule, draft: RuleDraft) = update(client, "${ref.base}/firewall/rules", original, draft)
+
+    suspend fun update(client: PveClient, rulesPath: String, original: FirewallRule, draft: RuleDraft) {
+        client.put("$rulesPath/${original.pos}", ruleParams(draft, original))
     }
 
-    suspend fun setEnabled(client: PveClient, ref: GuestRef, rule: FirewallRule, enabled: Boolean) {
-        client.put("${ref.base}/firewall/rules/${rule.pos}", withDigest(mapOf("enable" to if (enabled) "1" else "0"), rule))
+    suspend fun setEnabled(client: PveClient, ref: GuestRef, rule: FirewallRule, enabled: Boolean) = setEnabled(client, "${ref.base}/firewall/rules", rule, enabled)
+
+    suspend fun setEnabled(client: PveClient, rulesPath: String, rule: FirewallRule, enabled: Boolean) {
+        client.put("$rulesPath/${rule.pos}", withDigest(mapOf("enable" to if (enabled) "1" else "0"), rule))
     }
 
     /**
@@ -107,12 +113,16 @@ object FirewallApi {
      */
     fun moveTarget(pos: Int, up: Boolean): Int = if (up) pos - 1 else pos + 2
 
-    suspend fun move(client: PveClient, ref: GuestRef, rule: FirewallRule, up: Boolean) {
-        client.put("${ref.base}/firewall/rules/${rule.pos}", withDigest(mapOf("moveto" to moveTarget(rule.pos, up).toString()), rule))
+    suspend fun move(client: PveClient, ref: GuestRef, rule: FirewallRule, up: Boolean) = move(client, "${ref.base}/firewall/rules", rule, up)
+
+    suspend fun move(client: PveClient, rulesPath: String, rule: FirewallRule, up: Boolean) {
+        client.put("$rulesPath/${rule.pos}", withDigest(mapOf("moveto" to moveTarget(rule.pos, up).toString()), rule))
     }
 
-    suspend fun delete(client: PveClient, ref: GuestRef, rule: FirewallRule) {
-        client.delete("${ref.base}/firewall/rules/${rule.pos}", withDigest(emptyMap(), rule))
+    suspend fun delete(client: PveClient, ref: GuestRef, rule: FirewallRule) = delete(client, "${ref.base}/firewall/rules", rule)
+
+    suspend fun delete(client: PveClient, rulesPath: String, rule: FirewallRule) {
+        client.delete("$rulesPath/${rule.pos}", withDigest(emptyMap(), rule))
     }
 
     private fun withDigest(params: Map<String, String>, rule: FirewallRule): Map<String, String> =

@@ -142,7 +142,7 @@ class ClusterTest {
 
     @Test
     fun `a single node has no cluster entry`() {
-        val alone = api.parseState(Json.parseToJsonElement("""[{"type":"node","name":"VKLab","online":1,"local":1,"ip":"192.168.1.10","nodeid":0}]"""))
+        val alone = api.parseState(Json.parseToJsonElement("""[{"type":"node","name":"VKLab","online":1,"local":1,"ip":"192.168.0.10","nodeid":0}]"""))
         assertEquals(null, alone.name)
         assertTrue(alone.quorate)
         assertEquals(listOf("VKLab"), alone.members.map { it.name })

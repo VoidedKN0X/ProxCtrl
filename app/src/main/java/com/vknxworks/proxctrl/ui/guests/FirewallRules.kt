@@ -45,6 +45,8 @@ internal fun RuleEditorDialog(
     firewallOn: Boolean,
     onDismiss: () -> Unit,
     onSave: (RuleDraft) -> Unit,
+    /** False for the datacenter's, a node's or a security group's rules: the hints then don't speak of "this guest". */
+    guest: Boolean = true,
 ) {
     var draft by remember { mutableStateOf(original?.let(RuleDraft::from) ?: RuleDraft()) }
     val noSuggest = KeyboardOptions(autoCorrectEnabled = false, capitalization = KeyboardCapitalization.None, keyboardType = KeyboardType.Ascii)
@@ -130,7 +132,7 @@ internal fun RuleEditorDialog(
                     value = draft.iface,
                     onValueChange = { draft = draft.copy(iface = it.trim()) },
                     label = { Text(stringResource(R.string.fw_rule_iface)) },
-                    supportingText = { Text(stringResource(R.string.fw_rule_iface_hint)) },
+                    supportingText = { Text(stringResource(if (guest) R.string.fw_rule_iface_hint else R.string.fw_rule_iface_hint_host)) },
                     singleLine = true,
                     keyboardOptions = noSuggest,
                     modifier = Modifier.fillMaxWidth(),
@@ -149,7 +151,14 @@ internal fun RuleEditorDialog(
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    stringResource(if (firewallOn) R.string.fw_rule_applies_now else R.string.fw_rule_applies_later),
+                    stringResource(
+                        when {
+                            guest && firewallOn -> R.string.fw_rule_applies_now
+                            guest -> R.string.fw_rule_applies_later
+                            firewallOn -> R.string.fw_rule_applies_now_host
+                            else -> R.string.fw_rule_applies_later_host
+                        },
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

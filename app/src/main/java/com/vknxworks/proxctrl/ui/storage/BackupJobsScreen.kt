@@ -65,6 +65,7 @@ import com.vknxworks.proxctrl.ui.components.ScreenTopBar
 import com.vknxworks.proxctrl.ui.components.TaskCard
 import com.vknxworks.proxctrl.ui.components.rememberTaskTracker
 import com.vknxworks.proxctrl.ui.components.relativeTime
+import com.vknxworks.proxctrl.ui.components.relativeTimeInline
 import com.vknxworks.proxctrl.ui.theme.Health
 import kotlinx.serialization.builtins.ListSerializer
 
@@ -380,7 +381,7 @@ private fun JobRow(
         val next = job.nextRun
         Text(
             if (job.enabled && next != null && next > 0) {
-                stringResource(R.string.storage_job_next, storageDateTime(next), relativeTime(next * 1000))
+                stringResource(R.string.storage_job_next, storageDateTime(next), relativeTimeInline(next * 1000))
             } else {
                 stringResource(R.string.storage_job_next_none)
             },
@@ -406,7 +407,7 @@ private fun JobRow(
                     Icon(icon, null, Modifier.size(16.dp), tint = tint)
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        stringResource(R.string.storage_job_last, label, relativeTime(lastRun.start * 1000)),
+                        stringResource(R.string.storage_job_last, label, relativeTimeInline(lastRun.start * 1000)),
                         style = small,
                         color = if (!lastRun.running && !lastRun.ok && !lastRun.warnings) Health.critical else muted,
                         modifier = Modifier.weight(1f),

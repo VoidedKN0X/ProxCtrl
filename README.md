@@ -26,6 +26,9 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 - **Create guests** from the + button on Guests: a new container (template, password or SSH key, unprivileged, nesting, disk, CPU, memory, network with DHCP or static IPv4/IPv6 and VLAN, DNS) or a new VM (ISO, SeaBIOS or UEFI with Secure Boot and TPM, q35 or i440fx, SCSI controller, disk, CPU, memory, ballooning, network, guest agent), or a full or linked clone of a template, with the task log right after
 - **Guest pages** with live status, graphs, power controls, IP addresses, notes, console, snapshots, backups and restore
 - **Firewall rules** of a guest: add, edit, switch on or off, reorder and delete
+- **Datacenter and node firewall**: on or off (always asked first), rules, security groups, IP sets and aliases
+- **System log** of a node: the newest lines, follow along, filter by words, problems only
+- **Resource pools** as a filter on Guests
 - **Guest agent** actions for VMs: freeze and thaw the file systems, a clean shutdown through the agent, and running a command with its output
 - **Cloud-init** settings for VMs: user, password, SSH keys, DNS, IP settings, and regenerating the image
 - **Delete a guest**, with the guest ID typed in first
@@ -98,7 +101,7 @@ ProxCtrl never reads your contacts, location, files or Wi-Fi name. A file only r
 ## Getting started
 
 1. [Create an API token](#create-an-api-token-for-proxctrl) for ProxCtrl on your Proxmox node.
-2. Open ProxCtrl and enter your node's address, like `192.168.1.10`. Without `https://` and a port, ProxCtrl uses port 8006. For a reverse proxy, enter the full address, like `https://pve.example.com`. A reverse proxy that only speaks plain HTTP on your home network works too (`http://pve.lan`), after a warning that your login and everything else travel unencrypted.
+2. Open ProxCtrl and enter your node's address, like `192.168.0.10`. Without `https://` and a port, ProxCtrl uses port 8006. For a reverse proxy, enter the full address, like `https://pve.example.com`. A reverse proxy that only speaks plain HTTP on your home network works too (`http://pve.lan`), after a warning that your login and everything else travel unencrypted.
 3. Choose **API token** and enter the token ID and secret, or choose **Password** to sign in with a Proxmox user (two-factor codes work too).
 4. If your node uses the self-signed certificate Proxmox created on install, compare the fingerprint ProxCtrl shows with the one under Datacenter › your node › System › Certificates (or `pvenode cert info`), then tap **Trust**.
 5. ProxCtrl shows what your sign-in is allowed to do. Tap **Continue**.
@@ -159,6 +162,7 @@ Even with this the token can't install updates (you run the upgrade in the node 
 | `VM.Console` | Console for containers and VMs |
 | `VM.Snapshot`, `VM.Snapshot.Rollback` | Take, roll back and delete snapshots |
 | `VM.Backup`, `Datastore.AllocateSpace` | Back up now, restore, delete backups |
+| `Sys.Syslog` | The node's system log |
 | `Sys.Console` | Node shell (you log in with a Linux user on the node; only `root@pam` gets a shell without a login) |
 
 **Optional extras** for the operator role, only if you want those actions in the app:
@@ -172,6 +176,8 @@ Even with this the token can't install updates (you run the upgrade in the node 
 | `VM.Allocate` | Deleting a guest |
 | `VM.Migrate` | Moving a guest to another node (clusters only) |
 | `VM.Config.Network` | Adding, changing and deleting a guest's firewall rules |
+| `Sys.Modify` on `/` | Changing the datacenter firewall: on or off, rules, security groups, IP sets and aliases (seeing them needs `Sys.Audit`) |
+| `Sys.Modify` on `/nodes/{node}` | Changing a node's firewall: on or off, and its rules |
 | `VM.GuestAgent.FileSystemMgmt` (PVE 9) | Freezing and thawing a VM's file systems through the guest agent |
 | `VM.GuestAgent.Unrestricted` (PVE 9) | Running a command in a VM through the guest agent (this is as powerful as a root shell in the guest) |
 | `VM.Config.Cloudinit` | Changing a VM's cloud-init settings and regenerating its image |

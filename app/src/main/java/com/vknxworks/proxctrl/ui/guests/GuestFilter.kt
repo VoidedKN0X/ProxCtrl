@@ -15,9 +15,11 @@ data class GuestFilter(
     /** Guests with any of these tags. */
     val tags: Set<String> = emptySet(),
     val node: String? = null,
+    /** Only the guests of this resource pool. */
+    val pool: String? = null,
     val query: String = "",
 ) {
-    val isActive: Boolean get() = type != TypeFilter.ALL || status != StatusFilter.ALL || tags.isNotEmpty() || node != null
+    val isActive: Boolean get() = type != TypeFilter.ALL || status != StatusFilter.ALL || tags.isNotEmpty() || node != null || pool != null
 
     fun matches(g: Guest): Boolean {
         val typeOk = when (type) {
@@ -33,10 +35,11 @@ data class GuestFilter(
         }
         val tagsOk = tags.isEmpty() || g.tags.any { it in tags }
         val nodeOk = node == null || g.node == node
+        val poolOk = pool == null || g.pool == pool
         val q = query.trim()
         val queryOk = q.isEmpty() || g.name.contains(q, ignoreCase = true) || g.vmid.toString().startsWith(q) ||
-            g.tags.any { it.contains(q, ignoreCase = true) }
-        return typeOk && statusOk && tagsOk && nodeOk && queryOk
+            g.tags.any { it.contains(q, ignoreCase = true) } || g.pool.contains(q, ignoreCase = true)
+        return typeOk && statusOk && tagsOk && nodeOk && poolOk && queryOk
     }
 }
 
@@ -60,3 +63,18 @@ fun List<Guest>.sortedFor(sort: GuestSort, descending: Boolean): List<Guest> {
         GuestSort.UPTIME -> by { g -> g.uptime.takeIf { g.isRunning } }
     }
 }
+
+/** Keeps the filter when the screen turns, the language or text size changes, or Android restores the app. */
+val GuestFilterSaver = androidx.compose.runtime.saveable.listSaver<GuestFilter, String>(
+    save = { listOf(it.type.name, it.status.name, it.tags.joinToString("\u0000"), it.node ?: "\u0001", it.pool ?: "\u0001", it.query) },
+    restore = {
+        GuestFilter(
+            type = runCatching { TypeFilter.valueOf(it[0]) }.getOrDefault(TypeFilter.ALL),
+            status = runCatching { StatusFilter.valueOf(it[1]) }.getOrDefault(StatusFilter.ALL),
+            tags = it[2].split('\u0000').filter(String::isNotEmpty).toSet(),
+            node = it[3].takeIf { v -> v != "\u0001" },
+            pool = it[4].takeIf { v -> v != "\u0001" },
+            query = it[5],
+        )
+    },
+)
