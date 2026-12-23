@@ -4,6 +4,13 @@ What changed in each ProxCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.19.1 (2026-12-23)
+
+Checked before this release was published, with test builds on a Samsung Galaxy S9 and a stand-in Proxmox server: updating from 1.19.0 with the app lock on keeps the sign-in, and the "Users and access" page in Dutch and German at the largest text size.
+
+### Fixed
+- **Large text: long page titles are no longer cut off,** such as the Dutch "Gebruikers en toegang" at the largest text size. Titles now use a second line when they need one.
+
 ## v1.19.0 (2026-12-23)
 
 Checked on a phone before this release was published: a test build of this version with a made-up Proxmox server, not a real one. After the update from 1.18.0 with an app lock, the sign-in and the guests were still there. In Users and access, a token was removed and a user turned on and off. "Forgot PIN?", with the app stopped right after confirming, left none of the app's files behind. Not tried on a phone: confirming the reset with the phone's screen lock, and giving up a real push address at ntfy.
