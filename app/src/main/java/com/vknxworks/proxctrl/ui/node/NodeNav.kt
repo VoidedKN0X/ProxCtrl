@@ -29,6 +29,9 @@ import kotlinx.serialization.Serializable
 /** A security group's rules ("group") or an IP set's addresses ("ipset"): a page of its own on top of the datacenter firewall, so Back returns there. */
 @Serializable data class FirewallPartRoute(val kind: String, val name: String)
 
+/** Users, API tokens and permissions of the datacenter. */
+@Serializable data object UsersRoute
+
 /** The Node tab's own screens, registered in the app's navigation graph. */
 fun NavGraphBuilder.nodeDestinations() {
     composable<NodeServicesRoute> { NodeServicesScreen(it.toRoute<NodeServicesRoute>().node) }
@@ -44,5 +47,6 @@ fun NavGraphBuilder.nodeDestinations() {
         val r = it.toRoute<FirewallPartRoute>()
         FirewallScreen(r.kind, r.name)
     }
+    composable<UsersRoute> { com.vknxworks.proxctrl.ui.access.UsersScreen() }
     composable<ClusterRoute> { ClusterScreen(it.toRoute<ClusterRoute>().node) }
 }

@@ -23,6 +23,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Subject
+import androidx.compose.material.icons.outlined.ManageAccounts
 import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.DeveloperBoard
@@ -322,6 +323,13 @@ fun NodeScreen() {
                             onClick = { nav.navigate(FirewallRoute("dc")) },
                         )
                     }
+                    GroupRow(
+                        title = stringResource(R.string.users_title),
+                        subtitle = stringResource(R.string.users_subtitle),
+                        icon = Icons.Outlined.ManageAccounts,
+                        showChevron = true,
+                        onClick = { nav.navigate(UsersRoute) },
+                    )
                     if (canListUpdates || canAudit) {
                         val kernelNote = kernel?.takeIf { it.rebootRequired }
                         GroupRow(

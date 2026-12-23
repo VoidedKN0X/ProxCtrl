@@ -27,6 +27,7 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 - **Guest pages** with live status, graphs, power controls, IP addresses, notes, console, snapshots, backups and restore
 - **Firewall rules** of a guest: add, edit, switch on or off, reorder and delete
 - **Datacenter and node firewall**: on or off (always asked first), rules, security groups, IP sets and aliases
+- **Users and access**: who can sign in, their API tokens and the permissions. Turn a user off or on and remove an API token (always asked first; never root@pam, or the user and token ProxCtrl itself signs in with)
 - **System log** of a node: the newest lines, follow along, filter by words, problems only
 - **Resource pools** as a filter on Guests
 - **Guest agent** actions for VMs: freeze and thaw the file systems, a clean shutdown through the agent, and running a command with its output
@@ -345,7 +346,7 @@ Turn it on under **Settings › Privacy and security › App lock** (tap your pr
 - **Change app PIN** asks for your current PIN first, and turning the app lock off asks for the PIN too.
 - **Confirm changes** (ProxCtrl only) asks for your fingerprint or PIN before anything that changes a server: power actions, snapshots, backups, consoles and edits. One confirmation covers the next minute, until ProxCtrl locks again.
 - **Background checks while locked:** on, notifications keep checking your servers while ProxCtrl is locked, so your logins are only encrypted with the Android Keystore (as without the app lock). Off (most secure), your logins are also encrypted with the PIN, and background checks wait until you unlock. It starts on when you already use notifications, so turning the lock on never silently stops them.
-- **Forgot your PIN?** It can't be recovered. The lock screen offers to remove every server from this phone and turn the app lock off; nothing changes on your Proxmox servers. If your phone has a screen lock, you first confirm with it (your phone's PIN, pattern, password or fingerprint), so someone holding your unlocked phone can't just reset ProxCtrl's lock.
+- **Forgot your PIN?** It can't be recovered, and the lock can only go together with everything it protects. The lock screen lists what ProxCtrl erases on the phone (every server with its sign-in, what is kept for offline use, the push address and settings) and asks twice; then the app closes and starts as if it was just installed. Nothing changes on your Proxmox servers. If the phone has a screen lock, you confirm with it first.
 - **Open consoles stay connected behind the lock** but take no typing from the phone keyboard or a hardware or Bluetooth keyboard until you unlock; then you carry on where you were.
 - **Sharing an ISO to ProxCtrl** asks for the PIN first, and the lock screen and every PIN screen are always kept out of screenshots.
 

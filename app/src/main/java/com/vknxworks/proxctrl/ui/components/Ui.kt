@@ -375,7 +375,7 @@ fun GroupSwitch(title: String, subtitle: String? = null, checked: Boolean, icon:
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) RowIcon(icon, CtrlColors.Muted)
-        RowTexts(title, subtitle, CtrlColors.Text, Modifier.weight(1f))
+        RowTexts(title, subtitle, CtrlColors.Text, Modifier.weight(1f), subtitleLines = 6)
         Spacer(Modifier.width(12.dp))
         CtrlSwitch(checked, onCheckedChange = null)
     }

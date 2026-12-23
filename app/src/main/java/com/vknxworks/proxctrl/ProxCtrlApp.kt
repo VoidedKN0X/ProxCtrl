@@ -16,6 +16,7 @@ class ProxCtrlApp : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+        container.finishReset()
         Notifier.createChannels(this)
         val c = container
         // The home-screen widgets and Quick Settings tiles were removed: stop their background refresh

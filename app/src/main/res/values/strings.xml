@@ -885,7 +885,7 @@
     <!-- App lock -->
     <string name="lock_changes">Confirm changes</string>
     <string name="lock_changes_subtitle">Ask for your fingerprint or app PIN before anything that changes a server: power actions, snapshots, backups, consoles, edits. Once confirmed, the next minute doesn\'t ask again</string>
-    <string name="lock_footer">The app PIN is never stored. It is checked with a key in the phone\'s secure hardware, and after 5 wrong tries you have to wait (30 seconds, doubling up to 15 minutes). Forgot it? The lock screen can remove your servers so you can add them again.</string>
+    <string name="lock_footer">The app PIN is never stored. It is checked with a key in the phone\'s secure hardware, and after 5 wrong tries you have to wait (30 seconds, doubling up to 15 minutes). Forgot it? The lock screen can only take the lock off by erasing everything ProxCtrl keeps on this phone.</string>
     <string name="lock_title">ProxCtrl is locked</string>
     <string name="lock_unlock">Unlock</string>
     <string name="lock_prompt_title">Unlock ProxCtrl</string>
@@ -1176,12 +1176,16 @@
     <string name="pin_use_pin">Use PIN</string>
     <string name="pin_forgot">Forgot PIN?</string>
     <string name="pin_forgot_title">Forgot your PIN?</string>
-    <string name="pin_forgot_body">The PIN can\'t be recovered, because it can encrypt your server logins. ProxCtrl will remove every server from this phone and turn the app lock off. Nothing changes on your Proxmox servers; add them again to continue. If your phone has a screen lock, you\'ll confirm with it first.</string>
-    <string name="pin_forgot_confirm">Remove servers and reset</string>
+    <string name="pin_forgot_body">The PIN can\'t be recovered. The app lock can only go together with everything it protects. On this phone, ProxCtrl erases:\n\n• every server with its sign-in\n• the overview and guests kept for offline use\n• notification settings and the push address\n• ProxCtrl\'s other settings\n\nNothing changes on your Proxmox servers. ProxCtrl closes when it\'s done; open it again to start over. If your phone has a screen lock, you\'ll confirm with it first.</string>
+    <string name="pin_forgot_confirm">Erase everything</string>
+    <string name="lock_erase_continue">Continue</string>
+    <string name="lock_erase_sure_title">Erase it for good?</string>
+    <string name="lock_erase_sure_body">This can\'t be undone. ProxCtrl closes and starts as if it was just installed.</string>
+    <string name="lock_erase_failed">The app lock is still on: something couldn\'t be deleted. Try again, or clear ProxCtrl\'s storage in Android\'s settings.</string>
     <string name="pin_fingerprint_changed">A fingerprint was added or removed. Unlock with your PIN, then turn fingerprint unlock on again.</string>
     <string name="pin_fingerprint_failed">Couldn\'t unlock with your fingerprint. Use your PIN.</string>
     <string name="pin_choose_title">Choose an app PIN</string>
-    <string name="pin_choose_intro">At least %1$d digits, different from your phone\'s PIN. If you forget it, the only way back in is to remove your servers and add them again.</string>
+    <string name="pin_choose_intro">At least %1$d digits, different from your phone\'s PIN. If you forget it, everything ProxCtrl keeps on this phone has to be erased.</string>
     <string name="pin_migrate_intro">ProxCtrl\'s app lock now has its own PIN, separate from your phone\'s. Your server logins can be encrypted with it while the app is locked.</string>
     <string name="pin_change_title">Change app PIN</string>
     <string name="pin_change_intro">At least %1$d digits, different from your phone\'s PIN.</string>
@@ -1713,4 +1717,29 @@
         <item quantity="one">%d line</item>
         <item quantity="other">%d lines</item>
     </plurals>
+    <string name="users_title">Users and access</string>
+    <string name="users_subtitle">Who can sign in, API tokens and permissions</string>
+    <string name="users_can_sign_in">Can sign in</string>
+    <string name="users_off">Turned off</string>
+    <string name="users_groups">Groups: %1$s</string>
+    <string name="users_locked">Two-factor sign-in is blocked after too many wrong codes</string>
+    <string name="users_expires">Expires %1$s</string>
+    <string name="users_expired">Expired %1$s</string>
+    <string name="users_protected">This user can\'t be turned off here: it\'s Proxmox\'s own administrator or the one ProxCtrl signs in with.</string>
+    <string name="users_token">API token</string>
+    <string name="users_token_mine">API token ProxCtrl signs in with</string>
+    <string name="users_token_separate">Has its own permissions</string>
+    <string name="users_token_full">Can do everything its user can</string>
+    <string name="users_permissions">Permissions</string>
+    <string name="users_permissions_footer">Who has which role where. A role also counts for everything below, unless it says "only here". Changed on Proxmox\'s own web page.</string>
+    <string name="users_only_here">%1$s (only here)</string>
+    <string name="users_enable">Turn on</string>
+    <string name="users_disable">Turn off</string>
+    <string name="users_enable_title">Turn on %1$s?</string>
+    <string name="users_enable_body">This user can sign in again, and their API tokens work again.</string>
+    <string name="users_disable_title">Turn off %1$s?</string>
+    <string name="users_disable_body">This user can\'t sign in any more, and their API tokens stop working. Nothing is deleted; you can turn the user on again.</string>
+    <string name="users_token_remove">Remove</string>
+    <string name="users_token_remove_title">Remove API token %1$s?</string>
+    <string name="users_token_remove_body">Every app or script that signs in with this token of %1$s stops working at once. A removed token can\'t be brought back.</string>
 </resources>

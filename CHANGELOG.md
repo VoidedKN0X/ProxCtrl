@@ -4,6 +4,18 @@ What changed in each ProxCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.19.0 (2026-12-23)
+
+Checked on a phone before this release was published: a test build of this version with a made-up Proxmox server, not a real one. After the update from 1.18.0 with an app lock, the sign-in and the guests were still there. In Users and access, a token was removed and a user turned on and off. "Forgot PIN?", with the app stopped right after confirming, left none of the app's files behind. Not tried on a phone: confirming the reset with the phone's screen lock, and giving up a real push address at ntfy.
+
+### Added
+- **Users and access** (Node tab): who can sign in, with their groups, expiry date and API tokens, and who has which role where. You can turn a user off or on, and remove an API token, for example of a lost phone; both are asked first. root@pam, and the user and token ProxCtrl itself signs in with, can't be turned off or removed here. Changing needs the `User.Modify` permission.
+
+### Changed
+- **"Forgot PIN?" erases everything ProxCtrl keeps on the phone:** every server with its sign-in, what is kept for offline use, the push address and settings. Until now the settings, the push address and the encrypted offline copies stayed behind. The page lists what goes and asks twice. The reset is written down first, and one that was cut off is finished at the next start. With push on, the push address is also given up at ntfy.
+- **The blur behind the tab bar** is the app's own code now, drawn only when what's behind it changes, instead of a library's. It looks the same.
+- **The glow around the ring on the Overview** is drawn without a blur now. It looks the same.
+
 ## v1.18.0 (2026-12-22)
 
 Checked on a phone against a stand-in Proxmox server before this release was published: every tab and the new pages in dark and light, large text, landscape and four languages, and the update from 1.17.2 with a saved server.

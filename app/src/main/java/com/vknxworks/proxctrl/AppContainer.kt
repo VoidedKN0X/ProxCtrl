@@ -7,6 +7,7 @@ import com.vknxworks.proxctrl.data.crypto.SealedCache
 import com.vknxworks.proxctrl.data.guests.GuestRepository
 import com.vknxworks.proxctrl.data.lock.AppLock
 import com.vknxworks.proxctrl.data.lock.LockPrefs
+import com.vknxworks.proxctrl.data.lock.LockReset
 import com.vknxworks.proxctrl.data.lock.LockVault
 import com.vknxworks.proxctrl.data.notify.CheckStore
 import com.vknxworks.proxctrl.data.notify.NotifySettingsRepository
@@ -104,17 +105,27 @@ class AppContainer(val context: Context) {
         }
     }
 
-    /** "Forgot PIN?": sealed logins can't be decrypted any more, so remove every server and start over. */
-    suspend fun forgetEverything() {
-        withContext(Dispatchers.Default) {
-            serverStore.servers.value.forEach { CheckStore.forget(context, it.id) }
-            serverStore.removeAll()
-        }
-        AppLock.markUnlocked()
-        settings.update { it.copy(lockOnOpen = false, lockChanges = false) }
-        vault.disable()
-        lockPrefs.backgroundChecks = false
-        sessions.setLocked(false)
+    /**
+     * "Forgot PIN?": the PIN can't be recovered, and skipping it would make the lock pointless, so everything the app
+     * keeps in its own storage is erased with it (Android does that in one go and closes the app). Nothing outside
+     * that storage is touched.
+     * It is written down before anything goes and finished at the next start when it is cut off ([LockReset]).
+     */
+    fun resetLock() {
+        appScope.launch { runReset() }
+    }
+
+    /** At the start, before anything is shown: finishes a reset that was cut off. */
+    fun finishReset() {
+        if (vault.unfinishedReset != null) appScope.launch { runReset() }
+    }
+
+    private suspend fun runReset() {
+        // The push address stops working before it's forgotten here.
+        vault.startReset(LockReset.ERASE)
+        runCatching { com.vknxworks.proxctrl.data.notify.Push.unregister(context) }
+        val ok = LockReset.run(vault, LockReset.ERASE, eraseAll = { LockReset.eraseApp(context) }) { error("ProxCtrl erases everything") }
+        if (!ok) LockReset.tellFailed(context)
     }
 
     /** Locked: wipe the key from memory and drop the clients that hold the logins. */
