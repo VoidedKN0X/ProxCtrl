@@ -20,6 +20,7 @@ Not checked on a phone yet.
 ### Security
 - New keys for the PIN and the login are no longer made in the separate security chip but in the phone's ordinary secure hardware, and a key that still works moves over by itself. This gives up some protection against someone who takes the phone apart, for keys that survive a phone update.
 - The PIN's key is only replaced after the new copy was read back and opened, and nothing is deleted before that.
+- **Offline copies are always encrypted.** When the phone lost the key they are sealed with, ProxCtrl saved the copies of what your servers last reported, and the notes of its background checks, unencrypted in its own private folder. Now it makes a new key, keeps the old one aside, and seals the ones that were left unencrypted. While the secure storage doesn't answer, nothing is written.
 
 ## v1.19.1 (2026-12-23)
 

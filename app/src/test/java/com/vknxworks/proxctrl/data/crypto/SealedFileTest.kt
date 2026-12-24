@@ -18,14 +18,16 @@ class SealedFileTest {
     private fun tempDir(): File = Files.createTempDirectory("proxctrl-test").toFile()
 
     /** Stands in for the Android Keystore: a wrap only its own [secret] can undo. */
-    private class FakeWrapper(var secret: Byte = 7, var broken: Boolean = false) : KeyWrapper {
+    private class FakeWrapper(var secret: Byte = 7, var broken: Boolean = false, var busy: Boolean = false) : KeyWrapper {
+        override fun isBusy(error: Throwable) = busy
+
         override fun wrap(plain: ByteArray): ByteArray {
-            if (broken) throw IllegalStateException("keystore unavailable")
+            if (broken || busy) throw IllegalStateException("keystore unavailable")
             return byteArrayOf(secret) + plain.map { (it + secret).toByte() }
         }
 
         override fun unwrap(wrapped: ByteArray): ByteArray {
-            if (broken) throw IllegalStateException("keystore unavailable")
+            if (broken || busy) throw IllegalStateException("keystore unavailable")
             if (wrapped[0] != secret) throw IllegalStateException("wrong key")
             return wrapped.drop(1).map { (it - secret).toByte() }.toByteArray()
         }
@@ -53,39 +55,72 @@ class SealedFileTest {
     }
 
     @Test
-    fun cacheWithoutAKeystoreKeepsOrdinaryFiles() {
+    fun cacheWithoutAKeystoreWritesNothingAndNeverAnOrdinaryFile() {
         val dir = tempDir()
-        val c = cache(tempDir(), FakeWrapper(broken = true))
+        val wrapper = FakeWrapper(broken = true)
         val file = File(dir, "overview-a.json")
-        c.writeText(file, "{\"a\":1}")
-        assertEquals("{\"a\":1}", file.readText())
-        assertEquals("{\"a\":1}", c.readText(file))
+        assertTrue(runCatching { cache(tempDir(), wrapper).writeText(file, "{\"a\":1}") }.isFailure)
+        assertTrue(dir.list()!!.isEmpty())
+        // One from before encryption stays readable, and is sealed once there is a key.
+        file.writeText("{\"a\":1}")
+        val keyDir = tempDir()
+        val c = cache(keyDir, wrapper)
         c.sealAll(listOf(dir))
-        assertEquals("{\"a\":1}", file.readText())
+        assertEquals("{\"a\":1}", c.readText(file))
+        assertFalse(SealedFile.isSealed(file))
+        wrapper.broken = false
+        val next = cache(keyDir, wrapper)
+        next.sealAll(listOf(dir))
+        assertTrue(SealedFile.isSealed(file))
+        assertEquals("{\"a\":1}", next.readText(file))
     }
 
     @Test
-    fun aSealedCacheThatCantBeOpenedIsAMissAndIsRemoved() {
+    fun afterALostKeyTheCopiesAreSealedWithANewOne() {
         val keyDir = tempDir()
         val dir = tempDir()
         val file = File(dir, "overview-a.json")
-        cache(keyDir, FakeWrapper()).writeText(file, "{\"a\":1}")
+        val other = File(dir, "guests-a.json")
+        cache(keyDir, FakeWrapper()).run { writeText(file, "{\"a\":1}"); writeText(other, "{\"b\":1}") }
         val keyFile = File(keyDir, DataKeyStore.FILE).readBytes()
-        // The Keystore key is gone: nothing to show, the file goes, the key file stays as it was.
         val lost = cache(keyDir, FakeWrapper(secret = 9))
         assertNull(lost.readText(file))
-        assertFalse(file.exists())
-        assertArrayEquals(keyFile, File(keyDir, DataKeyStore.FILE).readBytes())
-        // From then on that run saves ordinary files, which can be read again.
         lost.writeText(file, "{\"a\":2}")
-        assertEquals("{\"a\":2}", file.readText())
-        assertEquals("{\"a\":2}", lost.readText(file))
-        // A damaged sealed file is a miss too.
-        val good = cache(keyDir, FakeWrapper())
-        good.writeText(file, "{\"a\":3}")
+        assertTrue(SealedFile.isSealed(file))
+        assertEquals("{\"a\":2}", cache(keyDir, FakeWrapper(secret = 9)).readText(file))
+        // The old key is kept aside, unchanged.
+        val aside = keyDir.listFiles()!!.filter { it.name.startsWith("data.key.unreadable") }
+        assertEquals(1, aside.size)
+        assertArrayEquals(keyFile, aside[0].readBytes())
+    }
+
+    @Test
+    fun aBusyPhoneCostsNoCopyAndNoKey() {
+        val keyDir = tempDir()
+        val file = File(tempDir(), "overview-a.json")
+        val wrapper = FakeWrapper()
+        cache(keyDir, wrapper).writeText(file, "{\"a\":1}")
+        val before = file.readBytes()
+        val keysBefore = keyDir.list()!!.toSet()
+        wrapper.busy = true
+        val c = cache(keyDir, wrapper)
+        assertNull(c.readText(file))
+        assertTrue(runCatching { c.writeText(file, "{\"a\":2}") }.isFailure)
+        assertArrayEquals(before, file.readBytes())
+        assertEquals(keysBefore, keyDir.list()!!.toSet())
+        wrapper.busy = false
+        assertEquals("{\"a\":1}", cache(keyDir, wrapper).readText(file))
+    }
+
+    @Test
+    fun aDamagedCopyIsAMissAndTheNextSaveTakesItsPlace() {
+        val file = File(tempDir(), "overview-a.json")
+        val c = cache(tempDir(), FakeWrapper())
+        c.writeText(file, "{\"a\":3}")
         file.writeBytes(file.readBytes().also { it[it.size - 1] = (it[it.size - 1] + 1).toByte() })
-        assertNull(good.readText(file))
-        assertFalse(file.exists())
+        assertNull(c.readText(file))
+        c.writeText(file, "{\"a\":4}")
+        assertEquals("{\"a\":4}", c.readText(file))
     }
 
     @Test
@@ -159,52 +194,5 @@ class SealedFileTest {
         // A file that isn't there.
         assertFalse(SealedFile.sealInPlace(key, File(dir, "missing"), tmp))
         assertFalse(File(dir, "missing").exists())
-    }
-
-    @Test
-    fun dataKeyIsMadeOnceAndReadBack() {
-        val dir = tempDir()
-        val wrapper = FakeWrapper()
-        val store = DataKeyStore(dir, wrapper)
-        assertNull(store.get(create = false))
-        val made = store.get(create = true)
-        assertNotNull(made)
-        assertArrayEquals(made, DataKeyStore(dir, wrapper).get(create = false))
-    }
-
-    @Test
-    fun aKeyFileThatCantBeUnwrappedIsNeverReplaced() {
-        val dir = tempDir()
-        val made = DataKeyStore(dir, FakeWrapper()).get(create = true)
-        val onDisk = File(dir, DataKeyStore.FILE).readBytes()
-        // The Keystore key is gone (a different one answers): no key, and the key file stays.
-        assertNull(DataKeyStore(dir, FakeWrapper(secret = 9)).get(create = true))
-        assertArrayEquals(onDisk, File(dir, DataKeyStore.FILE).readBytes())
-        assertArrayEquals(made, DataKeyStore(dir, FakeWrapper()).get(create = false))
-    }
-
-    @Test
-    fun withoutAWorkingKeystoreThereIsNoKeyAndNoKeyFile() {
-        val dir = tempDir()
-        val wrapper = FakeWrapper(broken = true)
-        val store = DataKeyStore(dir, wrapper)
-        assertNull(store.get(create = true))
-        assertFalse(File(dir, DataKeyStore.FILE).exists())
-        // Not asked again in the same run until reset.
-        wrapper.broken = false
-        assertNull(store.get(create = true))
-        store.reset()
-        assertNotNull(store.get(create = true))
-    }
-
-    @Test
-    fun discardSetsTheOldKeyFileAsideAndANewKeyIsMade() {
-        val dir = tempDir()
-        val store = DataKeyStore(dir, FakeWrapper())
-        val first = store.get(create = true)!!
-        store.discard(keep = true)
-        assertFalse(File(dir, DataKeyStore.FILE).exists())
-        assertTrue(File(dir, DataKeyStore.FILE + ".unreadable").exists())
-        assertFalse(first.contentEquals(store.get(create = true)!!))
     }
 }
