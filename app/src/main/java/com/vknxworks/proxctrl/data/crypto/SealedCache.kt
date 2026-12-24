@@ -61,8 +61,9 @@ class SealedCache(keySource: () -> DataKeyStore) {
             val tmp = File(file.parentFile, file.name + TMP)
             tmp.writeBytes(bytes)
             if (!tmp.renameTo(file)) {
-                tmp.copyTo(file, overwrite = true)
+                // Not copied over it: a copy that's cut short would cost the last good file.
                 tmp.delete()
+                throw java.io.IOException("can't replace ${file.name}")
             }
         }
     }
