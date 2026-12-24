@@ -15,6 +15,7 @@ fun errorMessage(context: Context, e: Throwable, host: String, auth: AuthMethod?
         is PveError.UntrustedCertificate -> context.getString(R.string.error_untrusted_cert, host)
         is PveError.PinMismatch -> context.getString(R.string.error_pin_mismatch, host)
         is PveError.Unauthorized -> context.getString(if (auth == AuthMethod.TICKET) R.string.error_bad_password else R.string.error_bad_token)
+        is PveError.LoginLost -> context.getString(if (e.busy) R.string.error_login_busy else R.string.error_login_lost, host)
         is PveError.NeedsSignIn -> context.getString(R.string.error_session_ended, host)
         is PveError.Forbidden -> context.getString(R.string.error_forbidden)
         is PveError.NotProxmox -> context.getString(R.string.error_not_proxmox, host)

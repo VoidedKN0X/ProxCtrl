@@ -47,6 +47,12 @@ sealed class PveError(val detail: String? = null, cause: Throwable? = null) : IO
     class NeedsSignIn : PveError(null)
 
     /**
+     * The saved login can't be opened on this phone (any more); nothing was sent. [busy]: the phone's secure storage
+     * didn't answer, so trying again can help.
+     */
+    class LoginLost(val busy: Boolean) : PveError(null)
+
+    /**
      * The server is in read-only mode, so ProxCtrl refused to send a request that could change
      * something. Raised before anything is sent, whatever the screen that asked for it.
      */

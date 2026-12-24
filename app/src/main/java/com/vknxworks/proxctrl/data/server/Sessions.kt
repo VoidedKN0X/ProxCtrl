@@ -92,9 +92,10 @@ class Sessions(
             // The saved setting, not this copy of the server: a client made before read-only was
             // switched on must not keep writing.
             isReadOnly = { store.servers.value.firstOrNull { it.id == server.id }?.readOnly ?: server.readOnly },
-            onSecretsChanged = { updated -> store.saveSecrets(server.id, updated) },
+            // Not saved (the phone's secure storage failed, or locked): what was saved before stays, and this client goes on.
+            onSecretsChanged = { updated -> runCatching { store.saveSecrets(server.id, updated) } },
             // Read (decrypted) on the client's first request, not here: this runs on the main thread at app start.
-            loadSecrets = { store.secrets(server.id) },
+            loadSecrets = { store.secrets(server.id, wait = true) },
         )
 
     /** Reloads permissions and version of the active server. */

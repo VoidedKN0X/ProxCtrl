@@ -4,6 +4,21 @@ What changed in each ProxCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.19.2 (2026-12-24)
+
+Not checked on a phone yet.
+
+### Fixed
+- **A saved token, password or session is never lost because the phone's secure storage failed for a moment.** ProxCtrl wrote back what it couldn't read as empty, at an unlock or when a session was renewed. Now the saved text stays exactly as it is until you enter the login again.
+- **When the phone can't open a saved login, ProxCtrl says so** and sends nothing to that server until you enter it again. The server stays in the list.
+- **A damaged list of servers is no longer thrown away.** ProxCtrl says that it can't be read and keeps it beside the new one.
+- **"Wrong PIN" for the right PIN after a phone update.** The PIN is checked with a key in the phone's secure hardware, and after a system update some phones can't use that key any more. ProxCtrl now asks the hardware itself. If the key is lost, the lock screen says so, your fingerprint opens it, and you choose a PIN again. Without a fingerprint, the phone's screen lock lets you reset the lock and keep your servers and settings. If the secure storage only didn't answer, it says that instead of counting a wrong try.
+- After a fingerprint was added on the phone, fingerprint unlock turns itself off once the PIN has opened the app, instead of saying so at every lock. Turn it on again in Settings.
+
+### Security
+- New keys for the PIN and the login are no longer made in the separate security chip but in the phone's ordinary secure hardware, and a key that still works moves over by itself. This gives up some protection against someone who takes the phone apart, for keys that survive a phone update.
+- The PIN's key is only replaced after the new copy was read back and opened, and nothing is deleted before that.
+
 ## v1.19.1 (2026-12-23)
 
 Checked before this release was published, with test builds on a Samsung Galaxy S9 and a stand-in Proxmox server: updating from 1.19.0 with the app lock on keeps the sign-in, and the "Users and access" page in Dutch and German at the largest text size.

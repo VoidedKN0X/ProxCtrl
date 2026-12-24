@@ -1620,4 +1620,24 @@
     <string name="users_token_remove">Entfernen</string>
     <string name="users_token_remove_title">API-Token %1$s entfernen?</string>
     <string name="users_token_remove_body">Jede App und jedes Skript, das sich mit diesem Token von %1$s anmeldet, funktioniert sofort nicht mehr. Ein entferntes Token lässt sich nicht wiederherstellen.</string>
+    <string name="lock_no_answer">Der sichere Speicher des Telefons hat nicht geantwortet, deshalb konnte deine PIN nicht geprüft werden. Das zählt nicht als Fehlversuch. Versuche es gleich noch einmal. Passiert das immer wieder, starte das Telefon neu.</string>
+    <string name="lock_key_lost_fingerprint">Entsperre mit deinem Fingerabdruck und wähle dann erneut eine PIN. Es darf dieselbe sein.</string>
+    <string name="lock_reset_keep">Sperre zurücksetzen, Einstellungen behalten</string>
+    <string name="lock_reset_keep_confirm">Zurücksetzen</string>
+    <string name="lock_key_still_lost">Der Schlüssel ist weiterhin nicht verwendbar.</string>
+    <string name="lock_try_again">Erneut versuchen</string>
+    <string name="lock_try_pin">Trotzdem die PIN eingeben</string>
+    <string name="lock_lost_fingerprint_changed">Auf diesem Telefon wurde ein Fingerabdruck hinzugefügt oder entfernt, deshalb kann auch der Fingerabdruck die Sperre nicht öffnen.</string>
+    <string name="lock_lost_fingerprint_failed">Dein Fingerabdruck konnte die Sperre nicht öffnen. Es wurde nichts geändert. Versuche es erneut oder starte zuerst das Telefon neu.</string>
+    <string name="lock_renew_title">Wähle deine PIN erneut</string>
+    <string name="lock_renew_intro">Der Fingerabdruck hat die Sperre geöffnet, und nichts ging verloren. Wähle eine PIN mit mindestens %1$d Ziffern; dieselbe wie bisher ist in Ordnung.</string>
+    <string name="lock_key_lost">Deine PIN ist nicht falsch: Dieses Telefon kann den sicheren Schlüssel dahinter nicht mehr verwenden. Das kann nach einem Telefon-Update passieren. An deinen Proxmox-Servern ändert sich nichts.</string>
+    <string name="lock_key_lost_forgot">Ein späteres Telefon-Update kann den Schlüssel zurückbringen. Ohne ihn kommst du nur mit \"PIN vergessen?\" hinein; das löscht, was ProxCtrl auf diesem Telefon speichert.</string>
+    <string name="lock_key_lost_reset">Du kannst die Sperre zurücksetzen und Server und Einstellungen behalten.</string>
+    <string name="lock_reset_keep_body">Deine Server und Einstellungen bleiben auf diesem Telefon. Die gespeicherten Tokens und Passwörter lassen sich nicht mehr öffnen, außer wenn \"Hintergrundprüfungen bei Sperre\" eingeschaltet ist; du gibst sie also neu ein. Zuerst wählst du eine neue PIN; bis dahin ändert sich nichts. Jetzt wird die Bildschirmsperre deines Telefons abgefragt, damit nur du das tun kannst.</string>
+    <string name="error_login_lost">Dieses Telefon kann die gespeicherte Anmeldung für %1$s nicht mehr öffnen. Es wurde nichts an den Server gesendet. Bearbeite den Server und gib die Anmeldung neu ein.</string>
+    <string name="error_login_busy">Der sichere Speicher des Telefons hat nicht geantwortet, daher konnte die Anmeldung für %1$s nicht gelesen werden. Versuche es gleich noch einmal.</string>
+    <string name="setup_not_saved">Die Anmeldung funktioniert, aber der sichere Speicher des Telefons konnte sie nicht speichern. Es wurde nichts geändert. Versuche es erneut oder starte zuerst das Telefon neu.</string>
+    <string name="servers_damaged">Die auf diesem Telefon gespeicherte Serverliste kann nicht gelesen werden: Sie ist beschädigt oder stammt von einer neueren Version von ProxCtrl. Sie bleibt gespeichert, wenn du hier Server hinzufügst. Falls du eine ältere Version installiert hast, aktualisiere zuerst ProxCtrl.</string>
+    <string name="lock_background_failed">Das konnte gerade nicht geändert werden. Versuche es erneut.</string>
 </resources>

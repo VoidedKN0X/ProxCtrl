@@ -303,7 +303,7 @@ class Checker(private val context: Context) {
         val count = prev.unreachableCount + 1
         val key = "${server.id}:unreachable"
         val post = mutableListOf<Alert>()
-        val signIn = e is PveError.Unauthorized || e is PveError.NeedsSignIn || e is PveError.PinMismatch || e is PveError.UntrustedCertificate
+        val signIn = e is PveError.Unauthorized || e is PveError.NeedsSignIn || (e is PveError.LoginLost && !e.busy) || e is PveError.PinMismatch || e is PveError.UntrustedCertificate
         val notify = config.notify.on(NotifyEvent.NODE_UNREACHABLE) && key !in prev.active && (signIn || count >= 2)
         if (notify) {
             post += Alert(

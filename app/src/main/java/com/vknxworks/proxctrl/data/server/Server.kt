@@ -53,6 +53,10 @@ data class ServerSecrets(
     val csrf: String = "",
     /** When [ticket] was issued (ms since epoch). Proxmox tickets are valid for 2 hours. */
     val ticketIssuedAt: Long = 0,
+    /** Which of these are saved but can't be opened on this phone now; they are empty here. */
+    val unreadable: Set<String> = emptySet(),
+    /** For one of those the phone's secure storage only didn't answer, so it may soon. */
+    val busy: Boolean = false,
 ) {
     /** Never prints the secrets themselves, should this object end up in a log or error message. */
     override fun toString(): String = "ServerSecrets(redacted)"

@@ -43,7 +43,7 @@ fun ConnectionBanner(modifier: Modifier = Modifier) {
     val server = active?.server ?: return
     val error = access.error ?: return
 
-    val needsSetup = error is PveError.PinMismatch || error is PveError.NeedsSignIn ||
+    val needsSetup = error is PveError.PinMismatch || error is PveError.NeedsSignIn || (error is PveError.LoginLost && !error.busy) ||
         error is PveError.Unauthorized || error is PveError.UntrustedCertificate
     Surface(
         shape = MaterialTheme.shapes.large,

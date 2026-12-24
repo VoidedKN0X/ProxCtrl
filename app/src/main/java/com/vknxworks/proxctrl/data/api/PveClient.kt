@@ -86,7 +86,9 @@ class PveClient(
 
     var secrets: ServerSecrets
         get() = loadedSecrets ?: synchronized(secretsLock) {
-            loadedSecrets ?: (loadSecrets?.invoke() ?: initialSecrets).also { loadedSecrets = it }
+            loadedSecrets ?: (loadSecrets?.invoke() ?: initialSecrets)
+                // Not kept when the secure storage only didn't answer: the next request asks again.
+                .also { if (!it.busy) loadedSecrets = it }
         }
         private set(value) {
             loadedSecrets = value
@@ -200,7 +202,10 @@ class PveClient(
     private fun authorize(b: Request.Builder, method: String) {
         val s = secrets
         when (server.auth) {
-            AuthMethod.TOKEN -> b.header("Authorization", "PVEAPIToken=${server.tokenId}=${s.tokenSecret}")
+            AuthMethod.TOKEN -> {
+                if (s.tokenSecret.isEmpty() && "token" in s.unreadable) throw PveError.LoginLost(s.busy)
+                b.header("Authorization", "PVEAPIToken=${server.tokenId}=${s.tokenSecret}")
+            }
             AuthMethod.TICKET -> {
                 b.header("Cookie", "PVEAuthCookie=${s.ticket}")
                 if (method != "GET") b.header("CSRFPreventionToken", s.csrf)
@@ -216,7 +221,7 @@ class PveClient(
         if (server.auth == AuthMethod.TICKET) ensureFreshTicket()
         val s = secrets
         return when (server.auth) {
-            AuthMethod.TOKEN -> mapOf("Authorization" to "PVEAPIToken=${server.tokenId}=${s.tokenSecret}")
+            AuthMethod.TOKEN -> if (s.tokenSecret.isEmpty() && "token" in s.unreadable) throw PveError.LoginLost(s.busy) else mapOf("Authorization" to "PVEAPIToken=${server.tokenId}=${s.tokenSecret}")
             AuthMethod.TICKET -> mapOf("Cookie" to "PVEAuthCookie=${s.ticket}")
         }
     }
@@ -246,6 +251,7 @@ class PveClient(
 
     private suspend fun reloginLocked() {
         val s = secrets
+        if (!server.usesTfa && s.password.isEmpty() && "password" in s.unreadable) throw PveError.LoginLost(s.busy)
         if (server.usesTfa || s.password.isEmpty()) throw PveError.NeedsSignIn()
         val res = Auth.requestTicket(http, server.url, server.username, s.password)
         if (res.needTfa != 0 || res.ticket.isEmpty()) throw PveError.NeedsSignIn()
