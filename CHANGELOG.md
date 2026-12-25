@@ -6,10 +6,10 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v1.19.3 (2026-12-25)
 
-Not checked on a phone yet.
+Checked before this release was published, on a Samsung Galaxy S9 with a stand-in server that takes a change and hangs up without an answer: a command in a guest, "Back up now", Reboot and an ISO upload each reached it six times from one tap with 1.19.2, and once with 1.19.3, with the new message each time. The update from 1.19.2 kept the PIN and the login. Snapshots, new guests, settings and deletions use the same code and were not tried on the phone. Not tried: a real Proxmox server.
 
 ### Fixed
-- **A change is sent once.** When Proxmox had taken a request and the connection broke before its answer, ProxCtrl's network library sent the request again by itself. A command in a guest, a reboot or a backup could then run twice. Now every change goes out once: commands, power actions, backups, snapshots, uploads, settings and deletions.
+- **A change is sent once.** When Proxmox had taken a request and the connection broke before its answer, ProxCtrl's network library sent the request again by itself. A command in a guest, a reboot or a backup could then run several times. Now every change goes out once: commands, power actions, backups, snapshots, uploads, settings and deletions.
 - **No answer is no longer called a failure.** When a change went out and no answer came, ProxCtrl says that it isn't known whether it was done, and to look at the task list first.
 
 ## v1.19.2 (2026-12-25)
