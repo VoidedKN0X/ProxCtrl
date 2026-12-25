@@ -296,11 +296,11 @@ internal fun MissingPrivsCard(missing: List<MissingPriv>) {
 
 /** The error Proxmox gave when creating failed (permission errors name the missing privilege). */
 @Composable
-internal fun CreateErrorCard(message: String?, forbidden: Boolean) {
+internal fun CreateErrorCard(message: String?, forbidden: Boolean, unknown: Boolean = false) {
     if (message.isNullOrBlank()) return
     CtrlCard(Modifier.padding(horizontal = Gutter, vertical = 8.dp), borderColor = MaterialTheme.colorScheme.error) {
         Text(
-            stringResource(if (forbidden) R.string.create_failed_forbidden else R.string.create_failed),
+            stringResource(if (unknown) R.string.no_answer_title else if (forbidden) R.string.create_failed_forbidden else R.string.create_failed),
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.error,
         )

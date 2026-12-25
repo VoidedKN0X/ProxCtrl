@@ -46,7 +46,8 @@ sealed interface UploadState {
     /** The file is on the server; Proxmox's task is moving it into the storage. */
     data object Finishing : UploadState
     data object Done : UploadState
-    data class Failed(val message: String) : UploadState
+    /** [unknown]: the whole file went out, but no answer came. */
+    data class Failed(val message: String, val unknown: Boolean = false) : UploadState
 }
 
 /** Runs one ISO upload and keeps its progress for the screen. */
@@ -76,7 +77,7 @@ class IsoUploader(private val scope: CoroutineScope, private val context: Contex
                 state = UploadState.Done
                 onDone()
             } catch (e: PveError) {
-                state = UploadState.Failed(errorMessage(context, e, client.server.host, client.server.auth))
+                state = UploadState.Failed(errorMessage(context, e, client.server.host, client.server.auth), unknown = e is PveError.NoAnswer)
             } catch (e: java.io.IOException) {
                 state = UploadState.Failed(e.message ?: context.getString(R.string.storage_upload_failed))
             } catch (e: SecurityException) {
@@ -183,7 +184,7 @@ fun IsoUploadDialog(
                 else -> TextButton(
                     onClick = { uploader.start(client, node, storage, file, name, onUploaded) },
                     enabled = !uploader.busy && IsoUpload.isIsoName(name),
-                ) { Text(stringResource(if (state is UploadState.Failed) R.string.retry else R.string.storage_upload)) }
+                ) { Text(stringResource(if ((state as? UploadState.Failed)?.unknown == false) R.string.retry else R.string.storage_upload)) }
             }
         },
         dismissButton = {

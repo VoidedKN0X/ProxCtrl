@@ -97,6 +97,8 @@ fun GuestAgentScreen(node: String, vmid: Int, name: String) {
     var execBusy by remember { mutableStateOf(false) }
     var execPid by remember { mutableStateOf<Long?>(null) }
     var execResult by remember { mutableStateOf<ExecResult?>(null) }
+    // It went out, or was started, and no answer came: never "couldn't run".
+    var execUnknown by remember { mutableStateOf(false) }
     var execError by remember { mutableStateOf<String?>(null) }
 
     val canFreeze = writable && AgentApi.canFreeze(perms, ref.aclPath)
@@ -150,6 +152,7 @@ fun GuestAgentScreen(node: String, vmid: Int, name: String) {
                 execPid = pid
                 follow(pid)
             } catch (e: PveError) {
+                execUnknown = execPid != null || e is PveError.NoAnswer
                 execError = errorMessage(context, e, server?.host.orEmpty(), server?.auth)
             }
             execBusy = false
@@ -164,6 +167,7 @@ fun GuestAgentScreen(node: String, vmid: Int, name: String) {
             try {
                 follow(pid)
             } catch (e: PveError) {
+                execUnknown = execPid != null || e is PveError.NoAnswer
                 execError = errorMessage(context, e, server?.host.orEmpty(), server?.auth)
             }
             execBusy = false
@@ -269,7 +273,11 @@ fun GuestAgentScreen(node: String, vmid: Int, name: String) {
                 if (execBusy || result != null || failure != null) {
                     Group(stringResource(R.string.agent_exec_result)) {
                         when {
-                            failure != null -> GroupRow(stringResource(R.string.agent_exec_failed), failure, titleColor = MaterialTheme.colorScheme.error)
+                            failure != null -> GroupRow(
+                                stringResource(if (execUnknown) R.string.no_answer_title else R.string.agent_exec_failed),
+                                failure,
+                                titleColor = MaterialTheme.colorScheme.error,
+                            )
                             result == null -> GroupRow(stringResource(R.string.agent_exec_starting))
                             !result.exited -> GroupRow(
                                 title = stringResource(if (execBusy) R.string.agent_exec_running else R.string.agent_exec_still_running),

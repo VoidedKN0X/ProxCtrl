@@ -131,8 +131,9 @@ class PveClient(
         if (!WriteGuard.check()) throw PveError.Cancelled()
         if (server.auth == AuthMethod.TICKET) ensureFreshTicket()
         // Off the main thread: the saved login may need the Keystore, and the client sets up TLS on first use.
+        val whole = Whole(body)
         val call = withContext(Dispatchers.IO) {
-            val request = Request.Builder().url(url(path)).post(body).also { authorize(it, "POST") }.build()
+            val request = Request.Builder().url(url(path)).post(Once(whole)).also { authorize(it, "POST") }.build()
             val uploadHttp = http.newBuilder()
                 .readTimeout(0, java.util.concurrent.TimeUnit.MILLISECONDS)
                 .writeTimeout(UPLOAD_STALL_SECONDS, java.util.concurrent.TimeUnit.SECONDS)
@@ -156,7 +157,21 @@ class PveClient(
             }
         } catch (e: IOException) {
             // Also a connection that breaks while the answer is read: always a PveError, never a crash.
-            throw PveError.fromIo(e)
+            // Broken off before the end of the file, Proxmox stores nothing: that one simply failed.
+            throw if (whole.written && e !is PveError) PveError.NoAnswer(e) else PveError.fromIo(e)
+        }
+    }
+
+    /** An upload that knows whether it was sent to its end. */
+    private class Whole(private val body: okhttp3.RequestBody) : okhttp3.RequestBody() {
+        @Volatile var written = false
+            private set
+
+        override fun contentType() = body.contentType()
+        override fun contentLength() = body.contentLength()
+        override fun writeTo(sink: okio.BufferedSink) {
+            body.writeTo(sink)
+            written = true
         }
     }
 
@@ -188,14 +203,18 @@ class PveClient(
 
     private suspend fun execute(method: String, path: String, query: Map<String, String>, params: List<Pair<String, String>>): JsonElement =
         withContext(Dispatchers.IO) {
-            val body = if (method == "GET" || method == "DELETE") null
-            else FormBody.Builder().apply { params.forEach { (k, v) -> add(k, v) } }.build()
-            val request = Request.Builder().url(url(path, query)).method(method, body).also { authorize(it, method) }.build()
+            // Everything that changes something goes out once, a deletion as well: a second one would answer that it isn't there.
+            val once = when (method) {
+                "GET" -> null
+                "DELETE" -> Once()
+                else -> Once(FormBody.Builder().apply { params.forEach { (k, v) -> add(k, v) } }.build())
+            }
+            val request = Request.Builder().url(url(path, query)).method(method, once).also { authorize(it, method) }.build()
             try {
                 http.newCall(request).execute().use { parse(it) }
             } catch (e: IOException) {
                 // Also a connection that breaks while the answer is read: always a PveError, never a crash.
-                throw PveError.fromIo(e)
+                throw if (once?.sent == true && e !is PveError) PveError.NoAnswer(e) else PveError.fromIo(e)
             }
         }
 

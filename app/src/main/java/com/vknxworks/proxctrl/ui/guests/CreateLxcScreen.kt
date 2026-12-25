@@ -400,7 +400,7 @@ fun CreateLxcScreen() {
                     MissingPrivsCard(CreateApi.missingForLxc(perms, server?.authId.orEmpty(), s))
                 }
                 createError?.let { e ->
-                    CreateErrorCard(errorMessage(context, e, server?.host.orEmpty(), server?.auth), CreateChecks.isForbidden(e))
+                    CreateErrorCard(errorMessage(context, e, server?.host.orEmpty(), server?.auth), CreateChecks.isForbidden(e), unknown = e is com.vknxworks.proxctrl.data.api.PveError.NoAnswer)
                 }
             }
         }

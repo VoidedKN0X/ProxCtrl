@@ -12,6 +12,7 @@ import com.vknxworks.proxctrl.data.server.AuthMethod
 fun errorMessage(context: Context, e: Throwable, host: String, auth: AuthMethod? = null): String {
     val base = when (e) {
         is PveError.Unreachable -> context.getString(R.string.error_unreachable, host)
+        is PveError.NoAnswer -> context.getString(R.string.error_no_answer, host)
         is PveError.UntrustedCertificate -> context.getString(R.string.error_untrusted_cert, host)
         is PveError.PinMismatch -> context.getString(R.string.error_pin_mismatch, host)
         is PveError.Unauthorized -> context.getString(if (auth == AuthMethod.TICKET) R.string.error_bad_password else R.string.error_bad_token)

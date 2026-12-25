@@ -21,7 +21,6 @@ import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import okio.Buffer
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
@@ -90,7 +89,7 @@ class ApiRequestsTest {
         val (del, delBody) = fake.requests[2]
         assertEquals("DELETE", del.method)
         assertEquals("/api2/json/nodes/pve2/lxc/200/snapshot/s1", del.url.encodedPath)
-        assertNull(delBody)
+        assertEquals("", delBody)
     }
 
     @Test

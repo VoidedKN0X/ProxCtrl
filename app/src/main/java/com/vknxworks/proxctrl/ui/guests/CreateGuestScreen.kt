@@ -85,7 +85,7 @@ fun CreateGuestScreen() {
                 )
             }
             error?.let { e ->
-                CreateErrorCard(errorMessage(context, e, server?.host.orEmpty(), server?.auth), CreateChecks.isForbidden(e))
+                CreateErrorCard(errorMessage(context, e, server?.host.orEmpty(), server?.auth), CreateChecks.isForbidden(e), unknown = e is com.vknxworks.proxctrl.data.api.PveError.NoAnswer)
             }
             if (templates.isEmpty()) {
                 WizardLabel(stringResource(R.string.create_from_template))

@@ -438,6 +438,7 @@ fun GuestScreen(node: String, type: String, vmid: Int) {
                     val e = result.error
                     snackbar.showSnackbar(
                         if (e == null) context.getString(R.string.power_started, g.name.ifBlank { g.vmid.toString() }, label)
+                        else if (e is PveError.NoAnswer) errorMessage(context, e, server?.host.orEmpty())
                         else context.getString(R.string.power_failed, label) + ": " + errorMessage(context, e, server?.host.orEmpty(), server?.auth),
                     )
                     // Pick up the new state quickly instead of waiting for the next poll.

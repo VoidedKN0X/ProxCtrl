@@ -1640,4 +1640,8 @@
     <string name="setup_not_saved">Die Anmeldung funktioniert, aber der sichere Speicher des Telefons konnte sie nicht speichern. Es wurde nichts geändert. Versuche es erneut oder starte zuerst das Telefon neu.</string>
     <string name="servers_damaged">Die auf diesem Telefon gespeicherte Serverliste kann nicht gelesen werden: Sie ist beschädigt oder stammt von einer neueren Version von ProxCtrl. Sie bleibt gespeichert, wenn du hier Server hinzufügst. Falls du eine ältere Version installiert hast, aktualisiere zuerst ProxCtrl.</string>
     <string name="lock_background_failed">Das konnte gerade nicht geändert werden. Versuche es erneut.</string>
+    <string name="error_no_answer">%1$s hat nicht geantwortet, daher ist nicht bekannt, ob das ausgeführt wurde. Sieh zuerst in der Aufgabenliste nach.</string>
+    <string name="no_answer_title">Keine Antwort</string>
+    <string name="task_no_answer">%1$s: keine Antwort</string>
+    <string name="bulk_no_answer">Keine Antwort für %1$s, daher ist nicht bekannt, ob es ausgeführt wurde. Sieh zuerst in der Aufgabenliste nach.</string>
 </resources>

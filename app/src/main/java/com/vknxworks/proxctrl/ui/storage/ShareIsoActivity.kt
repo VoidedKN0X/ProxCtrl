@@ -182,7 +182,7 @@ private fun ShareIsoScreen(uri: Uri?, onClose: () -> Unit) {
                     PillButton(stringResource(R.string.done), onClick = onClose, modifier = Modifier.fillMaxWidth())
                 } else {
                     PillButton(
-                        text = stringResource(if (uploader.state is UploadState.Failed) R.string.retry else R.string.storage_upload),
+                        text = stringResource(if ((uploader.state as? UploadState.Failed)?.unknown == false) R.string.retry else R.string.storage_upload),
                         onClick = { if (target != null) uploader.start(client, target.node, target.id, file, name) },
                         icon = Icons.Outlined.Upload,
                         enabled = target != null && !uploader.busy && IsoUpload.isIsoName(name),

@@ -36,8 +36,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.vknxworks.proxctrl.R
 import com.vknxworks.proxctrl.data.api.PveClient
+import com.vknxworks.proxctrl.data.api.PveError
 import com.vknxworks.proxctrl.data.guests.Guest
 import com.vknxworks.proxctrl.data.guests.PowerAction
+import com.vknxworks.proxctrl.data.guests.PowerResult
 import com.vknxworks.proxctrl.data.guests.power
 import com.vknxworks.proxctrl.ui.theme.Gutter
 
@@ -156,10 +158,11 @@ suspend fun runBulk(context: Context, client: PveClient, action: PowerAction, ta
     val results = targets.map { client.power(it, action) }
     val ok = results.count { it.error == null }
     val label = context.getString(action.label())
-    val failed = results.filter { it.error != null }
-    return if (failed.isEmpty()) {
-        context.getString(R.string.bulk_done, label, ok, targets.size)
-    } else {
-        context.getString(R.string.bulk_failed, label, failed.joinToString(", ") { "${it.guest.vmid} ${it.guest.name}" })
-    }
+    val (unknown, failed) = results.filter { it.error != null }.partition { it.error is PveError.NoAnswer }
+    fun names(r: List<PowerResult>) = r.joinToString(", ") { "${it.guest.vmid} ${it.guest.name}" }
+    return listOfNotNull(
+        context.getString(R.string.bulk_done, label, ok, targets.size).takeIf { ok == targets.size },
+        context.getString(R.string.bulk_failed, label, names(failed)).takeIf { failed.isNotEmpty() },
+        context.getString(R.string.bulk_no_answer, names(unknown)).takeIf { unknown.isNotEmpty() },
+    ).joinToString("\n")
 }

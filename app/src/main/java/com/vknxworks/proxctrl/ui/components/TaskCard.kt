@@ -54,6 +54,8 @@ data class TrackedTask(
     val message: String? = null,
     /** The end of the task log, shown when it failed or had warnings. */
     val log: List<String> = emptyList(),
+    /** Not known whether it was done: no answer came. */
+    val unknown: Boolean = false,
 )
 
 /**
@@ -86,8 +88,11 @@ class TaskTracker(
         if (busy) return
         current = TrackedTask(label)
         job = scope.launch {
+            // Proxmox took it: a connection that breaks after that says nothing about the task.
+            var started = false
             try {
                 val upid = action()
+                started = true
                 if (upid.isNullOrBlank() || !upid.startsWith("UPID:")) {
                     current = TrackedTask(label, running = false, ok = true)
                     onFinished(true)
@@ -98,7 +103,7 @@ class TaskTracker(
                 current = TrackedTask(label, running = false, ok = state.ok, warnings = state.warnings, message = state.exitStatus, log = log)
                 onFinished(state.ok)
             } catch (e: PveError) {
-                current = TrackedTask(label, running = false, ok = false, message = errorMessage(context, e, host, auth))
+                current = TrackedTask(label, running = false, ok = false, message = errorMessage(context, e, host, auth), unknown = started || e is PveError.NoAnswer)
                 onFinished(false)
             }
         }
@@ -149,6 +154,7 @@ fun TaskCard(tracker: TaskTracker, modifier: Modifier = Modifier) {
                             task.running -> stringResource(R.string.task_running, task.label)
                             task.ok && !task.warnings -> stringResource(R.string.task_done, task.label)
                             task.ok -> stringResource(R.string.task_warnings, task.label)
+                            task.unknown -> stringResource(R.string.task_no_answer, task.label)
                             else -> stringResource(R.string.task_failed, task.label)
                         },
                         style = MaterialTheme.typography.titleSmall,
