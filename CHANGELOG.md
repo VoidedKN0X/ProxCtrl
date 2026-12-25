@@ -4,9 +4,9 @@ What changed in each ProxCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
-## v1.19.2 (2026-12-24)
+## v1.19.2 (2026-12-25)
 
-Not checked on a phone yet.
+Checked before this release was published, on a Samsung Galaxy S9 with a stand-in server, made-up guests and made-up failures of the secure keys: updating from 1.19.1 with the lock on and a login, with the right and wrong PINs, the wait after five wrong ones and a change of PIN; the keys of the PIN, the login and the offline copies failing, and all of it coming back when they worked again; the way back in with a stand-in for the fingerprint, and the reset with a stand-in for the screen lock, which kept the servers; signing in again, with new offline copies that are encrypted; the form for a server with the phone turned and turned back. **Not seen on a phone with a separate security chip, a real fingerprint or a real screen lock:** the S9 has no such chip and neither of the two set up. Also not tried: a real Proxmox server, an API token, and the message for a phone that only doesn't answer for a moment. This repair of the lock, as released in MemoCtrl 0.16.1, brought one phone with this fault back in.
 
 ### Fixed
 - **A saved token, password or session is never lost because the phone's secure storage failed for a moment.** ProxCtrl wrote back what it couldn't read as empty, at an unlock or when a session was renewed. Now the saved text stays exactly as it is until you enter the login again.
