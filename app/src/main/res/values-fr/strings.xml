@@ -1642,6 +1642,9 @@
     <string name="servers_damaged">La liste des serveurs enregistrée sur ce téléphone est illisible : elle est endommagée ou a été écrite par une version plus récente de ProxCtrl. Elle reste enregistrée si vous ajoutez des serveurs ici. Si vous avez installé une ancienne version, mettez d\'abord ProxCtrl à jour.</string>
     <string name="lock_background_failed">Impossible de modifier ce réglage pour l\'instant. Réessayez.</string>
     <string name="error_no_answer">%1$s n\'a pas répondu, on ne sait donc pas si cela a été fait. Regardez d\'abord la liste des tâches.</string>
+    <string name="guest_no_answer">%1$s n\'a pas répondu, on ne sait donc pas si cela a été fait. Ce n\'est pas dans la liste des tâches : regardez d\'abord dans l\'invité lui-même.</string>
+    <string name="agent_exec_started">La commande a été lancée</string>
+    <string name="agent_exec_started_check">%1$s Touchez pour vérifier à nouveau.</string>
     <string name="no_answer_title">Pas de réponse</string>
     <string name="task_no_answer">%1$s : pas de réponse</string>
     <string name="bulk_no_answer">Pas de réponse pour %1$s, on ne sait donc pas si cela a été fait. Regardez d\'abord la liste des tâches.</string>

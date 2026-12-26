@@ -75,7 +75,9 @@ class TaskTracker(
 
     /**
      * Starts [action] (which returns the task's UPID, or null when Proxmox finished it straight away)
-     * and waits for the task. [onFinished] runs afterwards either way, to reload the screen.
+     * and waits for the task. [onFinished] runs afterwards either way, to reload the screen. [noTask] is
+     * for what goes through the guest agent: Proxmox makes no task for it, so after no answer the
+     * message sends the user to the guest and not to the task list.
      */
     fun run(
         label: String,
@@ -83,6 +85,7 @@ class TaskTracker(
         host: String,
         auth: AuthMethod?,
         onFinished: (ok: Boolean) -> Unit = {},
+        noTask: Boolean = false,
         action: suspend () -> String?,
     ) {
         if (busy) return
@@ -103,7 +106,8 @@ class TaskTracker(
                 current = TrackedTask(label, running = false, ok = state.ok, warnings = state.warnings, message = state.exitStatus, log = log)
                 onFinished(state.ok)
             } catch (e: PveError) {
-                current = TrackedTask(label, running = false, ok = false, message = errorMessage(context, e, host, auth), unknown = started || e is PveError.NoAnswer)
+                val message = if (noTask && e is PveError.NoAnswer) context.getString(R.string.guest_no_answer, host) else errorMessage(context, e, host, auth)
+                current = TrackedTask(label, running = false, ok = false, message = message, unknown = started || e is PveError.NoAnswer)
                 onFinished(false)
             }
         }

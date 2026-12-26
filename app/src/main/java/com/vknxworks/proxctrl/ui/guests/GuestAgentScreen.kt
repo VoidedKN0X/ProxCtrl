@@ -140,6 +140,13 @@ fun GuestAgentScreen(node: String, vmid: Int, name: String) {
         }
     }
 
+    /** The command failed, or only its result is missing: with a number it was started and can be asked about again. */
+    fun execFailed(e: PveError) {
+        val host = server?.host.orEmpty()
+        execUnknown = execPid != null || e is PveError.NoAnswer
+        execError = if (execPid == null && e is PveError.NoAnswer) context.getString(R.string.guest_no_answer, host) else errorMessage(context, e, host, server?.auth)
+    }
+
     fun run(argv: List<String>) {
         val cl = client ?: return
         execBusy = true
@@ -152,8 +159,7 @@ fun GuestAgentScreen(node: String, vmid: Int, name: String) {
                 execPid = pid
                 follow(pid)
             } catch (e: PveError) {
-                execUnknown = execPid != null || e is PveError.NoAnswer
-                execError = errorMessage(context, e, server?.host.orEmpty(), server?.auth)
+                execFailed(e)
             }
             execBusy = false
         }
@@ -167,8 +173,7 @@ fun GuestAgentScreen(node: String, vmid: Int, name: String) {
             try {
                 follow(pid)
             } catch (e: PveError) {
-                execUnknown = execPid != null || e is PveError.NoAnswer
-                execError = errorMessage(context, e, server?.host.orEmpty(), server?.auth)
+                execFailed(e)
             }
             execBusy = false
         }
@@ -220,7 +225,7 @@ fun GuestAgentScreen(node: String, vmid: Int, name: String) {
                             onClick = if (tracker.busy) null else ({
                                 val cl = client
                                 if (cl != null) {
-                                    tracker.run(context.getString(R.string.agent_task_thaw), cl, server?.host.orEmpty(), server?.auth, { checkFreeze() }) {
+                                    tracker.run(context.getString(R.string.agent_task_thaw), cl, server?.host.orEmpty(), server?.auth, { checkFreeze() }, noTask = true) {
                                         AgentApi.thaw(cl, ref)
                                         null
                                     }
@@ -273,6 +278,11 @@ fun GuestAgentScreen(node: String, vmid: Int, name: String) {
                 if (execBusy || result != null || failure != null) {
                     Group(stringResource(R.string.agent_exec_result)) {
                         when {
+                            failure != null && execPid != null -> GroupRow(
+                                title = stringResource(R.string.agent_exec_started),
+                                subtitle = stringResource(R.string.agent_exec_started_check, failure),
+                                onClick = if (execBusy) null else ({ checkAgain() }),
+                            )
                             failure != null -> GroupRow(
                                 stringResource(if (execUnknown) R.string.no_answer_title else R.string.agent_exec_failed),
                                 failure,
@@ -315,7 +325,7 @@ fun GuestAgentScreen(node: String, vmid: Int, name: String) {
             onConfirm = {
                 confirm = null
                 val cl = client ?: return@ConfirmDialog
-                tracker.run(context.getString(R.string.agent_task_freeze), cl, server?.host.orEmpty(), server?.auth, { checkFreeze() }) {
+                tracker.run(context.getString(R.string.agent_task_freeze), cl, server?.host.orEmpty(), server?.auth, { checkFreeze() }, noTask = true) {
                     AgentApi.freeze(cl, ref)
                     null
                 }
@@ -330,7 +340,7 @@ fun GuestAgentScreen(node: String, vmid: Int, name: String) {
             onConfirm = {
                 confirm = null
                 val cl = client ?: return@ConfirmDialog
-                tracker.run(context.getString(R.string.agent_task_shutdown), cl, server?.host.orEmpty(), server?.auth, { scope.launch { c.guests.refresh() } }) {
+                tracker.run(context.getString(R.string.agent_task_shutdown), cl, server?.host.orEmpty(), server?.auth, { scope.launch { c.guests.refresh() } }, noTask = true) {
                     AgentApi.shutdown(cl, ref)
                     null
                 }

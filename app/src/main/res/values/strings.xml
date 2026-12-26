@@ -1764,6 +1764,9 @@
     <string name="servers_damaged">The list of servers saved on this phone can\'t be read: it is damaged, or was written by a newer version of ProxCtrl. It stays saved when you add servers here. If you installed an older version, update ProxCtrl first.</string>
     <string name="lock_background_failed">Couldn\'t change this now. Try again.</string>
     <string name="error_no_answer">%1$s gave no answer, so it isn\'t known whether this was done. Look at the task list first.</string>
+    <string name="guest_no_answer">%1$s gave no answer, so it isn\'t known whether this was done. It isn\'t in the task list: look in the guest itself first.</string>
+    <string name="agent_exec_started">The command was started</string>
+    <string name="agent_exec_started_check">%1$s Tap to check again.</string>
     <string name="no_answer_title">No answer</string>
     <string name="task_no_answer">%1$s: no answer</string>
     <string name="bulk_no_answer">No answer for %1$s, so it isn\'t known whether it was done. Look at the task list first.</string>
