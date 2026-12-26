@@ -213,7 +213,10 @@ class PveClient(
     /** Sends something signed with the API token, unless the server refused that before. */
     private suspend fun <T> withToken(writes: Boolean, request: suspend () -> T): T =
         if (signIn == null || server.auth != AuthMethod.TOKEN) request()
-        else signIn.send({ PveError.Unauthorized(null) }, { it is PveError.Unauthorized }, writes, request)
+        else signIn.send({ PveError.Unauthorized(null) }, { it is PveError.Unauthorized }, writes, first, request)
+
+    /** A page asks for several things at once: this small question goes first when nothing is known about the token. */
+    private val first = SignIns.First({ it is PveError.Unreachable }) { execute("GET", "/version", emptyMap(), emptyList()) }
 
     private suspend fun execute(method: String, path: String, query: Map<String, String>, params: List<Pair<String, String>>): JsonElement =
         withContext(Dispatchers.IO) {
@@ -328,7 +331,7 @@ class PveClient(
             if (!response.isSuccessful) {
                 val detail = reason ?: errorsFrom(text)
                 throw when (response.code) {
-                    401 -> PveError.Unauthorized(detail)
+                    401 -> if (isProxmoxs(response, text)) PveError.Unauthorized(detail) else PveError.NotProxmox(detail)
                     403 -> PveError.Forbidden(detail)
                     else -> {
                         val json = runCatching { PveJson.parseToJsonElement(text) }.getOrNull()
@@ -340,6 +343,13 @@ class PveClient(
                 ?: throw PveError.NotProxmox(reason)
             return root["data"] ?: JsonNull
         }
+
+        /**
+         * Whether Proxmox itself said no to the sign-in: it answers with nothing or with a JSON object, and never sends this
+         * header (pve-http-server, AnyEvent.pm). Anything else is a login page or a proxy on the way.
+         */
+        private fun isProxmoxs(response: Response, text: String): Boolean = response.header("WWW-Authenticate") == null &&
+            (text.isBlank() || runCatching { PveJson.parseToJsonElement(text) }.getOrNull() is JsonObject)
 
         private fun messageFrom(text: String): String? = runCatching {
             (PveJson.parseToJsonElement(text).jsonObject["message"] as? kotlinx.serialization.json.JsonPrimitive)?.content

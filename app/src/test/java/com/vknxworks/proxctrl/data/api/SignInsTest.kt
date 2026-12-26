@@ -1,9 +1,12 @@
 package com.vknxworks.proxctrl.data.api
 
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.yield
@@ -116,5 +119,52 @@ class SignInsTest {
         job.join()
         assertEquals("a", accepted)
         assertFalse(s.isRefused)
+    }
+
+    private var time = 0L
+    private val asked = AtomicInteger()
+
+    private suspend fun page(s: SignIns.SignIn): List<String> = coroutineScope {
+        val first = SignIns.First({ it is IOException }) { asked.incrementAndGet(); delay(50); answer() }
+        List(6) {
+            async(start = CoroutineStart.UNDISPATCHED) {
+                runCatching { s.send({ No() }, { it is No }, first = first) { sent.incrementAndGet(); answer() } }.getOrElse { it.javaClass.simpleName }
+            }
+        }.awaitAll()
+    }
+
+    @Test fun aPageSendsARefusedSignInOnce() = runBlocking {
+        val s = SignIns({ kept }, { kept = it }, { time }).of("a")
+        assertEquals(List(6) { "No" }, page(s))
+        assertEquals(1 to 0, asked.get() to sent.get())
+        assertEquals(setOf("a"), kept)
+    }
+
+    @Test fun onlyTheFirstAfterHalfAMinuteGoesAlone() = runBlocking {
+        val s = SignIns({ kept }, { kept = it }, { time }).of("a")
+        answer = { "ok" }
+        assertEquals(List(6) { "ok" }, page(s))
+        time += 29_000_000_000L
+        page(s)
+        assertEquals(1 to 12, asked.get() to sent.get())
+        time += 31_000_000_000L
+        answer = { throw No() }
+        page(s)
+        assertEquals(2 to 12, asked.get() to sent.get())
+    }
+
+    @Test fun noAnswerToTheFirstCountsForThePageAndNotForTheSignIn() = runBlocking {
+        val s = SignIns({ kept }, { kept = it }, { time }).of("a")
+        answer = { throw IOException() }
+        assertEquals(List(6) { "IOException" }, page(s))
+        assertEquals(1 to 0, asked.get() to sent.get())
+        assertEquals(emptySet<String>(), kept)
+        page(s)
+        assertEquals(2, asked.get())
+        // Something else in between answers: the page asks for itself and shows what it hears.
+        answer = { throw IllegalStateException() }
+        assertEquals(List(6) { "IllegalStateException" }, page(s))
+        assertEquals(3 to 6, asked.get() to sent.get())
+        assertEquals(emptySet<String>(), kept)
     }
 }
