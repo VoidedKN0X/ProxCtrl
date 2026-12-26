@@ -134,7 +134,7 @@ class PveClient(
         val whole = Whole(body)
         val call = withContext(Dispatchers.IO) {
             val request = Request.Builder().url(url(path)).post(Once(whole)).also { authorize(it, "POST") }.build()
-            val uploadHttp = http.newBuilder()
+            val uploadHttp = http.forChanges().newBuilder()
                 .readTimeout(0, java.util.concurrent.TimeUnit.MILLISECONDS)
                 .writeTimeout(UPLOAD_STALL_SECONDS, java.util.concurrent.TimeUnit.SECONDS)
                 .build()
@@ -211,7 +211,7 @@ class PveClient(
             }
             val request = Request.Builder().url(url(path, query)).method(method, once).also { authorize(it, method) }.build()
             try {
-                http.newCall(request).execute().use { parse(it) }
+                (if (once != null) http.forChanges() else http).newCall(request).execute().use { parse(it) }
             } catch (e: IOException) {
                 // Also a connection that breaks while the answer is read: always a PveError, never a crash.
                 throw if (once?.sent == true && e !is PveError) PveError.NoAnswer(e) else PveError.fromIo(e)

@@ -1,5 +1,6 @@
 package com.vknxworks.proxctrl.data
 
+import com.vknxworks.proxctrl.data.api.Auth
 import com.vknxworks.proxctrl.data.api.PveClient
 import com.vknxworks.proxctrl.data.api.PveError
 import com.vknxworks.proxctrl.data.server.AuthMethod
@@ -52,7 +53,33 @@ class OnceTest {
         }
     }
 
-    private fun serve(s: Socket) {
+    /** Many servers end a kept connection after a few idle seconds without a word: a change must not get lost on it. */
+    @Test fun aChangeDoesNotGoOutOnAConnectionTheServerHasEnded() {
+        ServerSocket(0, 20, InetAddress.getLoopbackAddress()).use { listener ->
+            thread(isDaemon = true) { runCatching { while (true) listener.accept().use { serve(it, one = true) } } }
+            val http = OkHttpClient()
+            val url = "http://127.0.0.1:${listener.localPort}"
+            val client = PveClient(Server(id = "s1", name = "Home", url = url, auth = AuthMethod.TOKEN, tokenId = "proxctrl@pve!phone"), http, ServerSecrets(tokenSecret = "made-up"))
+            val changes = mapOf<String, suspend () -> Unit>(
+                "POST reboot" to { client.post("/reboot") },
+                "PUT config" to { client.put("/config", mapOf("cores" to "2")) },
+                "DELETE snapshot" to { client.delete("/snapshot") },
+                "POST upload" to { client.postMultipart("/upload", "made-up file".toRequestBody()) },
+                "POST ticket" to { Auth.requestTicket(http, url, "root@pam", "made-up") },
+            )
+            runBlocking {
+                for (change in changes.values) {
+                    client.get("/version")
+                    Thread.sleep(200)
+                    change()
+                }
+            }
+            assertEquals(changes.keys.toList(), taken)
+        }
+    }
+
+    /** With [one] it answers one request, a change too, and ends the connection without having said so. */
+    private fun serve(s: Socket, one: Boolean = false) {
         val input = s.getInputStream()
         while (true) {
             val head = StringBuilder()
@@ -60,9 +87,10 @@ class OnceTest {
             input.readNBytes(Regex("(?i)content-length: (\\d+)").find(head)?.groupValues?.get(1)?.toInt() ?: 0)
             if (!head.startsWith("GET")) {
                 taken += "$head".substringBefore(" ") + " " + "$head".substringBefore(" HTTP/").substringAfterLast("/")
-                return
+                if (!one) return
             }
             s.getOutputStream().apply { write("HTTP/1.1 200 OK\r\nContent-Length: 11\r\n\r\n{\"data\":{}}".toByteArray()); flush() }
+            if (one) return
         }
     }
 }

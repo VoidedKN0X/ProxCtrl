@@ -9,6 +9,7 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 Not checked on a phone yet.
 
 ### Fixed
+- **A change no longer gets lost on a connection the server has already ended.** Many servers end an unused connection after a few seconds. In 1.19.3, a change or a sign-in with a password right after that could fail, also several times in a row, although the server could be reached and never got it. Now every change gets a new connection. It still goes out only once.
 - **Damaged settings no longer keep ProxCtrl on its start page.** ProxCtrl says that they can't be read, keeps the file, and lets you try again or start over. Until then "Confirm changes", "Hide in screenshots" and "Hide in recent apps" count as on, and the background checks and push pause. Without an app PIN, ProxCtrl then asks for the phone's own screen lock once at every start, because it can't know whether the old lock was on.
 - **The list of servers and their logins is kept twice.** When neither copy can be read, ProxCtrl says so and can look again, and adding a server puts the damaged files aside instead of writing over them.
 - **A damaged file can no longer turn the app lock off.** Android reads such a file as empty, and ProxCtrl then took it for "no PIN was ever set". The lock now has a second copy. If neither can be read, ProxCtrl stays locked and offers the reset with the phone's own screen lock.

@@ -46,7 +46,7 @@ object Auth {
             val body = FormBody.Builder().apply { params.forEach { (k, v) -> add(k, v) } }.build()
             val request = Request.Builder().url("$baseUrl/api2/json/access/ticket".toHttpUrl()).post(Once(body)).build()
             val data = try {
-                http.newCall(request).execute().use { PveClient.parse(it) }
+                http.forChanges().newCall(request).execute().use { PveClient.parse(it) }
             } catch (e: IOException) {
                 throw PveError.fromIo(e)
             }
