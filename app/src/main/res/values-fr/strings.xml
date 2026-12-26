@@ -1493,6 +1493,7 @@
     <string name="backup_import_keeps">Tout le reste reste tel quel. Une importation ne désactive jamais un interrupteur Masquer, ne touche jamais au verrouillage de l’appli, et n’ajoute jamais de serveur, ne fait jamais confiance à un certificat ni n’autorise le simple HTTP.</string>
     <string name="backup_import_confirm">Remplacer</string>
     <string name="backup_import_done">Paramètres importés.</string>
+    <string name="backup_import_not_saved">Tout n\'a pas pu être enregistré. Vérifiez si le stockage est plein.</string>
     <string name="backup_field_sort">Tri de la liste des invités</string>
     <string name="backup_field_sort_direction">Sens du tri de la liste des invités</string>
     <string name="backup_field_interval">Fréquence des vérifications en arrière-plan</string>
@@ -1644,4 +1645,16 @@
     <string name="no_answer_title">Pas de réponse</string>
     <string name="task_no_answer">%1$s : pas de réponse</string>
     <string name="bulk_no_answer">Pas de réponse pour %1$s, on ne sait donc pas si cela a été fait. Regardez d\'abord la liste des tâches.</string>
+    <string name="lock_off_failed">Le verrouillage n\'a pas pu être désactivé et reste actif. Réessayez.</string>
+    <string name="remove_not_saved">%1$s n\'a pas pu être supprimé : ce téléphone n\'a pas pu l\'enregistrer. Rien n\'a été modifié. Vérifiez si le stockage est plein.</string>
+    <string name="remove_aside_left">%1$s a été supprimé. Un fichier endommagé qui peut contenir d\'anciennes connexions n\'a pas pu être supprimé. Il est encore sur ce téléphone, les connexions y sont chiffrées.</string>
+    <string name="settings_unreadable">Vos réglages ne peuvent pas être lus</string>
+    <string name="settings_unreadable_body">Le fichier de vos réglages est endommagé ou vide. Rien n\'a été modifié. Tant qu\'il ne peut pas être lu, les réglages par défaut s\'appliquent, avec tout ce qui masque ou protège activé, et les changements de réglages ne sont pas enregistrés.</string>
+    <string name="settings_unreadable_try_again">Réessayer</string>
+    <string name="settings_unreadable_start_over">Recommencer</string>
+    <string name="settings_unreadable_still">Les réglages ne peuvent toujours pas être lus.</string>
+    <string name="settings_unreadable_sure">Recommencer avec les réglages par défaut ?</string>
+    <string name="settings_unreadable_sure_body">Vous devrez refaire vos propres réglages. Les options comme « Masquer dans les captures d\'écran » seront désactivées. Le fichier endommagé est conservé.</string>
+    <string name="settings_unreadable_back">Retour</string>
+    <string name="settings_unreadable_failed">Cela n\'a pas fonctionné.</string>
 </resources>

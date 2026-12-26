@@ -27,12 +27,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.vknxworks.proxctrl.AppContainer
 import com.vknxworks.proxctrl.BuildConfig
 import com.vknxworks.proxctrl.R
 import com.vknxworks.proxctrl.container
 import com.vknxworks.proxctrl.data.notify.NotifyEvent
 import com.vknxworks.proxctrl.data.notify.NotifySettings
 import com.vknxworks.proxctrl.data.settings.AppSettings
+import com.vknxworks.proxctrl.data.settings.ChosenFile
 import com.vknxworks.proxctrl.data.settings.GuestSort
 import com.vknxworks.proxctrl.data.settings.SettingsBackup
 import com.vknxworks.proxctrl.data.settings.SettingsSnapshot
@@ -41,6 +43,7 @@ import com.vknxworks.proxctrl.ui.components.Group
 import com.vknxworks.proxctrl.ui.components.GroupRow
 import com.vknxworks.proxctrl.ui.components.ShieldScreen
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.Instant
@@ -77,6 +80,9 @@ private fun fieldLabel(field: SettingsBackup.Field): Int = when (field) {
     SettingsBackup.Field.NOTIFY_SUSTAIN -> R.string.backup_field_sustain
 }
 
+/** The saved settings, for a file and to compare with one. Null when they can't be read. */
+private suspend fun savedNow(c: AppContainer): SettingsSnapshot? = snapshot(c.settings.saved() ?: return null, c.notifySettings.savedNow() ?: return null)
+
 /** Reads at most [SettingsBackup.MAX_BYTES] of the picked file; null when it's bigger or unreadable. */
 private fun readSmall(context: Context, uri: Uri): String? = runCatching {
     context.contentResolver.openInputStream(uri)?.use { input ->
@@ -103,9 +109,12 @@ fun SettingsBackupGroup() {
     val exportFile = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) {
             scope.launch {
-                val text = SettingsBackup.toJson(snapshot(c.settings.settings.value, c.notifySettings.settings.value), Instant.now().toString(), BuildConfig.VERSION_NAME)
-                val ok = withContext(Dispatchers.IO) {
-                    runCatching { context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) } != null }.getOrDefault(false)
+                val now = savedNow(c)
+                // Also when you left the page in the meantime: no unfinished or empty file stays behind.
+                val ok = withContext(NonCancellable + Dispatchers.IO) {
+                    if (now == null) return@withContext false.also { ChosenFile.deleteIfEmpty(context.contentResolver, uri) }
+                    val text = SettingsBackup.toJson(now, Instant.now().toString(), BuildConfig.VERSION_NAME)
+                    runCatching { ChosenFile.write(context.contentResolver, uri) { it.write(text.toByteArray(Charsets.UTF_8)) } }.isSuccess
                 }
                 toast(if (ok) R.string.backup_export_done else R.string.backup_export_failed)
             }
@@ -119,7 +128,11 @@ fun SettingsBackupGroup() {
                     toast(R.string.backup_import_unreadable)
                     return@launch
                 }
-                val current = snapshot(c.settings.settings.value, c.notifySettings.settings.value)
+                val current = savedNow(c)
+                if (current == null) {
+                    toast(R.string.settings_unreadable)
+                    return@launch
+                }
                 val merged = try {
                     SettingsBackup.merge(
                         text = text,
@@ -145,7 +158,9 @@ fun SettingsBackupGroup() {
             title = stringResource(R.string.backup_export),
             subtitle = stringResource(R.string.backup_export_subtitle),
             icon = Icons.Outlined.FileUpload,
-            onClick = { exportFile.launch("proxctrl-settings-${LocalDate.now()}.json") },
+            onClick = {
+                scope.launch { if (savedNow(c) == null) toast(R.string.settings_unreadable) else exportFile.launch("proxctrl-settings-${LocalDate.now()}.json") }
+            },
         )
         GroupRow(
             title = stringResource(R.string.backup_import),
@@ -179,28 +194,30 @@ fun SettingsBackupGroup() {
                 TextButton(onClick = {
                     pending = null
                     c.appScope.launch {
-                        c.settings.update { s ->
-                            s.copy(
-                                guestSort = GuestSort.entries.firstOrNull { it.name == merged.guestSort } ?: s.guestSort,
-                                guestSortDescending = merged.guestSortDescending,
-                                guestCompact = merged.guestCompact,
-                                diskWarnPercent = merged.diskWarnPercent,
-                                memWarnPercent = merged.memWarnPercent,
-                                backupMaxAgeDays = merged.backupMaxAgeDays,
-                                // Never switched off by an import, whatever was on when the file was read.
-                                hideScreenshots = s.hideScreenshots || merged.hideScreenshots,
-                                hideRecents = s.hideRecents || merged.hideRecents,
-                            )
-                        }
-                        c.notifySettings.update { n ->
-                            n.copy(
-                                intervalMinutes = merged.notifyIntervalMinutes,
-                                disabled = NotifyEvent.entries.filter { it.name in merged.notifyDisabled }.toSet(),
-                                cpuPercent = merged.notifyCpuPercent,
-                                sustainMinutes = merged.notifySustainMinutes,
-                            )
-                        }
-                        withContext(Dispatchers.Main) { toast(R.string.backup_import_done) }
+                        val ok = runCatching {
+                            c.settings.update { s ->
+                                s.copy(
+                                    guestSort = GuestSort.entries.firstOrNull { it.name == merged.guestSort } ?: s.guestSort,
+                                    guestSortDescending = merged.guestSortDescending,
+                                    guestCompact = merged.guestCompact,
+                                    diskWarnPercent = merged.diskWarnPercent,
+                                    memWarnPercent = merged.memWarnPercent,
+                                    backupMaxAgeDays = merged.backupMaxAgeDays,
+                                    // Never switched off by an import, whatever was on when the file was read.
+                                    hideScreenshots = s.hideScreenshots || merged.hideScreenshots,
+                                    hideRecents = s.hideRecents || merged.hideRecents,
+                                )
+                            }
+                            c.notifySettings.update { n ->
+                                n.copy(
+                                    intervalMinutes = merged.notifyIntervalMinutes,
+                                    disabled = NotifyEvent.entries.filter { it.name in merged.notifyDisabled }.toSet(),
+                                    cpuPercent = merged.notifyCpuPercent,
+                                    sustainMinutes = merged.notifySustainMinutes,
+                                )
+                            }
+                        }.isSuccess
+                        withContext(Dispatchers.Main) { toast(if (ok) R.string.backup_import_done else R.string.backup_import_not_saved) }
                     }
                 }) { Text(stringResource(R.string.backup_import_confirm)) }
             },

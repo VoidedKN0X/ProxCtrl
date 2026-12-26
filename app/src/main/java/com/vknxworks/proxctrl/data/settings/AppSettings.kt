@@ -5,7 +5,6 @@ import androidx.annotation.StringRes
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
-import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -14,12 +13,14 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.io.File
 
 /** App-wide preferences (not per server). Server settings and secrets live elsewhere, encrypted. */
-val Context.appDataStore: DataStore<Preferences> by preferencesDataStore(name = "proxctrl")
+private val Context.appDataStore: DataStore<Preferences> by preferencesDataStore(name = "proxctrl")
 
 enum class ThemeChoice(@StringRes val label: Int) {
     SYSTEM(R.string.theme_system),
@@ -94,29 +95,41 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         val lockTimeout = stringPreferencesKey("lock_timeout")
     }
 
-    val settings: StateFlow<AppSettings> = context.appDataStore.data
+    /**
+     * The settings file, for the background checks' settings too. While it can't be read: hidden in screenshots and recent
+     * apps, "Confirm changes" on, and no background checks or push.
+     */
+    val safe = SafePrefs(context.appDataStore, File(context.filesDir, "datastore/proxctrl.preferences_pb")) {
+        it[K.hideScreenshots] = true
+        it[K.hideRecents] = true
+        it[K.lockChanges] = true
+    }
+
+    val settings: StateFlow<AppSettings> = safe.dataOrCautious
         .map { it.toSettings() }
-        .stateIn(scope, SharingStarted.Eagerly, AppSettings())
+        .stateIn(scope, SharingStarted.Eagerly, safe.cautious.toSettings())
 
     /**
-     * True once [settings] holds the saved settings rather than the placeholder defaults. Until then the
+     * True once [settings] holds the saved settings (or it's known that they can't be read) rather than a placeholder. Until then the
      * windows stay hidden from screenshots and Recents, so "Hide in…" can't lapse for a moment at start-up.
      */
-    val loaded: StateFlow<Boolean> = context.appDataStore.data
+    val loaded: StateFlow<Boolean> = safe.dataOrCautious
         .map { true }
         .stateIn(scope, SharingStarted.Eagerly, false)
 
-    /** The stored settings as they're read and changed, without [settings]' placeholder defaults at start-up. */
-    val stored: Flow<AppSettings> = context.appDataStore.data.map { it.toSettings() }
+    /** The settings as they're read and changed, and whether they are the saved ones: not while those can't be read. */
+    val stored: Flow<Pair<AppSettings, Boolean>> = safe.dataOrCautious.map { it.toSettings() to (it !== safe.cautious) }
+
+    /** The saved settings, or null while they can't be read. */
+    suspend fun saved(): AppSettings? = stored.first().let { (s, real) -> s.takeIf { real } }
 
     init {
         // Versions before 1.0.2 stored the choice for the old opt-in stats under keys starting with
         // "usage_". Nothing uses them any more, so they're deleted from the phone.
         scope.launch {
-            runCatching {
-                context.appDataStore.edit { p ->
-                    p.asMap().keys.filter { it.name.startsWith("usage_") }.forEach { p.remove(it) }
-                }
+            // Only when they can be read: this isn't a change you asked for, so it isn't one to complain about.
+            safe.data.first().asMap().keys.filter { it.name.startsWith("usage_") }.takeIf { it.isNotEmpty() }?.let { old ->
+                runCatching { safe.edit { p -> old.forEach { p.remove(it) } } }
             }
         }
     }
@@ -137,8 +150,9 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         lockTimeout = enumOr(this[K.lockTimeout], LockTimeout.IMMEDIATELY),
     )
 
+    /** Throws an IOException, with nothing changed, when that isn't possible. */
     suspend fun update(transform: (AppSettings) -> AppSettings) {
-        context.appDataStore.edit { p ->
+        safe.edit { p ->
             val s = transform(p.toSettings())
             p[K.theme] = s.theme.name
             p[K.dynamic] = s.dynamicColor

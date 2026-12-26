@@ -1,6 +1,9 @@
 package com.vknxworks.proxctrl.data.server
 
 import android.content.SharedPreferences
+import com.vknxworks.proxctrl.data.lock.TwicePrefs
+import java.io.File
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
@@ -99,9 +102,135 @@ class ServerStoreTest {
         assertEquals("x$list", map.entries.single { it.key.startsWith("servers_unreadable_") }.value)
         assertEquals("old:secret", map["secret_a_password"])
     }
+
+    // On the phone: two files. Android reads a broken one as an empty one, without a word.
+    private val dir = java.nio.file.Files.createTempDirectory("servers").toFile()
+    private val xml = File(dir, "shared_prefs/servers.xml").apply { parentFile!!.mkdirs() }
+    private val copy = File(dir, "no_backup/servers.copy")
+
+    @After fun clean() { dir.deleteRecursively() }
+
+    private fun start() = ServerStore(TwicePrefs(FakePrefs(map), xml, copy, null) { it.run() }, box, lock) { seal }
+    private fun damage() { map.clear(); xml.writeText("\u0000\u0000") }
+
+    @Test fun theServersComeBackFromTheCopy() {
+        assertEquals("Home", start().servers.value.single().name)
+        damage()
+        val s = start()
+        assertFalse(s.damaged)
+        assertEquals("Home", s.servers.value.single().name)
+        assertEquals("secret", s.secrets("a").password)
+        assertEquals(5L, s.secrets("a").ticketIssuedAt)
+    }
+
+    @Test fun withBothDamagedItIsNotNoServers() {
+        start()
+        val whole = copy.readText()
+        damage()
+        copy.writeText("x")
+        val s = start()
+        assertTrue(s.damaged && s.unread)
+        assertEquals(emptyList<Server>(), s.servers.value)
+        s.resealAll(false)
+        s.setActive(null)
+        assertEquals("not written over", "x", copy.readText())
+        assertFalse(s.readAgain())
+        copy.writeText(whole)
+        assertTrue(s.readAgain())
+        assertFalse(s.damaged)
+        assertEquals("a", s.activeId.value)
+        assertEquals("secret", start().secrets("a").password)
+    }
+
+    @Test fun aNewServerAfterThatPutsTheOldFilesAside() {
+        start()
+        damage()
+        copy.writeText("x")
+        val s = start()
+        s.saveSecrets("b", ServerSecrets(password = "other"))
+        s.save(Server(id = "b", name = "New", url = "https://other.example:8006", auth = AuthMethod.TOKEN))
+        s.setActive("b")
+        assertFalse(s.damaged)
+        assertEquals(listOf("New"), start().servers.value.map { it.name })
+        assertEquals("other", start().secrets("b").password)
+        assertTrue(copy.parentFile!!.listFiles()!!.any { ".unreadable-" in it.name && it.readText() == "x" })
+    }
+
+    /** They came back while the new one was being added: both are there. */
+    @Test fun aNewServerNeverHidesServersThatAreBack() {
+        start()
+        val whole = copy.readText()
+        damage()
+        copy.writeText("x")
+        val s = start()
+        copy.writeText(whole)
+        s.saveSecrets("b", ServerSecrets(password = "other"))
+        s.save(Server(id = "b", name = "New", url = "https://other.example:8006", auth = AuthMethod.TOKEN))
+        assertEquals(listOf("Home", "New"), start().servers.value.map { it.name })
+        assertEquals("secret", start().secrets("a").password)
+    }
+
+    /** A full phone: it is still there, now and at the next start, and isn't deleted by a later save either. */
+    @Test fun removingThatCouldNotBeSavedChangesNothing() {
+        start()
+        val prefs = FakePrefs(map)
+        val s = ServerStore(TwicePrefs(prefs, xml, copy, null) { it.run() }, box, lock) { seal }
+        val inTheWay = File(copy.path + ".tmp/x").apply { parentFile!!.mkdirs(); writeText("x") }
+        prefs.full = true
+        assertTrue(runCatching { s.remove("a") }.isFailure)
+        assertEquals("secret", s.secrets("a").password)
+        prefs.full = false
+        inTheWay.parentFile!!.deleteRecursively()
+        s.setActive("a")
+        for (it in listOf(s, start())) {
+            assertEquals("a", it.servers.value.single().id)
+            assertEquals("secret", it.secrets("a").password)
+        }
+        s.remove("a")
+        assertTrue(start().servers.value.isEmpty())
+        assertEquals("", start().secrets("a").password)
+    }
+
+    /** What was set aside may hold the login of one that was removed: it goes with the last one, not before. */
+    @Test fun theLastOneTakesWhatWasSetAsideAlong() {
+        start()
+        damage()
+        copy.writeText("x")
+        val s = start()
+        s.saveSecrets("b", ServerSecrets(password = "other"))
+        s.save(Server(id = "b", name = "New", url = "https://other.example:8006", auth = AuthMethod.TOKEN))
+        s.save(Server(id = "c", name = "New", url = "https://other.example:8006", auth = AuthMethod.TOKEN))
+        fun asides() = copy.parentFile!!.list()!!.count { ".unreadable-" in it } + xml.parentFile!!.list()!!.count { ".unreadable-" in it }
+        assertTrue(asides() > 0)
+        assertTrue(s.remove("b"))
+        assertTrue("one is left", asides() > 0)
+        assertTrue(s.remove("c"))
+        assertEquals(0, asides())
+    }
+
+    /** An answer that was on the way when the server was removed must not bring its login back. */
+    @Test fun aLateTicketOfARemovedServerIsNotSaved() {
+        val s = start()
+        s.renewSecrets("a", ServerSecrets(password = "secret", ticket = "t2", csrf = "c2"))
+        assertEquals("t2", start().secrets("a").ticket)
+        assertTrue(s.remove("a"))
+        s.renewSecrets("a", ServerSecrets(password = "secret", ticket = "t3", csrf = "c3"))
+        assertEquals("", start().secrets("a").password + start().secrets("a").ticket)
+    }
+
+    @Test fun theLastOneTakesTheLoginsOfADamagedListAlong() {
+        map["servers"] = "not a list"
+        val s = start()
+        assertTrue(s.damaged)
+        s.save(Server(id = "b", name = "New", url = "https://other.example:8006", auth = AuthMethod.TOKEN))
+        assertTrue(map.keys.any { "_unreadable_" in it } && map.keys.any { it.startsWith("secret_a_") })
+        s.remove("b")
+        assertEquals(emptyList<String>(), map.keys.filter { "_unreadable_" in it || it.startsWith("secret_") })
+    }
 }
 
 private class FakePrefs(private val map: MutableMap<String, Any?>) : SharedPreferences {
+    var full = false
     override fun getAll() = map.toMap()
     override fun getString(k: String, d: String?) = map[k] as String? ?: d
     @Suppress("UNCHECKED_CAST")
@@ -124,7 +253,7 @@ private class FakePrefs(private val map: MutableMap<String, Any?>) : SharedPrefe
         override fun putBoolean(k: String, v: Boolean) = put(k, v)
         override fun remove(k: String) = apply { next.remove(k) }
         override fun clear() = apply { next.clear() }
-        override fun commit(): Boolean { map.clear(); map.putAll(next); return true }
+        override fun commit(): Boolean { if (!full) { map.clear(); map.putAll(next) }; return !full }
         override fun apply() { commit() }
     }
 }

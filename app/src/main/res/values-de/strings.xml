@@ -1493,6 +1493,7 @@
     <string name="backup_import_keeps">Alles andere bleibt, wie es ist. Ein Import schaltet nie einen Ausblenden-Schalter aus, fasst nie die App-Sperre an, fügt nie einen Server hinzu, vertraut nie einem Zertifikat und erlaubt nie einfaches HTTP.</string>
     <string name="backup_import_confirm">Ersetzen</string>
     <string name="backup_import_done">Einstellungen importiert.</string>
+    <string name="backup_import_not_saved">Nicht alles konnte gespeichert werden. Prüfe, ob der Speicher voll ist.</string>
     <string name="backup_field_sort">Sortierung der Gästeliste</string>
     <string name="backup_field_sort_direction">Sortierrichtung der Gästeliste</string>
     <string name="backup_field_interval">Wie oft Hintergrundprüfungen laufen</string>
@@ -1644,4 +1645,16 @@
     <string name="no_answer_title">Keine Antwort</string>
     <string name="task_no_answer">%1$s: keine Antwort</string>
     <string name="bulk_no_answer">Keine Antwort für %1$s, daher ist nicht bekannt, ob es ausgeführt wurde. Sieh zuerst in der Aufgabenliste nach.</string>
+    <string name="lock_off_failed">Die Sperre konnte nicht ausgeschaltet werden und ist noch an. Versuche es noch einmal.</string>
+    <string name="remove_not_saved">%1$s konnte nicht entfernt werden: Dieses Telefon konnte das nicht speichern. Es wurde nichts geändert. Prüfe, ob der Speicher voll ist.</string>
+    <string name="remove_aside_left">%1$s wurde entfernt. Eine beschädigte Datei, die frühere Anmeldungen enthalten kann, konnte nicht gelöscht werden. Sie ist noch auf diesem Telefon, die Anmeldungen darin sind verschlüsselt.</string>
+    <string name="settings_unreadable">Deine Einstellungen können nicht gelesen werden</string>
+    <string name="settings_unreadable_body">Die Datei mit deinen Einstellungen ist beschädigt oder leer. Es wurde nichts geändert. Solange sie nicht gelesen werden kann, gelten die Standardeinstellungen, wobei alles eingeschaltet ist, was etwas verbirgt oder schützt, und Änderungen an Einstellungen werden nicht gespeichert.</string>
+    <string name="settings_unreadable_try_again">Erneut versuchen</string>
+    <string name="settings_unreadable_start_over">Neu beginnen</string>
+    <string name="settings_unreadable_still">Die Einstellungen können immer noch nicht gelesen werden.</string>
+    <string name="settings_unreadable_sure">Mit den Standardeinstellungen neu beginnen?</string>
+    <string name="settings_unreadable_sure_body">Deine eigenen Einstellungen musst du neu vornehmen. Optionen wie „In Screenshots verbergen“ sind dann aus. Die beschädigte Datei wird aufbewahrt.</string>
+    <string name="settings_unreadable_back">Zurück</string>
+    <string name="settings_unreadable_failed">Das hat nicht geklappt.</string>
 </resources>

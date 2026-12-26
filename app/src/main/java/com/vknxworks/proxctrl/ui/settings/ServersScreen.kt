@@ -1,5 +1,6 @@
 package com.vknxworks.proxctrl.ui.settings
 
+import android.widget.Toast
 import com.vknxworks.proxctrl.ui.components.CtrlDialog
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -41,6 +42,8 @@ import com.vknxworks.proxctrl.ui.nav.AddServerRoute
 import com.vknxworks.proxctrl.ui.nav.EditServerRoute
 import com.vknxworks.proxctrl.ui.nav.LocalNavigator
 import com.vknxworks.proxctrl.ui.theme.Health
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 /** How a server is signed in to, for subtitles. */
 @Composable
@@ -120,11 +123,9 @@ fun ServersScreen() {
             confirmButton = {
                 TextButton(onClick = {
                     removing = null
-                    c.sessions.remove(server.id)
-                    c.guests.forget(server.id)
-                    c.overview.forget(server.id)
-                    com.vknxworks.proxctrl.data.notify.CheckStore.forget(context, server.id)
-                    com.vknxworks.proxctrl.data.notify.Notifier.cancelServer(context, server.id)
+                    c.appScope.launch(Dispatchers.Main) {
+                        c.removeServer(server.id)?.let { Toast.makeText(context, context.getString(it, server.name), Toast.LENGTH_LONG).show() }
+                    }
                 }) { Text(stringResource(R.string.remove), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = { TextButton(onClick = { removing = null }) { Text(stringResource(R.string.cancel)) } },

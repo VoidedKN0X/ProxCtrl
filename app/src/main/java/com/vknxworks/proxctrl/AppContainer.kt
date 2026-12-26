@@ -19,11 +19,13 @@ import com.vknxworks.proxctrl.data.settings.SettingsRepository
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import java.io.File
+import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 /** Manual dependency container; one per process. */
@@ -75,6 +77,16 @@ class AppContainer(val context: Context) {
     val serverStore = ServerStore(context, vault, ::sealing)
     val sessions = Sessions(serverStore, http, appScope, initiallyLocked = sealing())
 
+    /** Removes a server and everything ProxCtrl keeps about it on the phone. What to say about it, with the server's name, or null. */
+    suspend fun removeServer(id: String): Int? = withContext(Dispatchers.IO) {
+        val all = runCatching { sessions.remove(id) }.getOrNull() ?: return@withContext R.string.remove_not_saved
+        guests.forget(id)
+        overview.forget(id)
+        CheckStore.forget(context, id)
+        com.vknxworks.proxctrl.data.notify.Notifier.cancelServer(context, id)
+        if (all) null else R.string.remove_aside_left
+    }
+
     /** Turns the app lock on with [pin]. [backgroundChecks]: keep notifications working while locked. */
     suspend fun enableLock(pin: String, backgroundChecks: Boolean) {
         // Unlocked first, so the lock screen doesn't flash up while the PIN is being saved.
@@ -86,14 +98,26 @@ class AppContainer(val context: Context) {
             runCatching { serverStore.resealAll(sealing()) }
         }
         // The old lock (phone's screen lock) is replaced by the PIN; "Confirm changes" stays as it was.
-        settings.update { it.copy(lockOnOpen = false) }
+        // Only the old lock's switch, which no longer counts once there is a PIN: the PIN is on, whether this is saved or not.
+        runCatching { settings.update { it.copy(lockOnOpen = false) } }
     }
 
     /** Turns the app lock off (after the PIN was confirmed): logins go back to Keystore-only encryption. */
     suspend fun disableLock() {
-        withContext(Dispatchers.Default) { serverStore.resealAll(false) }
-        settings.update { it.copy(lockOnOpen = false, lockChanges = false) }
-        vault.disable()
+        // Without its settings nothing changes: "Confirm changes" would stay on in them, and look like the old lock.
+        val was = settings.saved() ?: throw IOException("the settings can't be read")
+        try {
+            withContext(Dispatchers.Default) { serverStore.resealAll(false) }
+            settings.update { it.copy(lockOnOpen = false, lockChanges = false) }
+            vault.disable()
+        } catch (e: Exception) {
+            // Still on: sealed again at once, and "Confirm changes" as it was. What can't be saved now either is sealed at the next unlock.
+            withContext(NonCancellable + Dispatchers.Default) {
+                runCatching { serverStore.resealAll(sealing()) }
+                runCatching { settings.update { it.copy(lockOnOpen = was.lockOnOpen, lockChanges = was.lockChanges) } }
+            }
+            throw e
+        }
         lockPrefs.backgroundChecks = false
         sessions.setLocked(false)
     }
@@ -136,7 +160,8 @@ class AppContainer(val context: Context) {
 
     private suspend fun runReset() {
         // The push address stops working before it's forgotten here.
-        vault.startReset(LockReset.ERASE)
+        // Can't be written down (a full phone): nothing is touched, and the lock stays on.
+        if (runCatching { vault.startReset(LockReset.ERASE) }.isFailure) return LockReset.tellFailed(context)
         runCatching { com.vknxworks.proxctrl.data.notify.Push.unregister(context) }
         val ok = LockReset.run(vault, LockReset.ERASE, eraseAll = { LockReset.eraseApp(context) }) { error("ProxCtrl erases everything") }
         if (!ok) LockReset.tellFailed(context)
@@ -175,7 +200,7 @@ class AppContainer(val context: Context) {
 
     val guests = GuestRepository(context, sessions, appScope, sealedCache)
     val overview = OverviewRepository(context, sessions, guests, appScope, sealedCache)
-    val notifySettings = NotifySettingsRepository(context, appScope)
+    val notifySettings = NotifySettingsRepository(settings.safe, appScope)
 
     private companion object {
         const val DATA_KEY_ALIAS = "proxctrl_data_at_rest"

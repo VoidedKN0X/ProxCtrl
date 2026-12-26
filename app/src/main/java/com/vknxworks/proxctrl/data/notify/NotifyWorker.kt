@@ -64,7 +64,7 @@ class NotifyWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         val notify = c.notifySettings.current()
         if (!notify.polling && !inputData.getBoolean(KEY_FORCE, false)) return Result.success()
         // The saved settings, not the flow: on a cold start in the background it may still hold the defaults.
-        val app = c.settings.stored.first()
+        val app = c.settings.stored.first().first
         val servers = c.sessions.servers.value
         val checker = Checker(applicationContext)
         val config = CheckConfig(notify, app.diskWarnPercent, app.memWarnPercent, manyServers = servers.size > 1)

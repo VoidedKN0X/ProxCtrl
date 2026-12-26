@@ -6,7 +6,6 @@ import com.vknxworks.proxctrl.data.notify.NotifyWorker
 import com.vknxworks.proxctrl.data.notify.Push
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 
 class ProxCtrlApp : Application() {
@@ -35,15 +34,15 @@ class ProxCtrlApp : Application() {
         c.appScope.launch(Dispatchers.IO) { runCatching { c.sealStoredFiles() } }
         c.appScope.launch {
             // Keep the background check and the registration with ntfy in line with the settings.
-            val first = c.notifySettings.current()
-            NotifyWorker.schedule(this@ProxCtrlApp, first)
-            if (!Push.start(this@ProxCtrlApp, first.push)) {
-                // Push used another push app before, and ntfy isn't installed: off until it is.
-                c.notifySettings.update { it.copy(push = false) }
-            }
-            c.notifySettings.settings.drop(1).distinctUntilChanged().collect { s ->
+            // While those can't be read this waits: the planned check stays, and does nothing meanwhile.
+            var first = true
+            c.notifySettings.saved.distinctUntilChanged().collect { s ->
                 NotifyWorker.schedule(this@ProxCtrlApp, s)
-                if (!s.push && Push.status.value !is com.vknxworks.proxctrl.data.notify.PushStatus.Off) Push.unregister(this@ProxCtrlApp)
+                if (first) {
+                    first = false
+                    // Push used another push app before, and ntfy isn't installed: off until it is.
+                    if (!Push.start(this@ProxCtrlApp, s.push)) runCatching { c.notifySettings.update { it.copy(push = false) } }
+                } else if (!s.push && Push.status.value !is com.vknxworks.proxctrl.data.notify.PushStatus.Off) Push.unregister(this@ProxCtrlApp)
             }
         }
     }

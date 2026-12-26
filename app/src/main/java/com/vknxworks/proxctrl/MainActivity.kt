@@ -104,6 +104,8 @@ class MainActivity : FragmentActivity() {
                                 Modifier.fillMaxSize()
                             },
                         ) { AppRoot() }
+                        // Not while a PIN screen covers the app: this is a window of its own.
+                        if (!covered && !closing) com.vknxworks.proxctrl.ui.components.SettingsNotice(c.settings.safe)
                     }
                     CompositionLocalProvider(LocalAppCovered provides closing) {
                         if (lock == AppLock.State.UNLOCKED) {

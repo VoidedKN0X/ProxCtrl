@@ -1376,6 +1376,7 @@
     <string name="backup_import_keeps">Al de rest blijft zoals het is. Een import zet nooit een Verbergen-schakelaar uit, raakt nooit aan de app-vergrendeling en voegt nooit een server toe, vertrouwt nooit een certificaat en laat nooit onversleutelde HTTP toe.</string>
     <string name="backup_import_confirm">Vervangen</string>
     <string name="backup_import_done">Instellingen geïmporteerd.</string>
+    <string name="backup_import_not_saved">Niet alles kon bewaard worden. Kijk of de opslag vol is.</string>
     <string name="backup_field_sort">Sortering van de gastenlijst</string>
     <string name="backup_field_sort_direction">Sorteerrichting van de gastenlijst</string>
     <string name="backup_field_interval">Hoe vaak achtergrondcontroles lopen</string>
@@ -1571,4 +1572,16 @@
     <string name="no_answer_title">Geen antwoord</string>
     <string name="task_no_answer">%1$s: geen antwoord</string>
     <string name="bulk_no_answer">Geen antwoord voor %1$s, dus het is niet bekend of het gebeurd is. Kijk eerst in de takenlijst.</string>
+    <string name="lock_off_failed">De vergrendeling kon niet worden uitgezet en staat nog aan. Probeer het opnieuw.</string>
+    <string name="remove_not_saved">%1$s kon niet verwijderd worden: deze telefoon kon dat niet opslaan. Er is niets veranderd. Kijk of de opslag vol is.</string>
+    <string name="remove_aside_left">%1$s is verwijderd. Een beschadigd bestand waar eerdere aanmeldingen in kunnen staan, kon niet gewist worden. Het staat nog op deze telefoon, met de aanmeldingen versleuteld.</string>
+    <string name="settings_unreadable">Je instellingen kunnen niet gelezen worden</string>
+    <string name="settings_unreadable_body">Het bestand met je instellingen is beschadigd of leeg. Er is niets gewijzigd. Zolang het niet gelezen kan worden, gelden de standaardinstellingen, met alles wat iets verbergt of beschermt ingeschakeld, en worden wijzigingen van instellingen niet bewaard.</string>
+    <string name="settings_unreadable_try_again">Opnieuw proberen</string>
+    <string name="settings_unreadable_start_over">Opnieuw beginnen</string>
+    <string name="settings_unreadable_still">De instellingen kunnen nog steeds niet gelezen worden.</string>
+    <string name="settings_unreadable_sure">Opnieuw beginnen met de standaardinstellingen?</string>
+    <string name="settings_unreadable_sure_body">Je moet je eigen instellingen opnieuw maken. Opties zoals \"Verbergen in screenshots\" staan dan uit. Het beschadigde bestand wordt bewaard.</string>
+    <string name="settings_unreadable_back">Terug</string>
+    <string name="settings_unreadable_failed">Dat is niet gelukt.</string>
 </resources>

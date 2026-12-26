@@ -1614,6 +1614,7 @@
     <string name="backup_import_keeps">Everything else stays as it is. An import never turns off a Hide switch, never touches the app lock, and never adds a server, trusts a certificate or allows plain HTTP.</string>
     <string name="backup_import_confirm">Replace</string>
     <string name="backup_import_done">Settings imported.</string>
+    <string name="backup_import_not_saved">Not everything could be saved. Check whether the storage is full.</string>
     <string name="backup_field_sort">Guest list sorting</string>
     <string name="backup_field_sort_direction">Guest list sort direction</string>
     <string name="backup_field_interval">How often background checks run</string>
@@ -1766,4 +1767,16 @@
     <string name="no_answer_title">No answer</string>
     <string name="task_no_answer">%1$s: no answer</string>
     <string name="bulk_no_answer">No answer for %1$s, so it isn\'t known whether it was done. Look at the task list first.</string>
+    <string name="lock_off_failed">The lock couldn\'t be turned off and is still on. Try again.</string>
+    <string name="remove_not_saved">%1$s couldn\'t be removed: this phone couldn\'t save that. Nothing was changed. Check whether the storage is full.</string>
+    <string name="remove_aside_left">%1$s was removed. A damaged file that may hold earlier logins couldn\'t be deleted. It\'s still on this phone, with the logins encrypted.</string>
+    <string name="settings_unreadable">Your settings can\'t be read</string>
+    <string name="settings_unreadable_body">The file with your settings is damaged or empty. Nothing was changed. Until it can be read, the standard settings count, with everything that hides or protects something turned on, and changes to settings aren\'t saved.</string>
+    <string name="settings_unreadable_try_again">Try again</string>
+    <string name="settings_unreadable_start_over">Start over</string>
+    <string name="settings_unreadable_still">The settings still can\'t be read.</string>
+    <string name="settings_unreadable_sure">Start over with the standard settings?</string>
+    <string name="settings_unreadable_sure_body">Your own settings have to be made again. Options such as \"Hide in screenshots\" will be off. The damaged file is kept.</string>
+    <string name="settings_unreadable_back">Back</string>
+    <string name="settings_unreadable_failed">That didn\'t work.</string>
 </resources>
