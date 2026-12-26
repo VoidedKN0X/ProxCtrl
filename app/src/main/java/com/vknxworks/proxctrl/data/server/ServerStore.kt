@@ -50,6 +50,25 @@ class ServerStore(
     private val _activeId = MutableStateFlow(savedActive())
     val activeId: StateFlow<String?> = _activeId.asStateFlow()
 
+    init {
+        dropOrphans()
+    }
+
+    /**
+     * Logins of servers that are no longer in the list: an earlier version could write one back when an answer came after
+     * the server was removed. Only with a list that was really read, and never while an unreadable one is kept aside, because
+     * its logins are still under their own names. Not saved now: at the next start.
+     */
+    private fun dropOrphans() {
+        val all = sp.all.keys
+        if (unread || damagedList || KEY_SERVERS !in all || all.any { it.startsWith(KEY_SERVERS + "_unreadable_") }) return
+        val old = all.filter { key -> key.startsWith("secret_") && _servers.value.none { key.startsWith(secretKey(it.id, "")) } }
+        if (old.isEmpty()) return
+        val edit = sp.edit()
+        old.forEach { edit.remove(it) }
+        edit.apply()
+    }
+
     /** There is a saved list of servers, but it can't be read. It is put aside, never written over. */
     val damaged: Boolean get() = damagedList
 
