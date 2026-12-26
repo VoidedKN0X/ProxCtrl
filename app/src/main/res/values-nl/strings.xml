@@ -390,6 +390,8 @@
         <item quantity="one">%1$d update beschikbaar</item>
         <item quantity="other">%1$d updates beschikbaar</item>
     </plurals>
+    <string name="nt_refused_title">Controles van %1$s zijn gestopt</string>
+    <string name="nt_refused_text">De bewaarde aanmelding werd geweigerd. Open ProxCtrl om je opnieuw aan te melden.</string>
     <string name="nt_unreachable_title">Kan %1$s niet bereiken</string>
     <string name="nt_unreachable_text">De laatste twee controles konden geen verbinding maken met %1$s. Misschien ligt de node plat of zit je telefoon niet op het juiste netwerk.</string>
     <string name="nt_signin_title">Kan niet aanmelden bij %1$s</string>

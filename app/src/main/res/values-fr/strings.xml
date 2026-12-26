@@ -409,6 +409,8 @@
         <item quantity="one">%1$d mise à jour disponible</item>
         <item quantity="other">%1$d mises à jour disponibles</item>
     </plurals>
+    <string name="nt_refused_title">Les vérifications de %1$s sont arrêtées</string>
+    <string name="nt_refused_text">La connexion enregistrée a été refusée. Ouvrez ProxCtrl pour vous reconnecter.</string>
     <string name="nt_unreachable_title">Impossible de joindre %1$s</string>
     <string name="nt_unreachable_text">Les deux dernières vérifications n’ont pas pu se connecter à %1$s. Le nœud est peut-être arrêté ou votre téléphone n’est pas sur son réseau.</string>
     <string name="nt_signin_title">Impossible de se connecter à %1$s</string>

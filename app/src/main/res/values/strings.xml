@@ -461,6 +461,8 @@
         <item quantity="one">%1$d update available</item>
         <item quantity="other">%1$d updates available</item>
     </plurals>
+    <string name="nt_refused_title">Checks of %1$s have stopped</string>
+    <string name="nt_refused_text">The saved sign-in was refused. Open ProxCtrl to sign in again.</string>
     <string name="nt_unreachable_title">Can\'t reach %1$s</string>
     <string name="nt_unreachable_text">The last two checks couldn\'t connect to %1$s. The node may be down or your phone may be off its network.</string>
     <string name="nt_signin_title">Can\'t sign in to %1$s</string>

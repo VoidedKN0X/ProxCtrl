@@ -409,6 +409,8 @@
         <item quantity="one">%1$d Update verfügbar</item>
         <item quantity="other">%1$d Updates verfügbar</item>
     </plurals>
+    <string name="nt_refused_title">Prüfungen von %1$s angehalten</string>
+    <string name="nt_refused_text">Die gespeicherte Anmeldung wurde abgelehnt. Öffne ProxCtrl, um dich neu anzumelden.</string>
     <string name="nt_unreachable_title">%1$s nicht erreichbar</string>
     <string name="nt_unreachable_text">Die letzten beiden Prüfungen konnten keine Verbindung zu %1$s herstellen. Die Node ist vielleicht aus oder dein Handy ist nicht in ihrem Netzwerk.</string>
     <string name="nt_signin_title">Anmeldung bei %1$s fehlgeschlagen</string>

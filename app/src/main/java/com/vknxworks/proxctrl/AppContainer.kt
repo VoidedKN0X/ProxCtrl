@@ -11,7 +11,9 @@ import com.vknxworks.proxctrl.data.lock.LockPrefs
 import com.vknxworks.proxctrl.data.lock.LockReset
 import com.vknxworks.proxctrl.data.lock.LockVault
 import com.vknxworks.proxctrl.data.notify.CheckStore
+import com.vknxworks.proxctrl.data.notify.Notifier
 import com.vknxworks.proxctrl.data.notify.NotifySettingsRepository
+import com.vknxworks.proxctrl.data.notify.RefusedNotice
 import com.vknxworks.proxctrl.data.overview.OverviewRepository
 import com.vknxworks.proxctrl.data.server.CleartextPolicy
 import com.vknxworks.proxctrl.data.server.ServerStore
@@ -78,9 +80,18 @@ class AppContainer(val context: Context) {
     val serverStore = ServerStore(context, vault, ::sealing)
     /** Which saved sign-ins were refused: those aren't sent again by themselves. */
     private val refusals by lazy { context.getSharedPreferences(SignIns.PREFS, Context.MODE_PRIVATE) }
+    val refusedNotice = RefusedNotice(
+        refused = { refusals.getStringSet(SignIns.KEY, null).orEmpty() },
+        told = { refusals.getStringSet(RefusedNotice.KEY, null).orEmpty() },
+        keep = { refusals.edit().putStringSet(RefusedNotice.KEY, it).apply() },
+        cancel = { Notifier.cancel(context, RefusedNotice.key(it)) },
+    )
     private val signIns = SignIns(
         load = { refusals.getStringSet(SignIns.KEY, null).orEmpty() },
-        save = { refusals.edit().putStringSet(SignIns.KEY, it).apply() },
+        save = {
+            refusals.edit().putStringSet(SignIns.KEY, it).apply()
+            refusedNotice.changed(it)
+        },
     )
     val sessions = Sessions(serverStore, http, appScope, signIns, initiallyLocked = sealing())
 
@@ -90,7 +101,7 @@ class AppContainer(val context: Context) {
         guests.forget(id)
         overview.forget(id)
         CheckStore.forget(context, id)
-        com.vknxworks.proxctrl.data.notify.Notifier.cancelServer(context, id)
+        Notifier.cancelServer(context, id)
         if (all) null else R.string.remove_aside_left
     }
 

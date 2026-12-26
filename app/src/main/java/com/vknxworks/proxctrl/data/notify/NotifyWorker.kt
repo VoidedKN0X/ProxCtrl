@@ -70,7 +70,9 @@ class NotifyWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         val config = CheckConfig(notify, app.diskWarnPercent, app.memWarnPercent, manyServers = servers.size > 1)
         for (server in servers) {
             val prev = CheckStore.read(applicationContext, server.id)
-            val result = runCatching { checker.check(server, c.sessions.clientFor(server), config, prev) }.getOrNull() ?: continue
+            val result = runCatching { checker.check(server, c.sessions.clientFor(server), config, prev) { c.refusedNotice.isRefused(server.id) } }.getOrNull()
+            c.refusedNotice.tell(server.id) { Notifier.postRefused(applicationContext, server.id, server.name) }
+            if (result == null) continue
             result.cancel.forEach { Notifier.cancel(applicationContext, it) }
             result.post.forEach { Notifier.post(applicationContext, it) }
             CheckStore.write(applicationContext, server.id, result.state)

@@ -62,7 +62,7 @@ class Checker(private val context: Context) {
 
     private fun s(id: Int, vararg args: Any) = context.getString(id, *args)
 
-    suspend fun check(server: Server, client: PveClient, config: CheckConfig, prev: CheckState): CheckResult {
+    suspend fun check(server: Server, client: PveClient, config: CheckConfig, prev: CheckState, isRefused: () -> Boolean): CheckResult {
         val now = System.currentTimeMillis() / 1000
         val n = config.notify
         val prefix = if (config.manyServers) "${server.name}: " else ""
@@ -75,7 +75,7 @@ class Checker(private val context: Context) {
         val resources = try {
             client.get("/cluster/resources") as? JsonArray ?: JsonArray(emptyList())
         } catch (e: PveError) {
-            return unreachable(server, config, prev, e, now)
+            return unread(server, config, prev, e, now, isRefused()) { id, name -> s(id, name) }
         }
 
         val guests = mutableListOf<Guest>()
@@ -298,33 +298,6 @@ class Checker(private val context: Context) {
         )
     }
 
-    /** The server couldn't be read: notify after two failed checks in a row, so a short Wi-Fi drop doesn't. */
-    private fun unreachable(server: Server, config: CheckConfig, prev: CheckState, e: PveError, now: Long): CheckResult {
-        val count = prev.unreachableCount + 1
-        val key = "${server.id}:unreachable"
-        val post = mutableListOf<Alert>()
-        val signIn = e is PveError.Unauthorized || e is PveError.NeedsSignIn || (e is PveError.LoginLost && !e.busy) || e is PveError.PinMismatch || e is PveError.UntrustedCertificate
-        val notify = config.notify.on(NotifyEvent.NODE_UNREACHABLE) && key !in prev.active && (signIn || count >= 2)
-        if (notify) {
-            post += Alert(
-                key, NotifyEvent.NODE_UNREACHABLE, if (signIn) Severity.WARNING else Severity.CRITICAL,
-                s(if (signIn) R.string.nt_signin_title else R.string.nt_unreachable_title, server.name),
-                s(if (signIn) R.string.nt_signin_text else R.string.nt_unreachable_text, server.host),
-            )
-        }
-        // Keep the other conditions as they were: we don't know whether they changed.
-        return CheckResult(
-            post = post,
-            cancel = emptySet(),
-            state = prev.copy(
-                active = if (notify || key in prev.active) prev.active + key else prev.active,
-                unreachableCount = count,
-                lastCheckAt = now,
-                lastResult = e.javaClass.simpleName,
-            ),
-        )
-    }
-
     private fun base(key: String) = key.removeSuffix(":w").removeSuffix(":c")
 
     /** A warning key, plus a critical key when critical, so getting worse notifies again but getting better doesn't. */
@@ -342,4 +315,34 @@ class Checker(private val context: Context) {
         )
         val BULK_STOP_TASKS = setOf("stopall", "suspendall", "migrateall")
     }
+}
+
+/** The server couldn't be read: notify after two failed checks in a row, so a short Wi-Fi drop doesn't. [refused]: [RefusedNotice] tells you. */
+internal fun unread(server: Server, config: CheckConfig, prev: CheckState, e: PveError, now: Long, refused: Boolean, s: (Int, String) -> String): CheckResult {
+    val key = "${server.id}:unreachable"
+    if (refused) {
+        return CheckResult(emptyList(), setOf(key), prev.copy(active = prev.active - key, unreachableCount = 0, lastCheckAt = now, lastResult = e.javaClass.simpleName))
+    }
+    val count = prev.unreachableCount + 1
+    val post = mutableListOf<Alert>()
+    val signIn = e is PveError.Unauthorized || e is PveError.NeedsSignIn || (e is PveError.LoginLost && !e.busy) || e is PveError.PinMismatch || e is PveError.UntrustedCertificate
+    val notify = config.notify.on(NotifyEvent.NODE_UNREACHABLE) && key !in prev.active && (signIn || count >= 2)
+    if (notify) {
+        post += Alert(
+            key, NotifyEvent.NODE_UNREACHABLE, if (signIn) Severity.WARNING else Severity.CRITICAL,
+            s(if (signIn) R.string.nt_signin_title else R.string.nt_unreachable_title, server.name),
+            s(if (signIn) R.string.nt_signin_text else R.string.nt_unreachable_text, server.host),
+        )
+    }
+    // Keep the other conditions as they were: we don't know whether they changed.
+    return CheckResult(
+        post = post,
+        cancel = emptySet(),
+        state = prev.copy(
+            active = if (notify || key in prev.active) prev.active + key else prev.active,
+            unreachableCount = count,
+            lastCheckAt = now,
+            lastResult = e.javaClass.simpleName,
+        ),
+    )
 }
