@@ -9,10 +9,9 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 Not checked on a phone yet.
 
 ### Fixed
-- **Damaged settings no longer keep ProxCtrl on its start page.** ProxCtrl says that they can't be read, keeps the file, and lets you try again or start over. Until then "Confirm changes", "Hide in screenshots" and "Hide in recent apps" count as on, and the background checks and push pause.
+- **Damaged settings no longer keep ProxCtrl on its start page.** ProxCtrl says that they can't be read, keeps the file, and lets you try again or start over. Until then "Confirm changes", "Hide in screenshots" and "Hide in recent apps" count as on, and the background checks and push pause. Without an app PIN, ProxCtrl then asks for the phone's own screen lock once at every start, because it can't know whether the old lock was on.
 - **The list of servers and their logins is kept twice.** When neither copy can be read, ProxCtrl says so and can look again, and adding a server puts the damaged files aside instead of writing over them.
 - **A damaged file can no longer turn the app lock off.** Android reads such a file as empty, and ProxCtrl then took it for "no PIN was ever set". The lock now has a second copy. If neither can be read, ProxCtrl stays locked and offers the reset with the phone's own screen lock.
-- **Damaged settings can't open an old lock.** Whoever still used the lock from before the app PIN, the phone's own screen lock, could be let in without it while the settings couldn't be read. Now ProxCtrl asks for the screen lock once at every start until the settings are back. This was found by reading the code.
 - **Turning the app lock off only counts once that's saved.** If it can't be saved, for example on a full phone, the lock stays on with the same PIN and says so.
 - **Removing a server only counts when it is gone from this phone.** If that can't be saved, ProxCtrl says so and nothing changes. An answer that was still on the way can't write the login of a removed server back any more, and a login left behind this way is deleted at the next start.
 - **A settings file is only written from settings that were read,** and an import says when not everything could be saved.
