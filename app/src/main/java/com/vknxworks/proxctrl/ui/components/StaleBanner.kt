@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.vknxworks.proxctrl.R
+import com.vknxworks.proxctrl.container
 import com.vknxworks.proxctrl.data.server.AuthMethod
 import com.vknxworks.proxctrl.ui.theme.Gutter
 
@@ -31,6 +32,7 @@ import com.vknxworks.proxctrl.ui.theme.Gutter
 @Composable
 fun StaleBanner(updatedAt: Long, error: Throwable, host: String, auth: AuthMethod?, onRetry: () -> Unit) {
     val context = LocalContext.current
+    val sessions = context.container.sessions
     val reason = errorMessage(context, error, host, auth)
     val text = if (updatedAt > 0) {
         stringResource(R.string.stale_banner, relativeTimeInline(updatedAt), reason)
@@ -50,7 +52,7 @@ fun StaleBanner(updatedAt: Long, error: Throwable, host: String, auth: AuthMetho
                 Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onTertiaryContainer, modifier = Modifier.weight(1f).padding(end = 8.dp))
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End) {
-                TextButton(onClick = onRetry) { Text(stringResource(R.string.retry)) }
+                TextButton(onClick = { sessions.tryAgain(); onRetry() }) { Text(stringResource(R.string.retry)) }
             }
         }
     }

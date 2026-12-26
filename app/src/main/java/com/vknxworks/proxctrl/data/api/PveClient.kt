@@ -4,6 +4,7 @@ import com.vknxworks.proxctrl.data.server.AuthMethod
 import com.vknxworks.proxctrl.data.server.Server
 import com.vknxworks.proxctrl.data.server.ServerSecrets
 import com.vknxworks.proxctrl.data.server.Tls
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
@@ -74,6 +75,8 @@ class PveClient(
      * main thread, so building a client costs nothing at app start.
      */
     private val loadSecrets: (() -> ServerSecrets)? = null,
+    /** Whether the server refused the saved login: then it isn't sent again by itself. Null while setting up, where you type one. */
+    private val signIn: SignIns.SignIn? = null,
 ) {
     /** Built on first use: setting up TLS for a pinned certificate is slow, and requests run off the main thread. */
     val http: OkHttpClient by lazy { httpFor(base, server.host, server.certPin) }
@@ -130,6 +133,10 @@ class PveClient(
         if (isReadOnly()) throw PveError.ReadOnly()
         if (!WriteGuard.check()) throw PveError.Cancelled()
         if (server.auth == AuthMethod.TICKET) ensureFreshTicket()
+        return withToken(writes = true) { upload(path, body) }
+    }
+
+    private suspend fun upload(path: String, body: okhttp3.RequestBody): JsonElement {
         // Off the main thread: the saved login may need the Keystore, and the client sets up TLS on first use.
         val whole = Whole(body)
         val call = withContext(Dispatchers.IO) {
@@ -190,16 +197,23 @@ class PveClient(
         // actions, notes, consoles and anything added later), not only by hiding buttons.
         if (method != "GET" && isReadOnly()) throw PveError.ReadOnly()
         if (method != "GET" && !WriteGuard.check()) throw PveError.Cancelled()
-        if (server.auth == AuthMethod.TICKET) ensureFreshTicket()
+        if (server.auth == AuthMethod.TOKEN) return withToken(writes = method != "GET") { execute(method, path, query, params) }
+        ensureFreshTicket()
+        val ticket = secrets.ticket
         return try {
             execute(method, path, query, params)
         } catch (e: PveError.Unauthorized) {
             // A ticket can be revoked or expire early (e.g. the node rebooted with a new auth key): sign in once more.
-            if (server.auth != AuthMethod.TICKET) throw e
-            relogin()
+            endedTicket = ticket
+            relogin(ticket)
             execute(method, path, query, params)
         }
     }
+
+    /** Sends something signed with the API token, unless the server refused that before. */
+    private suspend fun <T> withToken(writes: Boolean, request: suspend () -> T): T =
+        if (signIn == null || server.auth != AuthMethod.TOKEN) request()
+        else signIn.send({ PveError.Unauthorized(null) }, { it is PveError.Unauthorized }, writes, request)
 
     private suspend fun execute(method: String, path: String, query: Map<String, String>, params: List<Pair<String, String>>): JsonElement =
         withContext(Dispatchers.IO) {
@@ -238,6 +252,7 @@ class PveClient(
      */
     suspend fun webSocketHeaders(): Map<String, String> {
         if (server.auth == AuthMethod.TICKET) ensureFreshTicket()
+        if (server.auth == AuthMethod.TOKEN && signIn?.isRefused == true) throw PveError.Unauthorized(null)
         val s = secrets
         return when (server.auth) {
             AuthMethod.TOKEN -> if (s.tokenSecret.isEmpty() && "token" in s.unreadable) throw PveError.LoginLost(s.busy) else mapOf("Authorization" to "PVEAPIToken=${server.tokenId}=${s.tokenSecret}")
@@ -247,16 +262,27 @@ class PveClient(
 
     // --- Tickets ---
 
+    /** The last ticket the server refused: not sent again, only the password can help. */
+    @Volatile
+    private var endedTicket: String? = null
+
     private suspend fun ensureFreshTicket() {
-        val age = System.currentTimeMillis() - secrets.ticketIssuedAt
-        if (secrets.ticket.isNotEmpty() && age < RENEW_AFTER_MS) return
+        fun ended(s: ServerSecrets) = s.ticket.isEmpty() || s.ticket == endedTicket
+        fun age(s: ServerSecrets) = System.currentTimeMillis() - s.ticketIssuedAt
+        if (!ended(secrets) && age(secrets) < RENEW_AFTER_MS) return
         ticketLock.withLock {
             val s = secrets
-            val nowAge = System.currentTimeMillis() - s.ticketIssuedAt
-            if (s.ticket.isNotEmpty() && nowAge < RENEW_AFTER_MS) return
-            if (s.ticket.isNotEmpty() && nowAge < TICKET_LIFETIME_MS) {
+            if (!ended(s) && age(s) < RENEW_AFTER_MS) return
+            if (!ended(s) && age(s) < TICKET_LIFETIME_MS) {
                 // A valid ticket can be exchanged for a new one by sending it as the password.
-                val renewed = runCatching { Auth.requestTicket(http, server.url, server.username, s.ticket) }.getOrNull()
+                val renewed = try {
+                    Auth.requestTicket(http, server.url, server.username, s.ticket)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    if (e is PveError.Unauthorized) endedTicket = s.ticket
+                    null
+                }
                 if (renewed != null && renewed.needTfa == 0 && renewed.ticket.isNotEmpty()) {
                     store(renewed)
                     return
@@ -266,13 +292,15 @@ class PveClient(
         }
     }
 
-    private suspend fun relogin() = ticketLock.withLock { reloginLocked() }
+    /** Unless another request already got a new ticket while this one waited. */
+    private suspend fun relogin(ended: String) = ticketLock.withLock { if (secrets.ticket == ended) reloginLocked() }
 
     private suspend fun reloginLocked() {
         val s = secrets
         if (!server.usesTfa && s.password.isEmpty() && "password" in s.unreadable) throw PveError.LoginLost(s.busy)
         if (server.usesTfa || s.password.isEmpty()) throw PveError.NeedsSignIn()
-        val res = Auth.requestTicket(http, server.url, server.username, s.password)
+        val ask = suspend { Auth.requestTicket(http, server.url, server.username, s.password) }
+        val res = if (signIn == null) ask() else signIn.send({ PveError.Unauthorized(null) }, { it is PveError.Unauthorized }, request = ask)
         if (res.needTfa != 0 || res.ticket.isEmpty()) throw PveError.NeedsSignIn()
         store(res)
     }

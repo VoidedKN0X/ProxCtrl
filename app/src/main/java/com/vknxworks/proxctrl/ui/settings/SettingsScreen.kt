@@ -10,12 +10,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Backup
-import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Fingerprint
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.Layers
@@ -29,7 +27,6 @@ import com.vknxworks.proxctrl.data.settings.LockTimeout
 import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.Password
 import androidx.compose.material.icons.outlined.Timer
-import androidx.fragment.app.FragmentActivity
 import android.widget.Toast
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -39,7 +36,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vknxworks.proxctrl.R
 import com.vknxworks.proxctrl.container
-import com.vknxworks.proxctrl.data.settings.ThemeChoice
 import com.vknxworks.proxctrl.ui.components.Group
 import com.vknxworks.proxctrl.ui.components.GroupChoice
 import com.vknxworks.proxctrl.ui.components.GroupRow
@@ -76,10 +72,7 @@ fun SettingsScreen() {
             }
             val lockOn = c.vault.enabled
             val bioAvailable = remember { AppLock.biometricAvailable(context) }
-            val bioFailed = stringResource(R.string.lock_fingerprint_failed)
-            val bioTitle = stringResource(R.string.lock_fingerprint_prompt_title)
-            val bioSubtitle = stringResource(R.string.lock_fingerprint_prompt_subtitle)
-            Group(androidx.compose.ui.res.stringResource(R.string.pulse_appearance)) {
+                                    Group(androidx.compose.ui.res.stringResource(R.string.pulse_appearance)) {
                 GroupSwitch(
                     androidx.compose.ui.res.stringResource(R.string.pulse_wallpaper),
                     androidx.compose.ui.res.stringResource(R.string.pulse_wallpaper_subtitle),
@@ -114,19 +107,7 @@ fun SettingsScreen() {
                         checked = c.vault.biometricEnabled,
                         icon = Icons.Outlined.Fingerprint,
                     ) { on ->
-                        if (!on) {
-                            c.vault.disableBiometric()
-                        } else if (bioAvailable) {
-                            val activity = context as? FragmentActivity
-                            val cipher = c.vault.biometricEnrolCipher()
-                            if (activity == null || cipher == null) {
-                                Toast.makeText(context, bioFailed, Toast.LENGTH_SHORT).show()
-                            } else {
-                                AppLock.biometricPrompt(activity, bioTitle, bioSubtitle, cipher) { unlocked ->
-                                    if (!c.vault.finishBiometricEnrol(unlocked)) Toast.makeText(context, bioFailed, Toast.LENGTH_SHORT).show()
-                                }
-                            }
-                        }
+                        if (!on) c.vault.disableBiometric() else if (bioAvailable) AppLock.request = PinRequest.FINGERPRINT
                     }
                     GroupChoice(
                         stringResource(R.string.lock_again),

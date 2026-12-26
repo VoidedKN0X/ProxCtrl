@@ -1083,7 +1083,7 @@
     <string name="lock_erase_continue">Weiter</string>
     <string name="lock_erase_sure_title">Endgültig löschen?</string>
     <string name="lock_erase_sure_body">Das lässt sich nicht rückgängig machen. ProxCtrl schließt sich und startet wie frisch installiert.</string>
-    <string name="lock_erase_failed">Die App-Sperre ist noch an: Etwas konnte nicht gelöscht werden. Versuche es erneut oder lösche den Speicher von ProxCtrl in den Android-Einstellungen.</string>
+    <string name="lock_erase_failed">Die Sperre ist noch an: Nicht alles ist gelöscht. Versuche es erneut.</string>
     <string name="pin_fingerprint_changed">Ein Fingerabdruck wurde hinzugefügt oder entfernt. Entsperre mit deiner PIN und aktiviere das Entsperren per Fingerabdruck dann erneut.</string>
     <string name="pin_fingerprint_failed">Entsperren per Fingerabdruck fehlgeschlagen. Verwende deine PIN.</string>
     <string name="pin_choose_title">App-PIN festlegen</string>
@@ -1097,6 +1097,7 @@
     <string name="pin_repeat">Gib dieselbe PIN noch einmal ein</string>
     <string name="pin_too_easy">Zu leicht zu erraten. Wähle eine weniger offensichtliche PIN.</string>
     <string name="pin_mismatch">Die PINs stimmen nicht überein. Fang noch einmal an.</string>
+    <string name="lock_saving">Wird gespeichert…</string>
     <string name="pin_save_failed">PIN konnte nicht gespeichert werden. Versuche es erneut.</string>
     <string name="pin_next">Weiter</string>
     <string name="pin_done">Fertig</string>
@@ -1652,7 +1653,7 @@
     <string name="bulk_no_answer">Keine Antwort für %1$s, daher ist nicht bekannt, ob es ausgeführt wurde. Sieh zuerst in der Aufgabenliste nach.</string>
     <string name="lock_off_failed">Die Sperre konnte nicht ausgeschaltet werden und ist noch an. Versuche es noch einmal.</string>
     <string name="remove_not_saved">%1$s konnte nicht entfernt werden: Dieses Telefon konnte das nicht speichern. Es wurde nichts geändert. Prüfe, ob der Speicher voll ist.</string>
-    <string name="remove_aside_left">%1$s ist entfernt, aber eine defekte Datei mit alten Logins ist noch da.</string>
+    <string name="remove_aside_left">%1$s ist entfernt, aber eine defekte Datei mit vielleicht alten Logins ist noch da.</string>
     <string name="settings_unreadable">Deine Einstellungen können nicht gelesen werden</string>
     <string name="settings_unreadable_body">Die Datei mit deinen Einstellungen ist beschädigt oder leer. Es wurde nichts geändert. Solange sie nicht gelesen werden kann, gelten die Standardeinstellungen, wobei alles eingeschaltet ist, was etwas verbirgt oder schützt, und Änderungen an Einstellungen werden nicht gespeichert.</string>
     <string name="settings_unreadable_try_again">Erneut versuchen</string>
@@ -1662,4 +1663,5 @@
     <string name="settings_unreadable_sure_body">Deine eigenen Einstellungen musst du neu vornehmen. Optionen wie „In Screenshots verbergen“ sind dann aus. Die beschädigte Datei wird aufbewahrt.</string>
     <string name="settings_unreadable_back">Zurück</string>
     <string name="settings_unreadable_failed">Das hat nicht geklappt.</string>
+    <string name="setting_not_saved">Nicht gespeichert: Der Speicher ist vielleicht voll.</string>
 </resources>

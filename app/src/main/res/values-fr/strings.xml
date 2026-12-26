@@ -1083,7 +1083,7 @@
     <string name="lock_erase_continue">Continuer</string>
     <string name="lock_erase_sure_title">Effacer définitivement ?</string>
     <string name="lock_erase_sure_body">C\'est irréversible. ProxCtrl se ferme et redémarre comme après l\'installation.</string>
-    <string name="lock_erase_failed">Le verrouillage est toujours actif : un élément n\'a pas pu être supprimé. Réessayez, ou effacez le stockage de ProxCtrl dans les paramètres Android.</string>
+    <string name="lock_erase_failed">Verrouillage toujours actif : tout n\'a pas été supprimé. Réessayez.</string>
     <string name="pin_fingerprint_changed">Une empreinte a été ajoutée ou supprimée. Déverrouillez avec votre code PIN, puis réactivez le déverrouillage par empreinte.</string>
     <string name="pin_fingerprint_failed">Impossible de déverrouiller avec votre empreinte. Utilisez votre code PIN.</string>
     <string name="pin_choose_title">Choisir un code PIN d’appli</string>
@@ -1097,6 +1097,7 @@
     <string name="pin_repeat">Saisissez à nouveau le même code PIN</string>
     <string name="pin_too_easy">Trop facile à deviner. Essayez un code PIN moins évident.</string>
     <string name="pin_mismatch">Les codes PIN ne correspondent pas. Recommencez.</string>
+    <string name="lock_saving">Enregistrement…</string>
     <string name="pin_save_failed">Impossible d’enregistrer le code PIN. Réessayez.</string>
     <string name="pin_next">Suivant</string>
     <string name="pin_done">Terminé</string>
@@ -1652,7 +1653,7 @@
     <string name="bulk_no_answer">Pas de réponse pour %1$s, on ne sait donc pas si cela a été fait. Regardez d\'abord la liste des tâches.</string>
     <string name="lock_off_failed">Le verrouillage n\'a pas pu être désactivé et reste actif. Réessayez.</string>
     <string name="remove_not_saved">%1$s n\'a pas pu être supprimé : ce téléphone n\'a pas pu l\'enregistrer. Rien n\'a été modifié. Vérifiez si le stockage est plein.</string>
-    <string name="remove_aside_left">%1$s supprimé, mais un fichier endommagé avec d\'anciens accès reste ici.</string>
+    <string name="remove_aside_left">%1$s supprimé, mais un fichier endommagé, avec peut-être d\'anciens accès, reste ici.</string>
     <string name="settings_unreadable">Vos réglages ne peuvent pas être lus</string>
     <string name="settings_unreadable_body">Le fichier de vos réglages est endommagé ou vide. Rien n\'a été modifié. Tant qu\'il ne peut pas être lu, les réglages par défaut s\'appliquent, avec tout ce qui masque ou protège activé, et les changements de réglages ne sont pas enregistrés.</string>
     <string name="settings_unreadable_try_again">Réessayer</string>
@@ -1662,4 +1663,5 @@
     <string name="settings_unreadable_sure_body">Vous devrez refaire vos propres réglages. Les options comme « Masquer dans les captures d\'écran » seront désactivées. Le fichier endommagé est conservé.</string>
     <string name="settings_unreadable_back">Retour</string>
     <string name="settings_unreadable_failed">Cela n\'a pas fonctionné.</string>
+    <string name="setting_not_saved">Non enregistré : la mémoire est peut-être pleine.</string>
 </resources>

@@ -57,6 +57,7 @@ class MainActivity : FragmentActivity() {
         }
         val c = container
         AppLock.attach(this, c)
+        if (savedInstanceState == null) c.sessions.newStart()
         setContent {
             val settings by c.settings.settings.collectAsStateWithLifecycle()
             val lock by AppLock.state.collectAsStateWithLifecycle()
@@ -106,6 +107,7 @@ class MainActivity : FragmentActivity() {
                         ) { AppRoot() }
                         // Not while a PIN screen covers the app: this is a window of its own.
                         if (!covered && !closing) com.vknxworks.proxctrl.ui.components.SettingsNotice(c.settings.safe)
+                        com.vknxworks.proxctrl.ui.components.NotSavedNotice(c.settings.notSaved)
                     }
                     CompositionLocalProvider(LocalAppCovered provides closing) {
                         if (lock == AppLock.State.UNLOCKED) {

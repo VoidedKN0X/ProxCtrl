@@ -9,9 +9,13 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.vknxworks.proxctrl.R
+import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -150,24 +154,34 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         lockTimeout = enumOr(this[K.lockTimeout], LockTimeout.IMMEDIATELY),
     )
 
-    /** Throws an IOException, with nothing changed, when that isn't possible. */
-    suspend fun update(transform: (AppSettings) -> AppSettings) {
-        safe.edit { p ->
-            val s = transform(p.toSettings())
-            p[K.theme] = s.theme.name
-            p[K.dynamic] = s.dynamicColor
-            p[K.guestSort] = s.guestSort.name
-            p[K.guestDesc] = s.guestSortDescending
-            p[K.guestCompact] = s.guestCompact
-            p[K.diskWarn] = s.diskWarnPercent
-            p[K.memWarn] = s.memWarnPercent
-            p[K.backupAge] = s.backupMaxAgeDays
-            p[K.hideScreenshots] = s.hideScreenshots
-            p[K.hideRecents] = s.hideRecents
-            p.remove(K.legacyHideContent)
-            p[K.lockOnOpen] = s.lockOnOpen
-            p[K.lockChanges] = s.lockChanges
-            p[K.lockTimeout] = s.lockTimeout.name
+    private val _notSaved = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    /** A change that couldn't be saved although the settings can be read: the app says so ([com.vknxworks.proxctrl.ui.components.NotSavedNotice]). */
+    val notSaved: SharedFlow<Unit> = _notSaved
+
+    /** Throws an IOException, with nothing changed, when that isn't possible. [quiet]: whoever asks says so itself. */
+    suspend fun update(quiet: Boolean = false, transform: (AppSettings) -> AppSettings) {
+        try {
+            safe.edit { p ->
+                val s = transform(p.toSettings())
+                p[K.theme] = s.theme.name
+                p[K.dynamic] = s.dynamicColor
+                p[K.guestSort] = s.guestSort.name
+                p[K.guestDesc] = s.guestSortDescending
+                p[K.guestCompact] = s.guestCompact
+                p[K.diskWarn] = s.diskWarnPercent
+                p[K.memWarn] = s.memWarnPercent
+                p[K.backupAge] = s.backupMaxAgeDays
+                p[K.hideScreenshots] = s.hideScreenshots
+                p[K.hideRecents] = s.hideRecents
+                p.remove(K.legacyHideContent)
+                p[K.lockOnOpen] = s.lockOnOpen
+                p[K.lockChanges] = s.lockChanges
+                p[K.lockTimeout] = s.lockTimeout.name
+            }
+        } catch (e: IOException) {
+            if (!quiet && !safe.unreadable.value) _notSaved.tryEmit(Unit)
+            throw e
         }
     }
 

@@ -29,6 +29,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -74,6 +75,7 @@ private enum class AgentConfirm { FREEZE, SHUTDOWN, RUN }
 @Composable
 fun GuestAgentScreen(node: String, vmid: Int, name: String) {
     val context = LocalContext.current
+    val texts = LocalResources.current
     val c = context.container
     val scope = rememberCoroutineScope()
     val ref = remember(node, vmid) { GuestRef(node, GuestType.QEMU, vmid) }
@@ -144,7 +146,7 @@ fun GuestAgentScreen(node: String, vmid: Int, name: String) {
     fun execFailed(e: PveError) {
         val host = server?.host.orEmpty()
         execUnknown = execPid != null || e is PveError.NoAnswer
-        execError = if (execPid == null && e is PveError.NoAnswer) context.getString(R.string.guest_no_answer, host) else errorMessage(context, e, host, server?.auth)
+        execError = if (execPid == null && e is PveError.NoAnswer) texts.getString(R.string.guest_no_answer, host) else errorMessage(context, e, host, server?.auth)
     }
 
     fun run(argv: List<String>) {
@@ -225,7 +227,7 @@ fun GuestAgentScreen(node: String, vmid: Int, name: String) {
                             onClick = if (tracker.busy) null else ({
                                 val cl = client
                                 if (cl != null) {
-                                    tracker.run(context.getString(R.string.agent_task_thaw), cl, server?.host.orEmpty(), server?.auth, { checkFreeze() }, noTask = true) {
+                                    tracker.run(texts.getString(R.string.agent_task_thaw), cl, server?.host.orEmpty(), server?.auth, { checkFreeze() }, noTask = true) {
                                         AgentApi.thaw(cl, ref)
                                         null
                                     }
@@ -325,7 +327,7 @@ fun GuestAgentScreen(node: String, vmid: Int, name: String) {
             onConfirm = {
                 confirm = null
                 val cl = client ?: return@ConfirmDialog
-                tracker.run(context.getString(R.string.agent_task_freeze), cl, server?.host.orEmpty(), server?.auth, { checkFreeze() }, noTask = true) {
+                tracker.run(texts.getString(R.string.agent_task_freeze), cl, server?.host.orEmpty(), server?.auth, { checkFreeze() }, noTask = true) {
                     AgentApi.freeze(cl, ref)
                     null
                 }
@@ -340,7 +342,7 @@ fun GuestAgentScreen(node: String, vmid: Int, name: String) {
             onConfirm = {
                 confirm = null
                 val cl = client ?: return@ConfirmDialog
-                tracker.run(context.getString(R.string.agent_task_shutdown), cl, server?.host.orEmpty(), server?.auth, { scope.launch { c.guests.refresh() } }, noTask = true) {
+                tracker.run(texts.getString(R.string.agent_task_shutdown), cl, server?.host.orEmpty(), server?.auth, { scope.launch { c.guests.refresh() } }, noTask = true) {
                     AgentApi.shutdown(cl, ref)
                     null
                 }

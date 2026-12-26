@@ -195,7 +195,7 @@ fun SettingsBackupGroup() {
                     pending = null
                     c.appScope.launch {
                         val ok = runCatching {
-                            c.settings.update { s ->
+                            c.settings.update(quiet = true) { s ->
                                 s.copy(
                                     guestSort = GuestSort.entries.firstOrNull { it.name == merged.guestSort } ?: s.guestSort,
                                     guestSortDescending = merged.guestSortDescending,

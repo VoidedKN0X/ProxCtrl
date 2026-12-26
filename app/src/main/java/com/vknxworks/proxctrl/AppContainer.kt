@@ -1,6 +1,7 @@
 package com.vknxworks.proxctrl
 
 import android.content.Context
+import com.vknxworks.proxctrl.data.api.SignIns
 import com.vknxworks.proxctrl.data.crypto.DataKeyStore
 import com.vknxworks.proxctrl.data.crypto.KeystoreWrapper
 import com.vknxworks.proxctrl.data.crypto.SealedCache
@@ -75,7 +76,13 @@ class AppContainer(val context: Context) {
     fun backgroundBlocked(): Boolean = sealing() && !vault.isOpen
 
     val serverStore = ServerStore(context, vault, ::sealing)
-    val sessions = Sessions(serverStore, http, appScope, initiallyLocked = sealing())
+    /** Which saved sign-ins were refused: those aren't sent again by themselves. */
+    private val refusals by lazy { context.getSharedPreferences(SignIns.PREFS, Context.MODE_PRIVATE) }
+    private val signIns = SignIns(
+        load = { refusals.getStringSet(SignIns.KEY, null).orEmpty() },
+        save = { refusals.edit().putStringSet(SignIns.KEY, it).apply() },
+    )
+    val sessions = Sessions(serverStore, http, appScope, signIns, initiallyLocked = sealing())
 
     /** Removes a server and everything ProxCtrl keeps about it on the phone. What to say about it, with the server's name, or null. */
     suspend fun removeServer(id: String): Int? = withContext(Dispatchers.IO) {
@@ -99,24 +106,26 @@ class AppContainer(val context: Context) {
         }
         // The old lock (phone's screen lock) is replaced by the PIN; "Confirm changes" stays as it was.
         // Only the old lock's switch, which no longer counts once there is a PIN: the PIN is on, whether this is saved or not.
-        runCatching { settings.update { it.copy(lockOnOpen = false) } }
+        runCatching { settings.update(quiet = true) { it.copy(lockOnOpen = false) } }
     }
 
     /** Turns the app lock off (after the PIN was confirmed): logins go back to Keystore-only encryption. */
     suspend fun disableLock() {
         // Without its settings nothing changes: "Confirm changes" would stay on in them, and look like the old lock.
         val was = settings.saved() ?: throw IOException("the settings can't be read")
-        try {
-            withContext(Dispatchers.Default) { serverStore.resealAll(false) }
-            settings.update { it.copy(lockOnOpen = false, lockChanges = false) }
-            vault.disable()
-        } catch (e: Exception) {
-            // Still on: sealed again at once, and "Confirm changes" as it was. What can't be saved now either is sealed at the next unlock.
-            withContext(NonCancellable + Dispatchers.Default) {
-                runCatching { serverStore.resealAll(sealing()) }
-                runCatching { settings.update { it.copy(lockOnOpen = was.lockOnOpen, lockChanges = was.lockChanges) } }
+        withContext(Dispatchers.Default) {
+            vault.turnOff(
+                sealAgain = {
+                    // Still on: sealed again at once, and "Confirm changes" as it was. What can't be saved now either is sealed at the next unlock.
+                    withContext(NonCancellable) {
+                        runCatching { serverStore.resealAll(sealing()) }
+                        runCatching { settings.update(quiet = true) { it.copy(lockOnOpen = was.lockOnOpen, lockChanges = was.lockChanges) } }
+                    }
+                },
+            ) {
+                serverStore.resealAll(false)
+                settings.update(quiet = true) { it.copy(lockOnOpen = false, lockChanges = false) }
             }
-            throw e
         }
         lockPrefs.backgroundChecks = false
         sessions.setLocked(false)

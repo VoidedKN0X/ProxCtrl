@@ -27,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -57,6 +58,7 @@ fun authSummary(server: Server): String = when {
 @Composable
 fun ServersScreen() {
     val context = LocalContext.current
+    val texts = LocalResources.current
     val c = context.container
     val nav = LocalNavigator.current
     val servers by c.sessions.servers.collectAsStateWithLifecycle()
@@ -124,7 +126,7 @@ fun ServersScreen() {
                 TextButton(onClick = {
                     removing = null
                     c.appScope.launch(Dispatchers.Main) {
-                        c.removeServer(server.id)?.let { Toast.makeText(context, context.getString(it, server.name), Toast.LENGTH_LONG).show() }
+                        c.removeServer(server.id)?.let { Toast.makeText(context, texts.getString(it, server.name), Toast.LENGTH_LONG).show() }
                     }
                 }) { Text(stringResource(R.string.remove), color = MaterialTheme.colorScheme.error) }
             },

@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import java.util.UUID
+import com.vknxworks.proxctrl.data.api.SignIns
 
 /** The active server and its API client. */
 class ActiveServer(val server: Server, val client: PveClient)
@@ -37,6 +38,7 @@ class Sessions(
     private val store: ServerStore,
     private val baseHttp: OkHttpClient,
     private val scope: CoroutineScope,
+    private val signIns: SignIns,
     initiallyLocked: Boolean = false,
 ) {
     val servers: StateFlow<List<Server>> = store.servers
@@ -79,9 +81,21 @@ class Sessions(
     private var accessJob: Job? = null
 
     init {
+        signIns.onAccepted = { id -> if (id == active.value?.server?.id && _access.value.error is PveError.Unauthorized) refreshAccess() }
         scope.launch {
             active.collect { refreshAccess() }
         }
+    }
+
+    /** Retry was tapped: a login the active server refused may be sent once more. */
+    fun tryAgain() {
+        active.value?.server?.id?.let(signIns::tryAgain)
+    }
+
+    /** The app was opened. */
+    fun newStart() {
+        signIns.newStart()
+        if (_access.value.error is PveError.Unauthorized) refreshAccess()
     }
 
     fun clientFor(server: Server): PveClient =
@@ -96,6 +110,7 @@ class Sessions(
             onSecretsChanged = { updated -> runCatching { store.renewSecrets(server.id, updated) } },
             // Read (decrypted) on the client's first request, not here: this runs on the main thread at app start.
             loadSecrets = { store.secrets(server.id, wait = true) },
+            signIn = signIns.of(server.id),
         )
 
     /** Reloads permissions and version of the active server. */
@@ -130,6 +145,7 @@ class Sessions(
     fun add(server: Server, secrets: ServerSecrets): Server {
         val saved = if (server.id.isBlank()) server.copy(id = UUID.randomUUID().toString()) else server
         store.saveSecrets(saved.id, secrets)
+        signIns.savedAnew(saved.id)
         store.save(saved)
         store.setActive(saved.id)
         // Editing a server can leave its settings unchanged but its secrets new: rebuild the client either way.
@@ -139,13 +155,18 @@ class Sessions(
 
     fun switchTo(id: String) = store.setActive(id)
 
-    fun remove(id: String) = store.remove(id)
+    fun remove(id: String): Boolean {
+        val gone = store.remove(id)
+        signIns.savedAnew(id)
+        return gone
+    }
 
     fun setReadOnly(id: String, readOnly: Boolean) = store.update(id) { it.copy(readOnly = readOnly) }
 
     /** Saves a new password session for a server whose ticket expired (after signing in again). */
     fun updateSecrets(id: String, secrets: ServerSecrets) {
         store.saveSecrets(id, secrets)
+        signIns.savedAnew(id)
         // Rebuild the client so it picks up the new ticket; that also reloads permissions.
         revision.value++
     }

@@ -69,8 +69,10 @@ fun ConnectionBanner(modifier: Modifier = Modifier) {
                     TextButton(onClick = { nav.navigate(EditServerRoute(server.id)) }) {
                         Text(stringResource(if (error is PveError.PinMismatch || error is PveError.UntrustedCertificate) R.string.check_again else R.string.sign_in_again))
                     }
-                } else {
-                    TextButton(onClick = c.sessions::refreshAccess) { Text(stringResource(R.string.retry)) }
+                }
+                // A server can refuse a good login for a moment (its user directory is down), so that can ask again too.
+                if (!needsSetup || error is PveError.Unauthorized) {
+                    TextButton(onClick = { c.sessions.tryAgain(); c.sessions.refreshAccess() }) { Text(stringResource(R.string.retry)) }
                 }
             }
         }
