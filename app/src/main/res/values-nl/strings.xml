@@ -1028,6 +1028,8 @@
     <string name="pin_delete">Wissen</string>
     <string name="pin_legacy_body">Ontgrendel nog één laatste keer met je vingerafdruk, gezicht of schermvergrendeling en kies dan een app-pincode.</string>
     <string name="pin_legacy_prompt_subtitle">Bevestig dat jij het bent om een app-pincode te kiezen</string>
+    <string name="lock_unsure_body">Je instellingen kunnen niet gelezen worden, dus het is niet bekend of de vergrendeling aan stond. Ontgrendel één keer met je vingerafdruk, gezicht of schermvergrendeling.</string>
+    <string name="lock_unsure_prompt">Bevestig dat jij het bent om ProxCtrl te openen</string>
     <string name="pin_confirm_body">ProxCtrl gaat iets wijzigen op je server. Geef je app-pincode in of gebruik je vingerafdruk.</string>
     <string name="error_cert_unreadable">Kon het certificaat dat %1$s toont niet lezen, dus het kan niet gecontroleerd worden. Probeer opnieuw of controleer het adres.</string>
     <string name="create_title">Aanmaken</string>
@@ -1577,7 +1579,7 @@
     <string name="bulk_no_answer">Geen antwoord voor %1$s, dus het is niet bekend of het gebeurd is. Kijk eerst in de takenlijst.</string>
     <string name="lock_off_failed">De vergrendeling kon niet worden uitgezet en staat nog aan. Probeer het opnieuw.</string>
     <string name="remove_not_saved">%1$s kon niet verwijderd worden: deze telefoon kon dat niet opslaan. Er is niets veranderd. Kijk of de opslag vol is.</string>
-    <string name="remove_aside_left">%1$s is verwijderd. Een beschadigd bestand waar eerdere aanmeldingen in kunnen staan, kon niet gewist worden. Het staat nog op deze telefoon, met de aanmeldingen versleuteld.</string>
+    <string name="remove_aside_left">%1$s is weg, maar een beschadigd bestand met oude logins staat er nog.</string>
     <string name="settings_unreadable">Je instellingen kunnen niet gelezen worden</string>
     <string name="settings_unreadable_body">Het bestand met je instellingen is beschadigd of leeg. Er is niets gewijzigd. Zolang het niet gelezen kan worden, gelden de standaardinstellingen, met alles wat iets verbergt of beschermt ingeschakeld, en worden wijzigingen van instellingen niet bewaard.</string>
     <string name="settings_unreadable_try_again">Opnieuw proberen</string>

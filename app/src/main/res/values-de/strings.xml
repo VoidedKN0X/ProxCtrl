@@ -1104,6 +1104,8 @@
     <string name="pin_delete">Löschen</string>
     <string name="pin_legacy_body">Entsperre ein letztes Mal mit Fingerabdruck, Gesicht oder Displaysperre und lege dann eine App-PIN fest.</string>
     <string name="pin_legacy_prompt_subtitle">Bestätige, dass du es bist, um eine App-PIN festzulegen</string>
+    <string name="lock_unsure_body">Deine Einstellungen können nicht gelesen werden, daher ist nicht bekannt, ob die Sperre an war. Entsperre einmal mit Fingerabdruck, Gesicht oder Displaysperre.</string>
+    <string name="lock_unsure_prompt">Bestätige, dass du es bist, um ProxCtrl zu öffnen</string>
     <string name="pin_confirm_body">ProxCtrl ändert gleich etwas an deinem Server. Gib deine App-PIN ein oder verwende deinen Fingerabdruck.</string>
     <string name="error_cert_unreadable">Das Zertifikat von %1$s konnte nicht gelesen und daher nicht geprüft werden. Versuche es erneut oder prüfe die Adresse.</string>
     <string name="create_title">Erstellen</string>
@@ -1650,7 +1652,7 @@
     <string name="bulk_no_answer">Keine Antwort für %1$s, daher ist nicht bekannt, ob es ausgeführt wurde. Sieh zuerst in der Aufgabenliste nach.</string>
     <string name="lock_off_failed">Die Sperre konnte nicht ausgeschaltet werden und ist noch an. Versuche es noch einmal.</string>
     <string name="remove_not_saved">%1$s konnte nicht entfernt werden: Dieses Telefon konnte das nicht speichern. Es wurde nichts geändert. Prüfe, ob der Speicher voll ist.</string>
-    <string name="remove_aside_left">%1$s wurde entfernt. Eine beschädigte Datei, die frühere Anmeldungen enthalten kann, konnte nicht gelöscht werden. Sie ist noch auf diesem Telefon, die Anmeldungen darin sind verschlüsselt.</string>
+    <string name="remove_aside_left">%1$s ist entfernt, aber eine defekte Datei mit alten Logins ist noch da.</string>
     <string name="settings_unreadable">Deine Einstellungen können nicht gelesen werden</string>
     <string name="settings_unreadable_body">Die Datei mit deinen Einstellungen ist beschädigt oder leer. Es wurde nichts geändert. Solange sie nicht gelesen werden kann, gelten die Standardeinstellungen, wobei alles eingeschaltet ist, was etwas verbirgt oder schützt, und Änderungen an Einstellungen werden nicht gespeichert.</string>
     <string name="settings_unreadable_try_again">Erneut versuchen</string>

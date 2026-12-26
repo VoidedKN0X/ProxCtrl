@@ -1202,6 +1202,8 @@
     <string name="pin_delete">Delete</string>
     <string name="pin_legacy_body">Unlock with your fingerprint, face or screen lock one last time, then choose an app PIN.</string>
     <string name="pin_legacy_prompt_subtitle">Confirm it\'s you to choose an app PIN</string>
+    <string name="lock_unsure_body">Your settings can\'t be read, so it isn\'t known whether the lock was on. Unlock once with your fingerprint, face or screen lock.</string>
+    <string name="lock_unsure_prompt">Confirm it\'s you to open ProxCtrl</string>
     <string name="pin_confirm_body">ProxCtrl is about to change something on your server. Enter your app PIN or use your fingerprint.</string>
     <string name="error_cert_unreadable">Couldn\'t read the certificate %1$s presents, so it can\'t be checked. Try again, or check the address.</string>
     <!-- Create guests -->
@@ -1772,7 +1774,7 @@
     <string name="bulk_no_answer">No answer for %1$s, so it isn\'t known whether it was done. Look at the task list first.</string>
     <string name="lock_off_failed">The lock couldn\'t be turned off and is still on. Try again.</string>
     <string name="remove_not_saved">%1$s couldn\'t be removed: this phone couldn\'t save that. Nothing was changed. Check whether the storage is full.</string>
-    <string name="remove_aside_left">%1$s was removed. A damaged file that may hold earlier logins couldn\'t be deleted. It\'s still on this phone, with the logins encrypted.</string>
+    <string name="remove_aside_left">%1$s was removed, but a damaged file with old logins is still here.</string>
     <string name="settings_unreadable">Your settings can\'t be read</string>
     <string name="settings_unreadable_body">The file with your settings is damaged or empty. Nothing was changed. Until it can be read, the standard settings count, with everything that hides or protects something turned on, and changes to settings aren\'t saved.</string>
     <string name="settings_unreadable_try_again">Try again</string>

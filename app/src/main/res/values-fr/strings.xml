@@ -1104,6 +1104,8 @@
     <string name="pin_delete">Effacer</string>
     <string name="pin_legacy_body">Déverrouillez une dernière fois avec votre empreinte, votre visage ou le verrouillage de l’écran, puis choisissez un code PIN d’appli.</string>
     <string name="pin_legacy_prompt_subtitle">Confirmez votre identité pour choisir un code PIN d’appli</string>
+    <string name="lock_unsure_body">Vos réglages ne peuvent pas être lus, on ne sait donc pas si le verrouillage était activé. Déverrouillez une fois avec votre empreinte, votre visage ou le verrouillage de l\'écran.</string>
+    <string name="lock_unsure_prompt">Confirmez votre identité pour ouvrir ProxCtrl</string>
     <string name="pin_confirm_body">ProxCtrl va modifier quelque chose sur votre serveur. Saisissez le code PIN de l’appli ou utilisez votre empreinte.</string>
     <string name="error_cert_unreadable">Impossible de lire le certificat présenté par %1$s : il ne peut donc pas être vérifié. Réessayez, ou vérifiez l’adresse.</string>
     <string name="create_title">Créer</string>
@@ -1650,7 +1652,7 @@
     <string name="bulk_no_answer">Pas de réponse pour %1$s, on ne sait donc pas si cela a été fait. Regardez d\'abord la liste des tâches.</string>
     <string name="lock_off_failed">Le verrouillage n\'a pas pu être désactivé et reste actif. Réessayez.</string>
     <string name="remove_not_saved">%1$s n\'a pas pu être supprimé : ce téléphone n\'a pas pu l\'enregistrer. Rien n\'a été modifié. Vérifiez si le stockage est plein.</string>
-    <string name="remove_aside_left">%1$s a été supprimé. Un fichier endommagé qui peut contenir d\'anciennes connexions n\'a pas pu être supprimé. Il est encore sur ce téléphone, les connexions y sont chiffrées.</string>
+    <string name="remove_aside_left">%1$s supprimé, mais un fichier endommagé avec d\'anciens accès reste ici.</string>
     <string name="settings_unreadable">Vos réglages ne peuvent pas être lus</string>
     <string name="settings_unreadable_body">Le fichier de vos réglages est endommagé ou vide. Rien n\'a été modifié. Tant qu\'il ne peut pas être lu, les réglages par défaut s\'appliquent, avec tout ce qui masque ou protège activé, et les changements de réglages ne sont pas enregistrés.</string>
     <string name="settings_unreadable_try_again">Réessayer</string>
