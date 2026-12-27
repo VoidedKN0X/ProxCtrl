@@ -435,6 +435,7 @@
     <string name="polling_footer">Android effectue les vérifications en arrière-plan au plus toutes les 15 minutes, et peut les retarder pour économiser la batterie. Le CPU et la mémoire sont évalués d’après les graphiques par minute du nœud : un intervalle plus long ne rate donc pas une période élevée, il la signale seulement plus tard.</string>
     <string name="check_now">Vérifier maintenant</string>
     <string name="check_started">Vérification de vos serveurs…</string>
+    <string name="check_sign_in_first">Pas de vérification : connectez-vous d\'abord à ce Wi-Fi.</string>
     <string name="last_check">Dernière vérification %1$s</string>
     <string name="last_check_never">Pas encore vérifié</string>
     <string name="last_check_failed">Dernière vérification %1$s : serveur injoignable</string>

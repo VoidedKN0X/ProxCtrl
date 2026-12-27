@@ -435,6 +435,7 @@
     <string name="polling_footer">Android führt Hintergrundprüfungen höchstens alle 15 Minuten aus und kann sie verzögern, um Akku zu sparen. CPU und Arbeitsspeicher werden anhand der minütlichen Diagramme der Node beurteilt, ein längeres Intervall verpasst also keine Hochphase, es meldet sie nur später.</string>
     <string name="check_now">Jetzt prüfen</string>
     <string name="check_started">Deine Server werden geprüft…</string>
+    <string name="check_sign_in_first">Nicht geprüft: Melde dich zuerst in diesem WLAN an.</string>
     <string name="last_check">Letzte Prüfung %1$s</string>
     <string name="last_check_never">Noch nicht geprüft</string>
     <string name="last_check_failed">Letzte Prüfung %1$s: Server nicht erreichbar</string>

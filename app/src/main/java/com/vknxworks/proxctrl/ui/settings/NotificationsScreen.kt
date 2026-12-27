@@ -175,8 +175,7 @@ fun NotificationsScreen() {
                     icon = Icons.Outlined.Refresh,
                     onClick = {
                         access.askIfPossible()
-                        NotifyWorker.runNow(context)
-                        Toast.makeText(context, context.getString(R.string.check_started), Toast.LENGTH_SHORT).show()
+                        checkNow(context, R.string.check_started) { NotifyWorker.runNow(context) }
                     },
                 )
             }

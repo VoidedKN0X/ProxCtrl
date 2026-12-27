@@ -9,6 +9,7 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 Not checked on a phone yet.
 
 ### Fixed
+- **Background checks also run while the internet is down.** They waited for a network that reaches the internet, so a Proxmox server at home wasn't checked just then. The other side of it: on a Wi-Fi without internet, a server you reach through the internet can now be reported as not reachable. On a Wi-Fi with a sign-in page, such as in a hotel, no check runs until you have signed in there, and "Check now" says so.
 - **A change no longer gets lost on a connection the server has already ended.** Many servers end an unused connection after a few seconds. In 1.19.3, a change or a sign-in with a password right after that could fail, also several times in a row, although the server could be reached and never got it. Now every change gets a new connection. It still goes out only once.
 - **Damaged settings no longer keep ProxCtrl on its start page.** ProxCtrl says that they can't be read, keeps the file, and lets you try again or start over. Until then "Confirm changes", "Hide in screenshots" and "Hide in recent apps" count as on, and the background checks and push pause. Without an app PIN, ProxCtrl then asks for the phone's own screen lock once at every start, because it can't know whether the old lock was on.
 - **The list of servers and their logins is kept twice.** When neither copy can be read, ProxCtrl says so and can look again, and adding a server puts the damaged files aside instead of writing over them.
@@ -22,6 +23,7 @@ Not checked on a phone yet.
 - **A sign-in can't stay locked when you turn the app lock off.** Each saved sign-in was read twice; if the phone's secure storage failed just at the second reading, it stayed encrypted with the lock that was going, and ProxCtrl would have asked you to sign in again. Found by reading the code, not seen on a phone.
 - A setting that can't be saved, for example on a full phone, says so. The switch only jumped back.
 - **The PIN page fits a phone on its side**, with the digits next to the dots. The keys no longer lose their background after a wrong PIN, and a long message that goes away doesn't move them. While a PIN is being saved the page says so, and Cancel and Back wait for it.
+- A date inside a sentence keeps its capital: "Dec 14" was "dec 14".
 
 ## v1.19.3 (2026-12-25)
 
