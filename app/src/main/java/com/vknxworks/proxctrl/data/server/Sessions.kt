@@ -1,10 +1,12 @@
 package com.vknxworks.proxctrl.data.server
 
+import com.vknxworks.proxctrl.data.api.LookAgain
 import com.vknxworks.proxctrl.data.api.Permissions
 import com.vknxworks.proxctrl.data.api.PveClient
 import com.vknxworks.proxctrl.data.api.PveError
 import com.vknxworks.proxctrl.data.api.PveVersion
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -103,8 +105,14 @@ class Sessions(
 
     /** The active server answered a request: "can't reach" from before isn't true any more. */
     private fun heard(id: String) {
-        if (id == active.value?.server?.id && _access.value.error is PveError.Unreachable) refreshAccess()
+        if (!unreachable(id)) return
+        // Answers come on several threads at once; one after the other, the second sees that the first already looks.
+        scope.launch(Dispatchers.Main) { lookAgain.heard(unreachable(id)) { refreshAccess() } }
     }
+
+    private val lookAgain = LookAgain()
+
+    private fun unreachable(id: String) = id == active.value?.server?.id && _access.value.error is PveError.Unreachable
 
     fun clientFor(server: Server): PveClient =
         PveClient(
