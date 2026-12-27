@@ -73,4 +73,21 @@ class OwnAnswerTest {
             assertEquals(setOf("s1"), kept)
         }
     }
+
+    /** What takes "can't reach" away: an answer and a refusal, not a page in between and not silence. */
+    @Test fun whatCountsAsAnAnswer() {
+        var heard = 0
+        val server = Server(id = "s1", name = "pve", url = "https://pve.example.org:8006", auth = AuthMethod.TOKEN, tokenId = "root@pam!app")
+        fun with(http: OkHttpClient) = PveClient(server, http, ServerSecrets(tokenSecret = "made-up"), onAnswer = { heard++ })
+        assertEquals("ok", ask(with(http)))
+        assertEquals(1, heard)
+        answer = Triple(401, "", "")
+        assertEquals("Unauthorized", ask(with(http)))
+        assertEquals(2, heard)
+        answer = Triple(401, "", "<html>Sign in to continue</html>")
+        assertEquals("NotProxmox", ask(with(http)))
+        val silent = OkHttpClient.Builder().addInterceptor { throw java.net.ConnectException("made up") }.build()
+        assertEquals("Unreachable", ask(with(silent)))
+        assertEquals(2, heard)
+    }
 }

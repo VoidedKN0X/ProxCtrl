@@ -92,10 +92,18 @@ class Sessions(
         active.value?.server?.id?.let(signIns::tryAgain)
     }
 
-    /** The app was opened. */
+    /**
+     * The app was opened: an error from before is looked at again. Android can have started the program hours ago for a
+     * background check, when there was no connection.
+     */
     fun newStart() {
         signIns.newStart()
-        if (_access.value.error is PveError.Unauthorized) refreshAccess()
+        if (_access.value.error != null) refreshAccess()
+    }
+
+    /** The active server answered a request: "can't reach" from before isn't true any more. */
+    private fun heard(id: String) {
+        if (id == active.value?.server?.id && _access.value.error is PveError.Unreachable) refreshAccess()
     }
 
     fun clientFor(server: Server): PveClient =
@@ -111,6 +119,7 @@ class Sessions(
             // Read (decrypted) on the client's first request, not here: this runs on the main thread at app start.
             loadSecrets = { store.secrets(server.id, wait = true) },
             signIn = signIns.of(server.id),
+            onAnswer = { heard(server.id) },
         )
 
     /** Reloads permissions and version of the active server. */

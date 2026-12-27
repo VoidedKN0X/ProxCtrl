@@ -77,6 +77,8 @@ class PveClient(
     private val loadSecrets: (() -> ServerSecrets)? = null,
     /** Whether the server refused the saved login: then it isn't sent again by itself. Null while setting up, where you type one. */
     private val signIn: SignIns.SignIn? = null,
+    /** The server answered a request, or refused the sign-in for it. */
+    private val onAnswer: () -> Unit = {},
 ) {
     /** Built on first use: setting up TLS for a pinned certificate is slow, and requests run off the main thread. */
     val http: OkHttpClient by lazy { httpFor(base, server.host, server.certPin) }
@@ -228,8 +230,9 @@ class PveClient(
             }
             val request = Request.Builder().url(url(path, query)).method(method, once).also { authorize(it, method) }.build()
             try {
-                (if (once != null) http.forChanges() else http).newCall(request).execute().use { parse(it) }
+                (if (once != null) http.forChanges() else http).newCall(request).execute().use { parse(it) }.also { onAnswer() }
             } catch (e: IOException) {
+                if (e is PveError.Unauthorized) onAnswer()
                 // Also a connection that breaks while the answer is read: always a PveError, never a crash.
                 throw if (once?.sent == true && e !is PveError) PveError.NoAnswer(e) else PveError.fromIo(e)
             }
