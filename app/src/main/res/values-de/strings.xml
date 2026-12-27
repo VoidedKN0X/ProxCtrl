@@ -1071,7 +1071,7 @@
     <string name="lock_again_15_min">Nach 15 Minuten weg</string>
     <string name="lock_again_1_hour">Nach 1 Stunde weg</string>
     <string name="lock_again_restart">Nur beim Neustart der App</string>
-    <string name="lock_background">Hintergrundprüfungen bei Sperre</string>
+    <string name="lock_background">Hintergrund\u00ADprüfungen bei Sperre</string>
     <string name="lock_background_subtitle">An: Benachrichtigungen prüfen deine Server weiter, während ProxCtrl gesperrt ist, deine Server-Zugangsdaten bleiben also im Hintergrund nutzbar. Aus (am sichersten): Die Zugangsdaten werden zusätzlich mit deiner App-PIN verschlüsselt, und Hintergrundprüfungen warten, bis du entsperrst</string>
     <string name="pin_enter">Gib deine PIN ein</string>
     <string name="pin_enter_restart">Gib deine PIN ein. Sie ist nach einem Neustart und alle 72 Stunden nötig.</string>

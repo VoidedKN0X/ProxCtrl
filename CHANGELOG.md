@@ -27,6 +27,7 @@ Not checked on a phone yet.
 - A date inside a sentence keeps its capital: "Dec 14" was "dec 14".
 - A long name of a setting isn't cut off after two lines any more with large text.
 - The explanation under a switch in the settings isn't cut off any more with large text.
+- In German with large text, the title "Hintergrundprüfungen bei Sperre" breaks between its parts instead of before its last letter.
 
 ## v1.19.3 (2026-12-25)
 
