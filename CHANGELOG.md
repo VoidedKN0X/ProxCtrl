@@ -26,6 +26,7 @@ Not checked on a phone yet.
 - **The PIN page fits a phone on its side**, with the digits next to the dots. The keys no longer lose their background after a wrong PIN, and a long message that goes away doesn't move them. While a PIN is being saved the page says so, and Cancel and Back wait for it.
 - A date inside a sentence keeps its capital: "Dec 14" was "dec 14".
 - A long name of a setting isn't cut off after two lines any more with large text.
+- The explanation under a switch in the settings isn't cut off any more with large text.
 
 ## v1.19.3 (2026-12-25)
 

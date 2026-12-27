@@ -376,7 +376,8 @@ fun GroupSwitch(title: String, subtitle: String? = null, checked: Boolean, icon:
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) RowIcon(icon, CtrlColors.Muted)
-        RowTexts(title, subtitle, CtrlColors.Text, Modifier.weight(1f), subtitleLines = 6)
+        // What a switch does is only said here, so all of it shows, also with large text.
+        RowTexts(title, subtitle, CtrlColors.Text, Modifier.weight(1f), subtitleLines = Int.MAX_VALUE)
         Spacer(Modifier.width(12.dp))
         CtrlSwitch(checked, onCheckedChange = null)
     }
