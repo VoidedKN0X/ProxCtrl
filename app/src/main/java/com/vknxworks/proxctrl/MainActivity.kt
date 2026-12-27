@@ -33,6 +33,12 @@ import com.vknxworks.proxctrl.ui.theme.signalBarStyle
 import com.vknxworks.proxctrl.ui.components.WindowPrivacy
 import com.vknxworks.proxctrl.ui.components.LocalAppCovered
 
+/**
+ * Whether this process has shown the app before. Opened from the recent apps after Android ended it, the app comes back
+ * with its saved state: that is opening it too, turning the phone isn't.
+ */
+private var openedBefore = false
+
 /** A FragmentActivity (not just a ComponentActivity) because the fingerprint prompt needs one. */
 class MainActivity : FragmentActivity() {
     private val handledIntents = HandledIntents()
@@ -57,7 +63,8 @@ class MainActivity : FragmentActivity() {
         }
         val c = container
         AppLock.attach(this, c)
-        if (savedInstanceState == null) c.sessions.newStart()
+        if (savedInstanceState == null || !openedBefore) c.sessions.newStart()
+        openedBefore = true
         setContent {
             val settings by c.settings.settings.collectAsStateWithLifecycle()
             val lock by AppLock.state.collectAsStateWithLifecycle()
