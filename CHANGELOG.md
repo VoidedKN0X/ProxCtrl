@@ -28,7 +28,7 @@ Not checked on a phone yet.
 - A long name of a setting isn't cut off after two lines any more with large text.
 - The explanation under a switch in the settings isn't cut off any more with large text.
 - In German with large text, the title "Hintergrundprüfungen bei Sperre" breaks between its parts instead of before its last letter.
-- A question whose words don't fit on the screen, with large text or the phone on its side, scrolls. The end of it was cut off. A long title above it leaves room for the words.
+- A question whose words don't fit on the screen, with large text or the phone on its side, scrolls. The end of it was cut off. With the phone on its side its title scrolls along with the words.
 
 ## v1.19.3 (2026-12-25)
 
