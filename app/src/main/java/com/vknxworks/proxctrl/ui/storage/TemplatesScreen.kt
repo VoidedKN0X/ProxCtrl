@@ -249,7 +249,7 @@ private fun OciPullDialog(storage: String, onDismiss: () -> Unit, onPull: (refer
         icon = { Icon(Icons.Outlined.CloudDownload, null, tint = MaterialTheme.colorScheme.primary) },
         title = { Text(stringResource(R.string.oci_pull)) },
         text = {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(stringResource(R.string.oci_dialog_body, storage), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.size(12.dp))
                 CtrlTextField(

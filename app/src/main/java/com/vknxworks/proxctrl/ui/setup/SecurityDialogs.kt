@@ -1,5 +1,7 @@
 package com.vknxworks.proxctrl.ui.setup
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import com.vknxworks.proxctrl.ui.components.CtrlDialog
 import com.vknxworks.proxctrl.ui.components.CtrlTextField
 import androidx.compose.foundation.background
@@ -52,7 +54,7 @@ fun CertTrustDialog(cert: CertInfo, changed: Boolean, onTrust: () -> Unit, onCan
         icon = { Icon(Icons.Outlined.VerifiedUser, null) },
         title = { Text(stringResource(if (changed) R.string.cert_changed_title else R.string.cert_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (changed) {
                     Text(stringResource(R.string.cert_changed_warning, cert.host), color = cs.error)
                 } else {
@@ -86,7 +88,7 @@ fun HttpWarningDialog(host: String, onUseHttp: () -> Unit, onCancel: () -> Unit)
         onDismissRequest = onCancel,
         icon = { Icon(Icons.Outlined.Warning, null) },
         title = { Text(stringResource(R.string.http_title)) },
-        text = { Text(stringResource(R.string.http_body, host)) },
+        text = { Text(stringResource(R.string.http_body, host), Modifier.verticalScroll(rememberScrollState())) },
         confirmButton = { TextButton(onUseHttp) { Text(stringResource(R.string.http_use)) } },
         dismissButton = { TextButton(onCancel) { Text(stringResource(R.string.cancel)) } },
     )
@@ -109,7 +111,7 @@ fun TfaDialog(error: String?, busy: Boolean, onSubmit: (String) -> Unit, onCance
         icon = { Icon(Icons.Outlined.Password, null) },
         title = { Text(stringResource(R.string.tfa_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(stringResource(if (recovery) R.string.tfa_recovery_body else R.string.tfa_body))
                 CtrlTextField(
                     value = value,

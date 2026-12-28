@@ -1,5 +1,7 @@
 package com.vknxworks.proxctrl.ui.guests
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.text.style.TextOverflow
 import com.vknxworks.proxctrl.ui.components.CtrlDialog
 import com.vknxworks.proxctrl.ui.components.CtrlSecondaryButton
@@ -116,7 +118,7 @@ fun BulkPowerDialog(
         icon = { Icon(if (isStop) Icons.Outlined.Warning else action.icon(), null, tint = if (isStop) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary) },
         title = { Text(stringResource(action.confirmTitle(), targets.size)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 when (action) {
                     PowerAction.START -> Text(stringResource(R.string.bulk_confirm_body_start))
                     PowerAction.SHUTDOWN -> Text(stringResource(R.string.bulk_confirm_body_shutdown))

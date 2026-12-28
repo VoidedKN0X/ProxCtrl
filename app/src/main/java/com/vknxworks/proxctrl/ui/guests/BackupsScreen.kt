@@ -540,7 +540,7 @@ private fun RestoreDialog(
             onDismissRequest = onDismiss,
             icon = { Icon(Icons.Outlined.Restore, null) },
             title = { Text(stringResource(R.string.restore_title)) },
-            text = { Text(stringResource(if (running) R.string.restore_needs_stopped else R.string.restore_protected)) },
+            text = { Text(stringResource(if (running) R.string.restore_needs_stopped else R.string.restore_protected), Modifier.verticalScroll(rememberScrollState())) },
             confirmButton = { TextButton(onDismiss) { Text(stringResource(R.string.done)) } },
         )
         return

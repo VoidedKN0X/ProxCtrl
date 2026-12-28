@@ -263,7 +263,7 @@ private fun CiEditDialog(edit: CiEdit, onDismiss: () -> Unit, onSave: (String) -
         onDismissRequest = onDismiss,
         title = { Text(edit.label) },
         text = {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 NoAutofill(enabled = edit.secret) // A guest's cloud-init secret isn't a login to save in a password manager.
                 CtrlTextField(
                     value = text,

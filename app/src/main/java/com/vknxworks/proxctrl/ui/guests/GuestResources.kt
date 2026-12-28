@@ -254,7 +254,7 @@ internal fun TagsDialog(initial: List<String>, colors: TagColors, onDismiss: () 
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.res_tags_title)) },
         text = {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 if (tags.isEmpty()) {
                     Text(stringResource(R.string.res_tags_none), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {

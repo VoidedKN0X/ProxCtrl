@@ -121,7 +121,7 @@ fun ServersScreen() {
         CtrlDialog(
             onDismissRequest = { removing = null },
             title = { Text(stringResource(R.string.remove_server_title, server.name)) },
-            text = { Text(stringResource(R.string.remove_server_body)) },
+            text = { Text(stringResource(R.string.remove_server_body), Modifier.verticalScroll(rememberScrollState())) },
             confirmButton = {
                 TextButton(onClick = {
                     removing = null
