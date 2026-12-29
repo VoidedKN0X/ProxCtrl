@@ -67,6 +67,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vknxworks.proxctrl.container
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -314,7 +315,9 @@ private fun RowIcon(icon: ImageVector, tint: Color) {
 @Composable
 private fun RowTexts(title: String, subtitle: String?, titleColor: Color, modifier: Modifier, subtitleLines: Int = 3) {
     Column(modifier) {
-        Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = titleColor, maxLines = 4, overflow = TextOverflow.Ellipsis)
+        // A soft hyphen in a title only counts with hyphenation on; without it a long word breaks at any letter.
+        val hyphens = if ('\u00AD' in title) Hyphens.Auto else Hyphens.None
+        Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium, hyphens = hyphens), color = titleColor, maxLines = 4, overflow = TextOverflow.Ellipsis)
         if (!subtitle.isNullOrBlank()) {
             Text(
                 subtitle,
