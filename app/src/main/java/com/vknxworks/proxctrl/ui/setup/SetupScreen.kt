@@ -47,6 +47,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.vknxworks.proxctrl.R
+import com.vknxworks.proxctrl.ui.components.LocalAppCovered
 import com.vknxworks.proxctrl.container
 import com.vknxworks.proxctrl.data.api.Auth
 import com.vknxworks.proxctrl.data.api.ClusterStatusEntry
@@ -105,7 +106,9 @@ fun SetupScreen(editId: String? = null, onDone: () -> Unit, onCancel: (() -> Uni
     val c = context.container
     val scope = rememberCoroutineScope()
     val existing = remember(editId) { editId?.let { id -> c.sessions.servers.value.firstOrNull { it.id == id } } }
-    val existingSecrets = remember(editId) { editId?.let { c.serverStore.secrets(it) } }
+    // Behind the app lock they can't be opened: read again once it's gone.
+    val covered = LocalAppCovered.current
+    val existingSecrets = remember(editId, covered) { editId?.let { c.serverStore.secrets(it) } }
 
     var name by remember { mutableStateOf(existing?.name.orEmpty()) }
     // The full saved address, with https://: without it, a reverse-proxy address on port 443 would be
