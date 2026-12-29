@@ -23,6 +23,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -181,6 +182,13 @@ fun TaskListContent(
                 val listState = rememberLazyListState()
                 // On the Tasks tab, tapping the tab again returns to the newest task.
                 if (fixedVmid == null) ScrollToTopOnReselect(com.vknxworks.proxctrl.ui.nav.TasksRoute, listState)
+                // A list stays where its first row was: a task that turns up as running would be hidden above the history.
+                val newest = running.firstOrNull()?.upid
+                val shown = remember { arrayOf<String?>(null) }
+                SideEffect {
+                    if (newest != null && newest != shown[0] && !listState.canScrollBackward) listState.requestScrollToItem(0)
+                    shown[0] = newest
+                }
                 LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(bottom = bottomPadding + 16.dp)) {
                     if (running.isNotEmpty()) {
                         item(key = "running-title") { SectionTitle(stringResource(R.string.tasks_section_running)) }
