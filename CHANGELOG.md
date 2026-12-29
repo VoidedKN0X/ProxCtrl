@@ -23,6 +23,7 @@ Not checked on a phone yet.
 - **"Can't reach" goes away by itself when the server answers again.** When Android had started ProxCtrl for a background check without a connection, or you opened it without one, the message stayed until you tapped "Retry", also with the server answering, and buttons that change something stayed off.
 - **Turning on fingerprint unlock asks for your app PIN first.** Before, somebody who got hold of the unlocked phone and could add a fingerprint to it could keep a way into ProxCtrl.
 - **A sign-in can't stay locked when you turn the app lock off.** Each saved sign-in was read twice; if the phone's secure storage failed just at the second reading, it stayed encrypted with the lock that was going, and ProxCtrl would have asked you to sign in again. Found by reading the code, not seen on a phone.
+- When Android closed ProxCtrl behind the page of a saved server, the page no longer asks for its API token again after the PIN.
 - A setting that can't be saved, for example on a full phone, says so. The switch only jumped back.
 - **The PIN page fits a phone on its side**, with the digits next to the dots. The keys no longer lose their background after a wrong PIN, and a long message that goes away doesn't move them. While a PIN is being saved the page says so, and Cancel and Back wait for it.
 - A date inside a sentence keeps its capital: "Dec 14" was "dec 14".
