@@ -82,6 +82,13 @@ class Sessions(
     val access: StateFlow<Access> = _access.asStateFlow()
     private var accessJob: Job? = null
 
+    /** Counts how often the active server could be used again after an error: the pages on screen then ask at once. */
+    private val _usableAgain = MutableStateFlow(0)
+    val usableAgain: StateFlow<Int> = _usableAgain.asStateFlow()
+
+    @Volatile
+    private var hadError = false
+
     init {
         signIns.onAccepted = { id -> if (id == active.value?.server?.id && _access.value.error is PveError.Unauthorized) refreshAccess() }
         scope.launch {
@@ -147,7 +154,12 @@ class Sessions(
                     store.update(current.server.id) { it.copy(pveVersion = version.version) }
                 }
                 _access.value = Access(perms, version, loading = false)
+                if (hadError) {
+                    hadError = false
+                    _usableAgain.value++
+                }
             } catch (e: PveError) {
+                hadError = true
                 _access.value = _access.value.copy(loading = false, error = e)
             }
         }
