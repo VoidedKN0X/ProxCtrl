@@ -111,6 +111,7 @@ import com.vknxworks.proxctrl.data.console.ConsoleTarget
 import com.vknxworks.proxctrl.data.server.AuthMethod
 import com.vknxworks.proxctrl.ui.components.errorMessage
 import com.vknxworks.proxctrl.ui.nav.LocalNavigator
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 import org.json.JSONTokener
@@ -130,7 +131,7 @@ private fun decodeJsString(raw: String?): String =
 private const val CONSOLE_TEXT_MAX_LINES = 2000
 private const val CONSOLE_TEXT_MAX_CHARS = 200_000
 
-/** What the hidden keyboard field always holds, so Backspace always has something to delete. */
+/** What the hidden keyboard field starts with, so Backspace always has something to delete. */
 private const val KEYBOARD_SENTINEL = "                                "
 
 /** Escape sequences a terminal expects for keys without a character. */
@@ -172,6 +173,8 @@ fun ConsoleScreen(target: ConsoleTarget, title: String) {
     // Never the same: also when it was the filler text already, the field is drawn again and gets it back.
     var input by remember { mutableStateOf(TextFieldValue(KEYBOARD_SENTINEL, TextRange(KEYBOARD_SENTINEL.length)), neverEqualPolicy()) }
     val typedText = remember { TypedText(KEYBOARD_SENTINEL) }
+    // A key went out while a word was still being put together: the field lets go of it once it's sent.
+    val letGoLater = remember { java.util.concurrent.atomic.AtomicBoolean(false) }
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     val imeVisible = WindowInsets.isImeVisible
@@ -321,9 +324,18 @@ fun ConsoleScreen(target: ConsoleTarget, title: String) {
         if (state == ConsoleState.CONNECTED && !target.isScreen) showKeyboard()
     }
 
+    // What was typed (a password too) stays in the field only while you type.
+    LaunchedEffect(input, imeVisible, state, covered) {
+        val open = state == ConsoleState.CONNECTED && !covered
+        // A word being put together is left alone until it's done.
+        if (input.text == KEYBOARD_SENTINEL || (open && input.composition != null)) return@LaunchedEffect
+        if (open && imeVisible) delay(1500)
+        input = TextFieldValue(KEYBOARD_SENTINEL, TextRange(KEYBOARD_SENTINEL.length))
+    }
+
     /**
      * The phone keyboard types into this hidden field instead of the console page (inside the app the
-     * page doesn't reliably get keyboard input). The field always holds a fixed filler text; whatever
+     * page doesn't reliably get keyboard input). The field starts with a fixed filler text; whatever
      * the keyboard adds to it is sent as typing, and whatever it removes is sent as Backspace.
      */
     fun onInput(value: TextFieldValue) {
@@ -339,9 +351,25 @@ fun ConsoleScreen(target: ConsoleTarget, title: String) {
             input = value
             return
         }
+        val mods = ctrl || alt || superKey
         if (change.takenBack > 0) js("pcBackspace(${change.takenBack})")
         if (change.added.isNotEmpty()) js("pcInput(${JSONObject.quote(change.added)})")
-        input = TextFieldValue(KEYBOARD_SENTINEL, TextRange(KEYBOARD_SENTINEL.length))
+        input = when {
+            // After Enter, or a letter with Ctrl or Alt, the word before it can't be replaced either.
+            typedText.worn(value.text) || letGoLater.getAndSet(false) || mods || '\n' in change.added -> TextFieldValue(KEYBOARD_SENTINEL, TextRange(KEYBOARD_SENTINEL.length))
+            // The server's cursor doesn't follow this one: typing always goes on at the end.
+            value.composition == null -> TextFieldValue(value.text, TextRange(value.text.length))
+            else -> value
+        }
+    }
+
+    /**
+     * Something went to the server past the field (a key, a paste), so the cursor there may be elsewhere now. The
+     * keyboard must not replace a word it typed before that: the Backspaces would hit something else.
+     */
+    fun letGo() {
+        if (input.composition != null) letGoLater.set(true)
+        else if (input.text != KEYBOARD_SENTINEL) input = TextFieldValue(KEYBOARD_SENTINEL, TextRange(KEYBOARD_SENTINEL.length))
     }
 
     /** Keys from a hardware keyboard, or ones the phone keyboard sends as key presses. */
@@ -375,6 +403,7 @@ fun ConsoleScreen(target: ConsoleTarget, title: String) {
             }
             js("pcKey(${JSONObject.quote(seq)})")
         }
+        letGo()
         return true
     }
 
@@ -626,8 +655,11 @@ fun ConsoleScreen(target: ConsoleTarget, title: String) {
             onCtrl = { ctrl = !ctrl; sendMods() },
             onAlt = { alt = !alt; sendMods() },
             onSuper = { superKey = !superKey; sendMods() },
-            onKey = { name, seq -> if (target.isScreen) js("pcKey('$name')") else js("pcKey(${JSONObject.quote(seq)})") },
-            onCtrlAltDel = { js("pcCtrlAltDel()") },
+            onKey = { name, seq ->
+                if (target.isScreen) js("pcKey('$name')") else js("pcKey(${JSONObject.quote(seq)})")
+                letGo()
+            },
+            onCtrlAltDel = { js("pcCtrlAltDel()"); letGo() },
             onKeyboard = { if (imeVisible) hideKeyboard() else showKeyboard() },
             onPaste = {
                 val text = context.getSystemService(ClipboardManager::class.java)?.primaryClip?.takeIf { it.itemCount > 0 }
@@ -636,6 +668,7 @@ fun ConsoleScreen(target: ConsoleTarget, title: String) {
                     Toast.makeText(context, context.getString(R.string.paste_empty), Toast.LENGTH_SHORT).show()
                 } else {
                     js("pcPaste(${JSONObject.quote(text)})")
+                    letGo()
                 }
             },
         )

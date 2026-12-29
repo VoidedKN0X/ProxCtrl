@@ -1,6 +1,8 @@
 package com.vknxworks.proxctrl.ui.console
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Regression: a word and its space, given by the keyboard before the screen was drawn again, reached the server twice. */
@@ -56,5 +58,24 @@ class TypedTextTest {
         typed.cleared()
         field("${filler}y")
         assertEquals("xy", shell.toString())
+    }
+
+    /** The field keeps what was typed, so also the fastest letters go on from there; it starts anew when little is left to take back. */
+    @Test
+    fun theFieldKeepsWhatWasTyped() {
+        val f = " ".repeat(32)
+        val t = TypedText(f)
+        var text = f
+        for (ch in "ls /tmp\nuptime\n") {
+            text += ch
+            t.changed(text, false)!!.let { assertEquals(0, it.takenBack); assertEquals("$ch", it.added) }
+            assertFalse(t.worn(text))
+        }
+        while (!t.worn(text)) {
+            text = text.dropLast(1)
+            t.changed(text, false)!!.let { assertEquals(1, it.takenBack); assertEquals("", it.added) }
+        }
+        assertEquals(7, text.length)
+        assertTrue(t.worn(f + "x".repeat(300)))
     }
 }
