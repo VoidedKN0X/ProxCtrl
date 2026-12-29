@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -59,6 +60,7 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -502,5 +504,25 @@ fun EmptyState(
             action()
         }
     }
+    }
+}
+
+/**
+ * A title with a value at its right. With large text a value that doesn't fit beside the whole title goes under it, so
+ * the title isn't cut or broken in the middle of a word.
+ */
+@Composable
+fun TitleAndValue(title: @Composable (Modifier) -> Unit, alignment: Alignment.Vertical = Alignment.CenterVertically, value: @Composable () -> Unit) {
+    if (LocalDensity.current.fontScale <= 1.3f) {
+        Row(verticalAlignment = alignment) {
+            title(Modifier.weight(1f))
+            Spacer(Modifier.width(8.dp))
+            value()
+        }
+    } else {
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = alignment) {
+            title(Modifier.padding(end = 8.dp))
+            value()
+        }
     }
 }

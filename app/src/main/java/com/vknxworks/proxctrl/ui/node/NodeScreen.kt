@@ -81,6 +81,7 @@ import com.vknxworks.proxctrl.ui.components.StaleBanner
 import com.vknxworks.proxctrl.ui.components.StatusDot
 import com.vknxworks.proxctrl.ui.components.TabTitle
 import com.vknxworks.proxctrl.ui.components.TaskCard
+import com.vknxworks.proxctrl.ui.components.TitleAndValue
 import com.vknxworks.proxctrl.ui.components.TypedConfirmDialog
 import com.vknxworks.proxctrl.ui.components.UsageBar
 import com.vknxworks.proxctrl.ui.components.errorMessage
@@ -539,12 +540,13 @@ private fun UsageGroup(st: NodeStatus, diskWarn: Int, memWarn: Int) {
 @Composable
 private fun UsageLine(label: String, value: String, fraction: Double?, color: Color) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
-        Row {
-            Text(label, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
-            Text(value, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (fraction != null) {
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.percent, percent(fraction)), style = MaterialTheme.typography.labelLarge)
+        TitleAndValue({ Text(label, it, style = MaterialTheme.typography.labelLarge) }, Alignment.Top) {
+            Row {
+                Text(value, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (fraction != null) {
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.percent, percent(fraction)), style = MaterialTheme.typography.labelLarge)
+                }
             }
         }
         Spacer(Modifier.height(6.dp))

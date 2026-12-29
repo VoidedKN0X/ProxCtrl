@@ -55,6 +55,7 @@ import com.vknxworks.proxctrl.ui.components.PollWhileVisible
 import com.vknxworks.proxctrl.ui.components.StaleBanner
 import com.vknxworks.proxctrl.ui.components.StatusDot
 import com.vknxworks.proxctrl.ui.components.TabTitle
+import com.vknxworks.proxctrl.ui.components.TitleAndValue
 import com.vknxworks.proxctrl.ui.components.UsageBar
 import com.vknxworks.proxctrl.ui.components.formatBytes
 import com.vknxworks.proxctrl.ui.components.percent
@@ -123,7 +124,7 @@ fun StorageScreen() {
         val err = error
         if (access.error != null) {
             ConnectionBanner()
-        } else if (err != null && data != null) {
+        } else if (err != null) {
             StaleBanner(updatedAt, err, server?.host.orEmpty(), server?.auth) { reload++ }
         }
         PullToRefreshBox(
@@ -136,7 +137,8 @@ fun StorageScreen() {
             ScrollToTopOnReselect(com.vknxworks.proxctrl.ui.nav.StorageRoute, list)
             LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = LocalBottomClearance.current + 16.dp)) {
                 when {
-                    nodes == null && err != null -> item { ErrorText(err) }
+                    // The banner above says why.
+                    nodes == null && err != null -> {}
                     nodes == null -> item { LoadingBox() }
                     nodes.all { it.storages.isEmpty() } -> item {
                         EmptyState(
@@ -223,12 +225,13 @@ private fun StorageRow(s: StorageInfo, warnAt: Int, onClick: () -> Unit) {
                 },
             )
             Spacer(Modifier.width(10.dp))
-            Text(s.id, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(
-                listOfNotNull(s.type, if (s.shared) stringResource(R.string.storage_shared) else null).joinToString(" · "),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            TitleAndValue({ Text(s.id, it, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis) }) {
+                Text(
+                    listOfNotNull(s.type, if (s.shared) stringResource(R.string.storage_shared) else null).joinToString(" · "),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
         val f = s.fraction
         if (s.active && s.total > 0) {

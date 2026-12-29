@@ -44,6 +44,7 @@ import com.vknxworks.proxctrl.data.guests.GuestType
 import com.vknxworks.proxctrl.data.guests.TagColors
 import com.vknxworks.proxctrl.ui.components.StatusDot
 import com.vknxworks.proxctrl.ui.components.TagRow
+import com.vknxworks.proxctrl.ui.components.TitleAndValue
 import com.vknxworks.proxctrl.ui.components.UsageBar
 import com.vknxworks.proxctrl.ui.components.formatUptime
 import com.vknxworks.proxctrl.ui.components.percent
@@ -134,9 +135,7 @@ fun GuestRowDetailed(
         GuestBadge(g, selecting, selected, 40)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                GuestTitle(g, Modifier.weight(1f))
-                Spacer(Modifier.width(8.dp))
+            TitleAndValue({ GuestTitle(g, it) }) {
                 Text(
                     when {
                         g.isTemplate -> stringResource(R.string.template)
