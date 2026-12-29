@@ -67,6 +67,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.neverEqualPolicy
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -168,7 +169,9 @@ fun ConsoleScreen(target: ConsoleTarget, title: String) {
         mutableStateOf(target is ConsoleTarget.NodeShell && !(server?.auth == AuthMethod.TICKET && server.username == "root@pam"))
     }
     var webView by remember { mutableStateOf<WebView?>(null) }
-    var input by remember { mutableStateOf(TextFieldValue(KEYBOARD_SENTINEL, TextRange(KEYBOARD_SENTINEL.length))) }
+    // Never the same: also when it was the filler text already, the field is drawn again and gets it back.
+    var input by remember { mutableStateOf(TextFieldValue(KEYBOARD_SENTINEL, TextRange(KEYBOARD_SENTINEL.length)), neverEqualPolicy()) }
+    val typedText = remember { TypedText(KEYBOARD_SENTINEL) }
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     val imeVisible = WindowInsets.isImeVisible
@@ -326,21 +329,18 @@ fun ConsoleScreen(target: ConsoleTarget, title: String) {
     fun onInput(value: TextFieldValue) {
         if (covered || coveredNow.get()) {
             // Behind the lock: nothing typed goes to the server.
+            typedText.ignored(value.text)
             input = TextFieldValue(KEYBOARD_SENTINEL, TextRange(KEYBOARD_SENTINEL.length))
             return
         }
-        val old = KEYBOARD_SENTINEL
-        val new = value.text
-        if (value.composition != null && new.startsWith(old)) {
+        val change = typedText.changed(value.text, composing = value.composition != null)
+        if (change == null) {
             // Still composing (some keyboards do even for password fields): wait for the committed text.
             input = value
             return
         }
-        val common = old.commonPrefixWith(new).length
-        val removed = old.length - common
-        val added = new.substring(common)
-        if (removed > 0) js("pcBackspace($removed)")
-        if (added.isNotEmpty()) js("pcInput(${JSONObject.quote(added)})")
+        if (change.takenBack > 0) js("pcBackspace(${change.takenBack})")
+        if (change.added.isNotEmpty()) js("pcInput(${JSONObject.quote(change.added)})")
         input = TextFieldValue(KEYBOARD_SENTINEL, TextRange(KEYBOARD_SENTINEL.length))
     }
 
@@ -588,6 +588,9 @@ fun ConsoleScreen(target: ConsoleTarget, title: String) {
                     .onFocusChanged { fieldFocused = it.isFocused }
                     .onPreviewKeyEvent(::onHardwareKey),
             )
+            // Drawn: the field holds this again. Until then it held what was typed.
+            val drawn = input
+            SideEffect { if (drawn.text == KEYBOARD_SENTINEL && drawn.composition == null) typedText.cleared() }
             when (state) {
                 ConsoleState.CONNECTING -> CircularProgressIndicator(Modifier.align(Alignment.Center))
                 ConsoleState.CLOSED, ConsoleState.FAILED -> Surface(

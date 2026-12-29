@@ -1,6 +1,7 @@
 package com.vknxworks.proxctrl.ui.components
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -64,7 +65,7 @@ fun ConnectionBanner(modifier: Modifier = Modifier) {
                     )
                 }
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End) {
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End) {
                 if (needsSetup) {
                     TextButton(onClick = { nav.navigate(EditServerRoute(server.id)) }) {
                         Text(stringResource(if (error is PveError.PinMismatch || error is PveError.UntrustedCertificate) R.string.check_again else R.string.sign_in_again))
