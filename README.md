@@ -42,6 +42,7 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 - **Node**: status and graphs, services, updates with changelogs, network and SDN, GPU and PCI passthrough (which card is given to which guest), reboot and shutdown, Wake-on-LAN
 - **Clusters** (only shown when your server has more than one node): members and quorum, high availability, storage replication and Ceph status, and **Migrate** to move a guest to another node
 - **Export and import** of the app's own settings to a file (never logins, certificates or the app lock)
+- **Short vibrations** when you switch tabs, flip a switch or type your PIN; a firmer one after a wrong PIN. They are Android's own touch feedback, which has its setting in Android
 - **Follows your phone's language**: English, Dutch, French and German (or pick one for ProxCtrl alone under Android's Settings › Apps › ProxCtrl › Language)
 - **App lock** with its own PIN and optional fingerprint, on opening and before changes; your server logins can be encrypted with the PIN while locked
 - **Several servers**, signed in with an API token or a password (two-factor codes work too), with a list of what each sign-in is allowed to do
@@ -140,12 +141,12 @@ pveum acl modify / --tokens 'proxctrl@pve!phone' --roles ProxCtrl.Operator
 
 The second command prints the token secret **once**. In ProxCtrl, enter the token ID `proxctrl@pve!phone` and that secret. With `--privsep 1` the token can never do more than the user, so it needs the role on both.
 
-**3. Optional: updates and services.** Proxmox only shows available updates to users with `Sys.Modify`, which also allows restarting services and changing node settings such as DNS and network interfaces. To allow it on one node only (here `VKLab`), not the whole datacenter, give it as a separate role on that node's path:
+**3. Optional: updates and services.** Proxmox only shows available updates to users with `Sys.Modify`, which also allows restarting services and changing node settings such as DNS and network interfaces. To allow it on one node only (here `pve`), not the whole datacenter, give it as a separate role on that node's path:
 
 ```bash
 pveum role add ProxCtrl.Node --privs "Sys.Modify"
-pveum acl modify /nodes/VKLab --users proxctrl@pve --roles ProxCtrl.Node
-pveum acl modify /nodes/VKLab --tokens 'proxctrl@pve!phone' --roles ProxCtrl.Node
+pveum acl modify /nodes/pve --users proxctrl@pve --roles ProxCtrl.Node
+pveum acl modify /nodes/pve --tokens 'proxctrl@pve!phone' --roles ProxCtrl.Node
 ```
 
 Even with this the token can't install updates (you run the upgrade in the node shell yourself) and can't touch disks, ZFS or LVM, which need permissions on `/`. If you skip it, Proxmox can still tell you about new updates through its own notifications.
@@ -314,7 +315,7 @@ Android can delay background checks to save battery, and ColorOS (OPPO, OnePlus,
 - **Network** shows the node's interfaces, bridges, bonds and VLANs with their addresses, and the cluster's SDN zones and VNets. Read-only.
 - **GPU and PCI passthrough** shows which card is given to which guest. Every graphics card of the node is listed with its address and IOMMU group and, under it, the VM it is passed through to (from the VM's `hostpci` lines, also through resource mappings), or a note that it stays with the host. Other passed-through devices (a card's audio function, a USB or network card) are listed too, as are containers that are handed host device files such as `/dev/nvidia0` or `/dev/dri/renderD128`. Containers share a card through the host's driver and Proxmox doesn't record which card a device file belongs to, so ProxCtrl lists the files rather than guessing. Tap a guest to open it. Read-only; needs `Sys.Audit` on `/` and `VM.Audit` on the guests.
 - **Cluster** (the row only appears when the server has more than one node): the cluster's name, whether it has quorum, and every node with its address and whether it's online; **High availability** with the manager's status and every HA-managed guest with its state and node; **Replication** jobs from the node with their schedule, last sync and failures; and **Ceph** health, usage and OSD counts. Each of the last three only shows when it is in use. Read-only. Ceph on a single, non-clustered node isn't shown.
-- **Reboot** and **Shut down** the node after typing its name (for example `VKLab`).
+- **Reboot** and **Shut down** the node after typing its name (for example `pve`).
 - **Wake-on-LAN**: enter the node's MAC address (and, if needed, your network's broadcast address and port) from the menu on the Node tab, and ProxCtrl can turn the node back on. When the node can't be reached, the Node tab offers to wake it. The packet is sent from your phone, so your phone has to be on the same network as the node, and Wake-on-LAN must be turned on in the node's firmware and network card. ProxCtrl never looks at your Wi-Fi name or location.
 - Services, updates and changelogs need `Sys.Modify` on the node (see step 3 of the API token setup), and reboot and shutdown need `Sys.PowerMgmt`.
 
@@ -409,8 +410,6 @@ ProxCtrl is free and open source. If it's useful to you, you can support develop
 
 Found a bug or have an idea? Use the [issue forms](https://github.com/VoidedKN0X/ProxCtrl/issues/new/choose).
 
-Found a security problem? Please don't open a public issue; see [SECURITY.md](SECURITY.md).
-
 In the app, the **About** section at the bottom of the **You** page (tap your profile picture) has **Support ProxCtrl** and **Report a bug** rows that open these pages.
 
 ## The Ctrl series
@@ -478,6 +477,6 @@ ProxCtrl is licensed under the [GNU General Public License v3.0](LICENSE). © VK
 
 ProxCtrl is an independent app and isn't made by or affiliated with Proxmox Server Solutions GmbH.
 
-The [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) font is bundled in the app and licensed under the SIL Open Font License 1.1; see `FONT-LICENSE-JetBrainsMono.txt` (also in the app at `assets/licenses/`).
+The app uses your phone's own fonts; none are bundled.
 
 The consoles use [noVNC](https://github.com/novnc/noVNC) (MPL-2.0, with [pako](https://github.com/nodeca/pako) under MIT) and [xterm.js](https://github.com/xtermjs/xterm.js) (MIT), bundled unchanged in `app/src/main/assets` with their licence files.
