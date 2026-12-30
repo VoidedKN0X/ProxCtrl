@@ -457,7 +457,14 @@ fun PillButton(
             Icon(icon, null, Modifier.size(20.dp))
             Spacer(Modifier.width(10.dp))
         }
-        Text(text, style = MaterialTheme.typography.titleMedium.copy(fontSize = MaterialTheme.typography.bodyLarge.fontSize), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(
+            text,
+            Modifier.weight(1f, fill = false),
+            style = MaterialTheme.typography.titleMedium.copy(fontSize = MaterialTheme.typography.bodyLarge.fontSize),
+            textAlign = TextAlign.Center,
+            maxLines = roomFor(1),
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
