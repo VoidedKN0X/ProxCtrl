@@ -4,6 +4,18 @@ What changed in each ProxCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.19.5 (2026-12-30)
+
+Not checked on a phone yet.
+
+### Fixed
+- **Turning the app lock off no longer loses a login.** When Proxmox gave ProxCtrl a new ticket in the moment the lock went off, that login, its password too, was saved with the lock's key, which is deleted right after. At the next start ProxCtrl asked you to sign in again. Now nothing is saved with that key any more once the lock is being turned off.
+- **With large text, words no longer stand one letter per line.** In German this happened to the count above the list of guests, to a guest's disks, to the heading of the network chart, and to "Refresh" where a container gets its template.
+- **With large text, a guest's power buttons show their whole words**, and so do the buttons for several guests at once. They take two rows then, instead of one with cut-off words.
+- With large text, buttons and values that don't fit beside each other go below each other: memory and disk on the Overview page, how long a guest has been running, "Refresh" and "Shell" on the updates page, "Run now" and "Edit" of a backup job, the count of lines in the system log, and the two fields for Wake-on-LAN.
+- With large text, more of these is shown before it's cut off: names of disks, storages, templates, backups, updates, services and tasks, notes, and the names and explanations of settings.
+- **In the console, "Rotate" keeps the keyboard's place.** With a hardware keyboard, what you typed after it went nowhere, and Enter pressed the Back button, which ended the session.
+
 ## v1.19.4 (2026-12-29)
 
 Checked before this release was published, with stand-in servers and made-up guests. On a Samsung Galaxy S9: the update from 1.19.3 with the PIN and a login, wrong PINs, the PIN page on its side, turning the lock off and on, and a restart; starting and stopping a guest, its shell with quick input, pasted text and the phone turned, and a virtual machine's screen; a change on a connection the server had ended; the guest agent with and without an answer; a refused sign-in, with a password and with an API token, in the open app and in the background, with "Retry", "Sign in again" and a proxy's page in between; a running task on the Tasks page and in a guest, and its log while the connection was gone for nine seconds; damaged files of the server list; export and import; adding and removing a server. On an Android emulator: a fingerprint; damaged settings, and "Forgot PIN?" to its end, with Android's own screen lock; damaged files of the server list and of the app lock; the background check without internet and behind a sign-in page, settings that can't be saved, and the pages in German and French up to the largest text. The reset that keeps your servers was tried with a stand-in for the screen lock question. **Not tried:** a real Proxmox server, a real fingerprint or screen lock on a phone, a phone with a separate security chip, a push message from ntfy, and Ctrl+Alt+Del at a virtual machine's screen.
