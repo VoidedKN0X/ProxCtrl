@@ -1,5 +1,6 @@
 package com.vknxworks.proxctrl.ui.guests
 
+import androidx.compose.ui.platform.LocalDensity
 import com.vknxworks.proxctrl.ui.components.CtrlDialog
 import com.vknxworks.proxctrl.ui.components.CtrlSwitch
 import com.vknxworks.proxctrl.ui.components.CtrlTextField
@@ -102,22 +103,22 @@ internal fun ResourcesGroup(
                 Text(stringResource(R.string.res_edit_cpu_memory))
             }
         }
+        val large = LocalDensity.current.fontScale > 1.3f
         res.disks.forEach { d ->
+            val move = canMove && d.movable() && !(running && d.key.startsWith("tpmstate"))
+            val grow = canResize && d.resizable
+            val buttons = @Composable {
+                if (move) TextButton(onClick = { onMove(d) }) { Text(stringResource(R.string.move_button)) }
+                if (grow) TextButton(onClick = { onResize(d) }) { Text(stringResource(R.string.res_grow)) }
+            }
             GroupRow(
                 title = diskTitle(d),
                 subtitle = listOfNotNull(d.volume.takeIf { it.isNotBlank() }, d.size?.let(::formatBytes)).joinToString("\n"),
                 icon = Icons.Outlined.Inventory,
-                trailing = if ((canResize && d.resizable) || (canMove && d.movable() && !(running && d.key.startsWith("tpmstate")))) {
-                    {
-                        Row {
-                            if (canMove && d.movable() && !(running && d.key.startsWith("tpmstate"))) TextButton(onClick = { onMove(d) }) { Text(stringResource(R.string.move_button)) }
-                            if (canResize && d.resizable) TextButton(onClick = { onResize(d) }) { Text(stringResource(R.string.res_grow)) }
-                        }
-                    }
-                } else {
-                    null
-                },
+                trailing = if ((move || grow) && !large) { { Row { buttons() } } } else null,
             )
+            // Beside the name of the disk, large words would leave one letter per line of it.
+            if ((move || grow) && large) FlowRow(Modifier.padding(horizontal = 8.dp)) { buttons() }
         }
         res.nics.forEach { n ->
             GroupRow(

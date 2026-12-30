@@ -49,6 +49,7 @@ import com.vknxworks.proxctrl.ui.components.ConfirmDialog
 import com.vknxworks.proxctrl.ui.components.ConnectionBanner
 import com.vknxworks.proxctrl.ui.components.Group
 import com.vknxworks.proxctrl.ui.components.PollWhileVisible
+import com.vknxworks.proxctrl.ui.components.roomFor
 import com.vknxworks.proxctrl.ui.components.ScreenTopBar
 import com.vknxworks.proxctrl.ui.components.StatusDot
 import com.vknxworks.proxctrl.ui.components.TaskCard
@@ -214,7 +215,7 @@ private fun ServiceRow(service: NodeService, showMenu: Boolean, enabled: Boolean
                 listOf(state, service.description).filter { it.isNotBlank() }.joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
                 color = if (service.isFailed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2, overflow = TextOverflow.Ellipsis,
+                maxLines = roomFor(2), overflow = TextOverflow.Ellipsis,
             )
         }
         if (showMenu) {

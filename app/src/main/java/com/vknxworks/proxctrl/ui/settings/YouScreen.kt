@@ -15,6 +15,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.vknxworks.proxctrl.ui.components.CtrlSectionLabel
 import com.vknxworks.proxctrl.ui.components.CtrlSquareButton
 import com.vknxworks.proxctrl.ui.components.PillButton
+import com.vknxworks.proxctrl.ui.components.roomFor
 import com.vknxworks.proxctrl.ui.theme.CtrlColors
 import com.vknxworks.proxctrl.ui.theme.CtrlType
 import androidx.compose.foundation.layout.Box
@@ -120,11 +121,11 @@ fun YouScreen() {
                     Text(
                         server?.name ?: stringResource(R.string.you_not_connected),
                         style = MaterialTheme.typography.headlineSmall,
-                        maxLines = 2,
+                        maxLines = roomFor(2),
                         overflow = TextOverflow.Ellipsis,
                     )
                     if (server != null) {
-                        Text(server.host, style = CtrlType.Mono, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(server.host, style = CtrlType.Mono, color = CtrlColors.Muted, maxLines = roomFor(1), overflow = TextOverflow.Ellipsis)
                         if (server.isPlainHttp) {
                             Text(stringResource(R.string.server_not_encrypted), style = MaterialTheme.typography.bodySmall, color = CtrlColors.Warn)
                         }

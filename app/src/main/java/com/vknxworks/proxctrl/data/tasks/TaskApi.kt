@@ -19,7 +19,7 @@ data class TaskState(
 }
 
 /**
- * Proxmox tasks (UPIDs). A UPID looks like "UPID:VKLab:000A1B2C:0123ABCD:6710F00D:vzdump:106:root@pam:";
+ * Proxmox tasks (UPIDs). A UPID looks like "UPID:pve:000A1B2C:0123ABCD:6710F00D:vzdump:106:root@pam:";
  * its second field is the node the task runs on. Reading your own tasks needs no extra privilege.
  */
 object TaskApi {

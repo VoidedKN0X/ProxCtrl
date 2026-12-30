@@ -67,6 +67,7 @@ import com.vknxworks.proxctrl.ui.components.ConnectionBanner
 import com.vknxworks.proxctrl.ui.components.EmptyState
 import com.vknxworks.proxctrl.ui.components.Group
 import com.vknxworks.proxctrl.ui.components.PillButton
+import com.vknxworks.proxctrl.ui.components.roomFor
 import com.vknxworks.proxctrl.ui.components.ScreenTopBar
 import com.vknxworks.proxctrl.ui.components.TaskCard
 import com.vknxworks.proxctrl.ui.components.TypedConfirmDialog
@@ -310,7 +311,7 @@ private fun SnapshotRow(
                 listOfNotNull(s.time?.let(::formatDateTime), s.description.takeIf { it.isNotBlank() }).joinToString("\n")
             }
             if (sub.isNotBlank()) {
-                Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 4, overflow = TextOverflow.Ellipsis)
+                Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = roomFor(4), overflow = TextOverflow.Ellipsis)
             }
             if (s.withRam) {
                 AssistChip(

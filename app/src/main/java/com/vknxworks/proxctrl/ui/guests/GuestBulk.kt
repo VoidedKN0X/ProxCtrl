@@ -1,7 +1,9 @@
 package com.vknxworks.proxctrl.ui.guests
 
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import com.vknxworks.proxctrl.ui.components.CtrlDialog
 import com.vknxworks.proxctrl.ui.components.CtrlSecondaryButton
@@ -75,15 +77,18 @@ private fun PowerAction.confirmTitle(): Int = when (this) {
 /** The four actions for the selected guests. */
 @Composable
 fun BulkActionRow(onAction: (PowerAction) -> Unit) {
-    Row(
+    // As on a guest's page: with large text each button is as wide as its word.
+    val large = LocalDensity.current.fontScale > 1.3f
+    FlowRow(
         Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         PowerAction.BULK.forEach { action ->
             CtrlSecondaryButton(
                 onClick = { onAction(action) },
-                modifier = Modifier.weight(1f),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 8.dp),
+                modifier = if (large) Modifier else Modifier.weight(1f),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = if (large) 16.dp else 6.dp, vertical = 8.dp),
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Icon(action.icon(), null, Modifier.size(20.dp))

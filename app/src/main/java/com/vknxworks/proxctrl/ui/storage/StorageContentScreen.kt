@@ -69,6 +69,7 @@ import com.vknxworks.proxctrl.ui.components.ConfirmDialog
 import com.vknxworks.proxctrl.ui.components.ConnectionBanner
 import com.vknxworks.proxctrl.ui.components.EmptyState
 import com.vknxworks.proxctrl.ui.components.GroupSlice
+import com.vknxworks.proxctrl.ui.components.roomFor
 import com.vknxworks.proxctrl.ui.components.ScreenTopBar
 import com.vknxworks.proxctrl.ui.components.TaskCard
 import com.vknxworks.proxctrl.ui.components.UsageBar
@@ -343,7 +344,7 @@ private fun ContentRow(item: ContentItem, showDelete: Boolean, canDelete: Boolea
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(item.name, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                Text(item.name, style = MaterialTheme.typography.bodyMedium, maxLines = roomFor(2), overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 if (item.isProtected) {
                     Spacer(Modifier.width(6.dp))
                     Icon(Icons.Outlined.Lock, stringResource(R.string.storage_protected), Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
@@ -369,7 +370,7 @@ private fun ContentRow(item: ContentItem, showDelete: Boolean, canDelete: Boolea
                 Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (item.notes.isNotBlank()) {
-                Text(item.notes, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                Text(item.notes, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = roomFor(3), overflow = TextOverflow.Ellipsis)
             }
         }
         if (showDelete) {

@@ -17,7 +17,7 @@ import org.junit.Test
 class PciAndJobsTest {
 
     private fun guest(type: GuestType, vmid: Int, name: String, running: Boolean = true) = Guest(
-        type = type, vmid = vmid, name = name, node = "VKLab", status = if (running) "running" else "stopped", isTemplate = false,
+        type = type, vmid = vmid, name = name, node = "pve", status = if (running) "running" else "stopped", isTemplate = false,
         cpu = 0.0, maxCpu = 1.0, mem = 0, maxMem = 0, disk = 0, maxDisk = 0, uptime = 0, tags = emptyList(), haState = "", lock = "",
     )
 
@@ -70,8 +70,8 @@ class PciAndJobsTest {
     @Test
     fun `mappings resolve for this node only and unknown ones are listed`() {
         val mappings = PciApi.parseMappings(
-            Json.parseToJsonElement("""[{"id":"gpu","map":["id=10de:2204,iommugroup=14,node=VKLab,path=0000:01:00.0","id=10de:2204,node=other,path=0000:09:00.0"]}]"""),
-            "VKLab",
+            Json.parseToJsonElement("""[{"id":"gpu","map":["id=10de:2204,iommugroup=14,node=pve,path=0000:01:00.0","id=10de:2204,node=other,path=0000:09:00.0"]}]"""),
+            "pve",
         )
         assertEquals(mapOf("gpu" to listOf("0000:01:00.0")), mappings)
         val mapped = guest(GuestType.QEMU, 107, "Immich") to Json.parseToJsonElement("""{"hostpci0":"mapping=gpu"}""").jsonObject
@@ -142,10 +142,10 @@ class ClusterTest {
 
     @Test
     fun `a single node has no cluster entry`() {
-        val alone = api.parseState(Json.parseToJsonElement("""[{"type":"node","name":"VKLab","online":1,"local":1,"ip":"192.168.0.10","nodeid":0}]"""))
+        val alone = api.parseState(Json.parseToJsonElement("""[{"type":"node","name":"pve","online":1,"local":1,"ip":"192.0.2.10","nodeid":0}]"""))
         assertEquals(null, alone.name)
         assertTrue(alone.quorate)
-        assertEquals(listOf("VKLab"), alone.members.map { it.name })
+        assertEquals(listOf("pve"), alone.members.map { it.name })
         val two = api.parseState(
             Json.parseToJsonElement("""[{"type":"cluster","name":"home","nodes":2,"quorate":0},{"type":"node","name":"b","online":0},{"type":"node","name":"a","online":1,"local":1}]"""),
         )

@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import com.vknxworks.proxctrl.R
 import com.vknxworks.proxctrl.data.tasks.ProxTask
 import com.vknxworks.proxctrl.data.tasks.StatusFilter
+import com.vknxworks.proxctrl.ui.components.roomFor
 import com.vknxworks.proxctrl.ui.theme.Health
 import com.vknxworks.proxctrl.ui.components.relativeTime
 import com.vknxworks.proxctrl.ui.theme.Gutter
@@ -74,7 +75,7 @@ fun TaskRow(task: ProxTask, guestName: String?, onClick: () -> Unit) {
             Text(
                 taskDescription(context, task.type, task.id, guestName),
                 style = MaterialTheme.typography.bodyLarge,
-                maxLines = 2,
+                maxLines = roomFor(2),
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
@@ -86,7 +87,7 @@ fun TaskRow(task: ProxTask, guestName: String?, onClick: () -> Unit) {
                 ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = roomFor(1),
                 overflow = TextOverflow.Ellipsis,
             )
             if (task.isError || task.hasWarnings) {
@@ -94,7 +95,7 @@ fun TaskRow(task: ProxTask, guestName: String?, onClick: () -> Unit) {
                     task.status,
                     style = MaterialTheme.typography.bodySmall,
                     color = if (task.isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
+                    maxLines = roomFor(2),
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -151,7 +152,7 @@ fun RunningTaskCard(task: ProxTask, guestName: String?, lastLine: String?, canSt
                     lastLine,
                     style = MaterialTheme.typography.bodySmall,
                     fontFamily = FontFamily.Monospace,
-                    maxLines = 2,
+                    maxLines = roomFor(2),
                     overflow = TextOverflow.Ellipsis,
                 )
             }

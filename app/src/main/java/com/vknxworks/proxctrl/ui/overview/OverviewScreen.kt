@@ -1,6 +1,9 @@
 package com.vknxworks.proxctrl.ui.overview
 
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.ui.platform.LocalDensity
+import com.vknxworks.proxctrl.ui.components.roomFor
+import com.vknxworks.proxctrl.ui.components.TitleAndValue
 import com.vknxworks.proxctrl.ui.nav.ScrollToTopOnReselect
 import com.vknxworks.proxctrl.ui.theme.CtrlHeroRing
 import androidx.compose.foundation.clickable
@@ -278,23 +281,33 @@ private fun NodeDetails(node: NodeEntry, status: NodeStatus, rrd: List<RrdPoint>
         }
         if (cpuHistory.count { it != null } >= 2) CpuBars(cpuHistory)
     }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    val memory = @Composable { m: Modifier ->
         StatCard(
             label = stringResource(R.string.signal_memory),
             used = formatBytes(status.memUsed),
             total = formatBytes(status.memTotal),
             fraction = status.memFraction,
             color = usageColor(status.memFraction, memWarn, CtrlColors.Text),
-            modifier = Modifier.weight(1f),
+            modifier = m,
         )
+    }
+    val rootDisk = @Composable { m: Modifier ->
         StatCard(
             label = stringResource(R.string.signal_root_disk),
             used = formatBytes(status.rootUsed),
             total = formatBytes(status.rootTotal),
             fraction = status.rootFraction,
             color = usageColor(status.rootFraction, diskWarn, CtrlColors.Text),
-            modifier = Modifier.weight(1f),
+            modifier = m,
         )
+    }
+    // With large text "Memory" doesn't fit in half the width in every language: the two cards go below each other.
+    if (LocalDensity.current.fontScale > 1.3f) Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        memory(Modifier.fillMaxWidth())
+        rootDisk(Modifier.fillMaxWidth())
+    } else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        memory(Modifier.weight(1f))
+        rootDisk(Modifier.weight(1f))
     }
     CtrlCard(onClick = onClick) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -376,7 +389,7 @@ private fun StatCard(label: String, used: String, total: String, fraction: Doubl
                     withStyle(SpanStyle(fontSize = 13.sp, color = CtrlColors.Muted, letterSpacing = 0.sp)) { append(" / $total") }
                 },
                 style = CtrlType.Readout.copy(fontSize = 22.sp),
-                maxLines = 2, overflow = TextOverflow.Ellipsis,
+                maxLines = roomFor(2), overflow = TextOverflow.Ellipsis,
             )
             UsageBar(fraction, color)
         }
@@ -386,12 +399,13 @@ private fun StatCard(label: String, used: String, total: String, fraction: Doubl
 @Composable
 private fun Meter(label: String, value: String, fraction: Double?, color: Color) {
     Column {
-        Row {
-            Text(label, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
-            Text(value, style = CtrlType.Mono, color = CtrlColors.Muted)
-            if (fraction != null) {
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.percent, percent(fraction)), style = CtrlType.Mono.copy(fontWeight = FontWeight.SemiBold))
+        TitleAndValue({ Text(label, it, style = MaterialTheme.typography.labelLarge) }, Alignment.Top) {
+            Row {
+                Text(value, Modifier.weight(1f, fill = false), style = CtrlType.Mono, color = CtrlColors.Muted)
+                if (fraction != null) {
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.percent, percent(fraction)), style = CtrlType.Mono.copy(fontWeight = FontWeight.SemiBold))
+                }
             }
         }
         Spacer(Modifier.height(6.dp))

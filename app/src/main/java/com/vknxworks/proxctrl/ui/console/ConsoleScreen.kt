@@ -523,6 +523,20 @@ fun ConsoleScreen(target: ConsoleTarget, title: String) {
     }
     androidx.activity.compose.BackHandler(enabled = showingText) { consoleText = null }
 
+    // Rotate takes the focus from the typing field. With a hardware keyboard the next letters then went nowhere, and
+    // Enter pressed the bar's Back button, which ends the session.
+    var typingBeforeTurn by remember { mutableStateOf(false) }
+    var keyboardBeforeTurn by remember { mutableStateOf(false) }
+    LaunchedEffect(androidx.compose.ui.platform.LocalConfiguration.current.orientation) {
+        if (!typingBeforeTurn) return@LaunchedEffect
+        delay(300)
+        typingBeforeTurn = false
+        if (!covered && consoleText == null && !fieldFocused) {
+            runCatching { focus.requestFocus() }
+            if (!keyboardBeforeTurn) keyboard?.hide()
+        }
+    }
+
     // Covered: drop the keyboard field's focus and close the keyboard (the session stays open). Uncovered
     // again: a terminal that had the keyboard up gets it back, so you can carry on typing.
     var hadKeyboard by remember { mutableStateOf(false) }
@@ -574,6 +588,8 @@ fun ConsoleScreen(target: ConsoleTarget, title: String) {
                 }
             }
             IconButton(onClick = {
+                typingBeforeTurn = fieldFocused
+                keyboardBeforeTurn = imeVisible
                 landscape = !landscape
                 activity?.requestedOrientation = if (landscape) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
             }) { Icon(Icons.Outlined.ScreenRotation, stringResource(R.string.console_rotate), tint = androidx.compose.ui.graphics.Color.White) }

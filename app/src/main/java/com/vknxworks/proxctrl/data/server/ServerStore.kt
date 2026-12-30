@@ -33,7 +33,10 @@ class ServerStore(
     private val sp: SharedPreferences,
     private val box: SecretBox,
     lock: Sealer,
-    /** Whether new secrets are also sealed with the app lock's key (app lock on, background checks off). */
+    /**
+     * Whether secrets written now are also sealed with the app lock's key (app lock on, background checks off). Asked only
+     * under this store's own lock, see [com.vknxworks.proxctrl.data.lock.SealNow].
+     */
     private val sealing: () -> Boolean,
 ) {
     private val texts = SavedTexts(box, lock)
@@ -199,9 +202,10 @@ class ServerStore(
     fun saveSecrets(id: String, s: ServerSecrets) {
         makeRoom()
         val e = sp.edit()
+        val seal = sealing()
         fun put(what: String, plain: String) {
             if (plain.isEmpty() && what in s.unreadable) return
-            e.putString(secretKey(id, what), texts.write(plain, sealing()))
+            e.putString(secretKey(id, what), texts.write(plain, seal))
         }
         put("token", s.tokenSecret)
         put("password", s.password)
@@ -213,10 +217,11 @@ class ServerStore(
     /**
      * Stores every server's secrets again, sealed with the app lock's key or not, and with a new Keystore key when they
      * have one from an earlier version. All or nothing: it throws when one can't be written the other way now. What can't
-     * be opened any more stays as it is.
+     * be opened any more stays as it is. [sealed] is asked once it is this one's turn, so the last change of the settings counts.
      */
     @Synchronized
-    fun resealAll(seal: Boolean) {
+    fun resealAll(sealed: () -> Boolean = sealing) {
+        val seal = sealed()
         val e = sp.edit()
         var changed = false
         for (server in _servers.value) for (what in SECRETS) {

@@ -53,6 +53,7 @@ import com.vknxworks.proxctrl.data.storage.ZfsPool
 import com.vknxworks.proxctrl.ui.components.ConnectionBanner
 import com.vknxworks.proxctrl.ui.components.Group
 import com.vknxworks.proxctrl.ui.components.GroupRow
+import com.vknxworks.proxctrl.ui.components.roomFor
 import com.vknxworks.proxctrl.ui.components.ScreenTopBar
 import com.vknxworks.proxctrl.ui.components.UsageBar
 import com.vknxworks.proxctrl.ui.components.errorMessage
@@ -221,7 +222,7 @@ private fun DiskRow(d: DiskInfo, onClick: () -> Unit) {
             Text(
                 listOf(d.devpath, d.model.ifBlank { d.vendor }).filter { it.isNotBlank() }.joinToString("  "),
                 style = MaterialTheme.typography.bodyLarge,
-                maxLines = 2,
+                maxLines = roomFor(2),
                 overflow = TextOverflow.Ellipsis,
             )
             Text(

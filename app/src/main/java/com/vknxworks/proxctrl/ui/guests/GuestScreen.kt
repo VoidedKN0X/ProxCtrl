@@ -1,5 +1,6 @@
 package com.vknxworks.proxctrl.ui.guests
 
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import com.vknxworks.proxctrl.ui.components.CtrlMenuItem
 import com.vknxworks.proxctrl.ui.components.CtrlDropdownMenu
@@ -71,6 +72,7 @@ import com.vknxworks.proxctrl.data.guests.GuestResources
 import com.vknxworks.proxctrl.data.guests.ResourcesApi
 import com.vknxworks.proxctrl.data.guests.CreateApi
 import com.vknxworks.proxctrl.ui.components.TaskCard
+import com.vknxworks.proxctrl.ui.components.TitleAndValue
 import com.vknxworks.proxctrl.ui.components.TypedConfirmDialog
 import com.vknxworks.proxctrl.ui.components.ShieldScreen
 import com.vknxworks.proxctrl.ui.components.rememberTaskTracker
@@ -682,14 +684,16 @@ private fun Header(guest: Guest?, status: GuestStatus?, ref: GuestRef, tagColors
         else -> stringResource(R.string.status_unknown)
     }
     Column(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            StatusDot(if (hibernated) "paused" else state, size = 12.dp)
-            Spacer(Modifier.width(10.dp))
-            Text(
-                stringResource(R.string.guest_status_line, stateLabel, ref.node),
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Spacer(Modifier.weight(1f))
+        TitleAndValue({ m ->
+            Row(m, verticalAlignment = Alignment.CenterVertically) {
+                StatusDot(if (hibernated) "paused" else state, size = 12.dp)
+                Spacer(Modifier.width(10.dp))
+                Text(
+                    stringResource(R.string.guest_status_line, stateLabel, ref.node),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+            }
+        }) {
             if (state == "running" && status != null) {
                 Text(stringResource(R.string.uptime_value, formatUptime(status.uptime)), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -712,13 +716,15 @@ private fun Header(guest: Guest?, status: GuestStatus?, ref: GuestRef, tagColors
 private fun PowerRow(guest: Guest, runState: String?, allowed: Boolean, onAction: (PowerAction) -> Unit) {
     var menu by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 8.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        // With large text the words don't fit four in a row: each button as wide as its word, on as many rows as that takes.
+        val large = LocalDensity.current.fontScale > 1.3f
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
             PowerAction.BULK.forEach { action ->
                 CtrlSecondaryButton(
                     onClick = { onAction(action) },
                     enabled = allowed && action.appliesTo(guest, runState),
-                    modifier = Modifier.weight(1f).heightIn(min = 56.dp),
-                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+                    modifier = (if (large) Modifier else Modifier.weight(1f)).heightIn(min = 56.dp),
+                    contentPadding = PaddingValues(horizontal = if (large) 16.dp else 4.dp, vertical = 8.dp),
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(action.icon(), null, Modifier.size(20.dp))
@@ -788,12 +794,13 @@ private fun UsageGroup(guest: Guest?, status: GuestStatus?, diskWarn: Int) {
 @Composable
 private fun UsageLine(label: String, value: String, fraction: Double?, color: androidx.compose.ui.graphics.Color) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
-        Row {
-            Text(label, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
-            Text(value, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (fraction != null) {
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.percent, percent(fraction)), style = MaterialTheme.typography.labelLarge)
+        TitleAndValue({ Text(label, it, style = MaterialTheme.typography.labelLarge) }, Alignment.Top) {
+            Row {
+                Text(value, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (fraction != null) {
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.percent, percent(fraction)), style = MaterialTheme.typography.labelLarge)
+                }
             }
         }
         Spacer(Modifier.height(6.dp))

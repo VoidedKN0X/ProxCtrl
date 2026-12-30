@@ -82,6 +82,7 @@ import com.vknxworks.proxctrl.ui.components.ConnectionBanner
 import com.vknxworks.proxctrl.ui.components.EmptyState
 import com.vknxworks.proxctrl.ui.components.GroupSlice
 import com.vknxworks.proxctrl.ui.components.PillButton
+import com.vknxworks.proxctrl.ui.components.roomFor
 import com.vknxworks.proxctrl.ui.components.ScreenTopBar
 import com.vknxworks.proxctrl.ui.components.TaskCard
 import com.vknxworks.proxctrl.ui.components.TypedConfirmDialog
@@ -326,7 +327,7 @@ private fun BackupRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (backup.notes.isNotBlank()) {
-                Text(backup.notes, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                Text(backup.notes, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = roomFor(3), overflow = TextOverflow.Ellipsis)
             }
             if (backup.verification == "failed") {
                 Text(stringResource(R.string.backup_verify_failed), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)

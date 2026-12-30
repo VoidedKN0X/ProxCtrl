@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -288,7 +289,7 @@ private fun SummaryLine(all: List<Guest>, shown: Int) {
     val lxc = all.count { it.type == GuestType.LXC && !it.isTemplate }
     val vms = all.count { it.type == GuestType.QEMU && !it.isTemplate }
     val running = all.count { it.isRunning }
-    Row(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+    FlowRow(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(stringResource(R.string.guests_summary, lxc, vms, running), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (shown != all.size) {
             Text(stringResource(R.string.guests_filtered, shown, all.size), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)

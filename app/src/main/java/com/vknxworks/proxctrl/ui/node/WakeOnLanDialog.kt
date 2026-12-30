@@ -1,5 +1,6 @@
 package com.vknxworks.proxctrl.ui.node
 
+import androidx.compose.ui.platform.LocalDensity
 import com.vknxworks.proxctrl.ui.components.CtrlDialog
 import com.vknxworks.proxctrl.ui.components.CtrlTextField
 import androidx.compose.foundation.layout.Column
@@ -70,7 +71,7 @@ internal fun WakeOnLanDialog(
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false, keyboardType = KeyboardType.Ascii),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Row {
+                val address = @Composable { m: Modifier ->
                     CtrlTextField(
                         value = broadcast,
                         onValueChange = { broadcast = it },
@@ -78,9 +79,10 @@ internal fun WakeOnLanDialog(
                         label = { Text(stringResource(R.string.node_wol_broadcast)) },
                         isError = !broadcastOk,
                         keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Uri),
-                        modifier = Modifier.weight(1f),
+                        modifier = m,
                     )
-                    Spacer(Modifier.width(8.dp))
+                }
+                val portField = @Composable { m: Modifier ->
                     CtrlTextField(
                         value = port,
                         onValueChange = { v -> port = v.filter(Char::isDigit).take(5) },
@@ -88,9 +90,12 @@ internal fun WakeOnLanDialog(
                         label = { Text(stringResource(R.string.node_wol_port)) },
                         isError = !portOk,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.width(96.dp),
+                        modifier = m,
                     )
                 }
+                // With large text the name of the field breaks in the middle of a word when the port stands beside it.
+                if (LocalDensity.current.fontScale > 1.3f) { address(Modifier.fillMaxWidth()); portField(Modifier.fillMaxWidth()) }
+                else Row { address(Modifier.weight(1f)); Spacer(Modifier.width(8.dp)); portField(Modifier.width(96.dp)) }
                 Text(
                     stringResource(R.string.node_wol_broadcast_hint),
                     style = MaterialTheme.typography.bodySmall,

@@ -1,4 +1,5 @@
 package com.vknxworks.proxctrl.ui.guests
+import androidx.compose.foundation.layout.FlowRow
 import com.vknxworks.proxctrl.ui.components.NoAutofill
 
 import androidx.compose.foundation.layout.Row
@@ -236,7 +237,7 @@ fun CreateLxcScreen() {
                 StorageChips(tmplStorages, tmplStorage, allowed = { true }) { tmplStorage = it; template = null }
                 val ts = tmplStorage
                 val canDownload = ts != null && c.sessions.canWrite("/storage/$ts", StorageApi.PRIV_TEMPLATE)
-                Row(Modifier.padding(horizontal = Gutter), verticalAlignment = Alignment.CenterVertically) {
+                FlowRow(Modifier.padding(horizontal = Gutter), itemVerticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick = { ts?.let { nav.navigate(StorageTemplatesRoute(node, it)) } }, enabled = canDownload) {
                         Icon(Icons.Outlined.Download, null, Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))

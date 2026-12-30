@@ -141,7 +141,7 @@
     <string name="remove_server_title">%1$s entfernen?</string>
     <string name="remove_server_body">ProxCtrl vergisst diesen Server und löscht sein gespeichertes Token oder Passwort vom Handy. Am Server selbst ändert sich nichts.</string>
     <string name="remove">Entfernen</string>
-    <string name="read_only_mode">Nur-Lesen-Modus</string>
+    <string name="read_only_mode">Nur-Lesen-\u200BModus</string>
     <string name="read_only_mode_subtitle">Alle Aktionen ausblenden, die etwas an diesem Server ändern</string>
     <string name="cert_pinned">Fixiertes Zertifikat</string>
     <string name="cert_system">Von deinem Handy vertrautes Zertifikat</string>
@@ -440,7 +440,7 @@
     <string name="last_check_never">Noch nicht geprüft</string>
     <string name="last_check_failed">Letzte Prüfung %1$s: Server nicht erreichbar</string>
     <string name="group_push">Push von Proxmox</string>
-    <string name="push_title">Proxmox-Benachrichtigungen erhalten</string>
+    <string name="push_title">Proxmox-\u200BBenachrichtigungen erhalten</string>
     <string name="push_subtitle">Über die ntfy-App und deinen eigenen ntfy-Server</string>
     <string name="push_no_ntfy">ntfy ist nicht installiert. Push von Proxmox kommt nur über die ntfy-App: Installiere sie, verbinde sie mit deinem ntfy-Server und komm dann hierher zurück. Hintergrundprüfungen funktionieren auch ohne.</string>
     <string name="push_install_ntfy">ntfy installieren</string>
@@ -1551,7 +1551,7 @@
     <string name="hfw_aliases">Aliasse</string>
     <string name="hfw_aliases_footer">Ein Name für eine Adresse oder ein Netzwerk, zur Verwendung in Regeln. Zum Löschen antippen.</string>
     <string name="hfw_none">Keine</string>
-    <string name="hfw_group_add">Sicherheitsgruppe hinzufügen</string>
+    <string name="hfw_group_add">Sicherheits\u00ADgruppe hinzufügen</string>
     <string name="hfw_ipset_add">IP-Set hinzufügen</string>
     <string name="hfw_alias_add">Alias hinzufügen</string>
     <string name="hfw_entry_add">Adresse hinzufügen</string>

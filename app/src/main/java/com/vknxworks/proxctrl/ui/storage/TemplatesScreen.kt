@@ -54,6 +54,7 @@ import com.vknxworks.proxctrl.ui.components.CtrlDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import com.vknxworks.proxctrl.ui.components.roomFor
 import com.vknxworks.proxctrl.ui.components.ScreenTopBar
 import com.vknxworks.proxctrl.ui.components.TaskCard
 import com.vknxworks.proxctrl.ui.components.rememberTaskTracker
@@ -213,12 +214,12 @@ private fun TemplateRow(a: Appliance, downloaded: Boolean, enabled: Boolean, onD
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(a.headline.ifBlank { a.template }, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(a.headline.ifBlank { a.template }, style = MaterialTheme.typography.bodyLarge, maxLines = roomFor(2), overflow = TextOverflow.Ellipsis)
             Text(
                 listOfNotNull(a.template, a.version.takeIf { it.isNotBlank() }).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
+                maxLines = roomFor(2),
                 overflow = TextOverflow.Ellipsis,
             )
         }

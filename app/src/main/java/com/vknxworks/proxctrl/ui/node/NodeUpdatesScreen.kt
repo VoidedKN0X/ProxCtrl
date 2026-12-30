@@ -1,5 +1,8 @@
 package com.vknxworks.proxctrl.ui.node
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import com.vknxworks.proxctrl.ui.components.CtrlDialog
 import com.vknxworks.proxctrl.ui.components.CtrlSecondaryButton
@@ -60,6 +63,7 @@ import com.vknxworks.proxctrl.data.node.PackageUpdate
 import com.vknxworks.proxctrl.ui.components.ConnectionBanner
 import com.vknxworks.proxctrl.ui.components.EmptyState
 import com.vknxworks.proxctrl.ui.components.GroupSlice
+import com.vknxworks.proxctrl.ui.components.roomFor
 import com.vknxworks.proxctrl.ui.components.ScreenTopBar
 import com.vknxworks.proxctrl.ui.components.TaskCard
 import com.vknxworks.proxctrl.ui.components.errorMessage
@@ -128,7 +132,13 @@ fun NodeUpdatesScreen(node: String) {
 
                         kernel?.takeIf { it.rebootRequired }?.let { k -> RebootCard(k) }
 
-                        Row(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 8.dp)) {
+                        // Below each other with large text: half the width is too little for the words then.
+                        FlowRow(
+                            Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            maxItemsInEachRow = if (LocalDensity.current.fontScale > 1.3f) 1 else 2,
+                        ) {
                             if (server?.readOnly == false) {
                                 CtrlSecondaryButton(
                                     onClick = {
@@ -150,7 +160,6 @@ fun NodeUpdatesScreen(node: String) {
                                 }
                             }
                             if (canShell) {
-                                if (server?.readOnly == false) Spacer(Modifier.width(8.dp))
                                 CtrlSecondaryButton(
                                     onClick = { nav.navigate(ConsoleRoute(kind = "node", node = node, title = context.getString(R.string.node_shell_title, node))) },
                                     modifier = Modifier.weight(1f),
@@ -252,7 +261,7 @@ private fun UpdateRow(u: PackageUpdate, onClick: () -> Unit) {
         )
         val meta = listOf(u.title, u.origin).filter { it.isNotBlank() }.joinToString(" · ")
         if (meta.isNotBlank()) {
-            Text(meta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(meta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = roomFor(2), overflow = TextOverflow.Ellipsis)
         }
     }
 }

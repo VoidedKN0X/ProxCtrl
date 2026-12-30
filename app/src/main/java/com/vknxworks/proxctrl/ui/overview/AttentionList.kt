@@ -40,6 +40,7 @@ import com.vknxworks.proxctrl.ui.components.formatBytes
 import com.vknxworks.proxctrl.ui.components.percent
 import com.vknxworks.proxctrl.ui.components.relativeTime
 import com.vknxworks.proxctrl.ui.components.relativeTimeInline
+import com.vknxworks.proxctrl.ui.components.roomFor
 import com.vknxworks.proxctrl.ui.tasks.taskDescription
 import com.vknxworks.proxctrl.ui.theme.Gutter
 import com.vknxworks.proxctrl.ui.theme.Health
@@ -203,9 +204,9 @@ private fun AttentionRow(item: AttentionItem, onOpen: (AttentionTarget) -> Unit)
         SeverityIcon(item.severity)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(title(item), style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(title(item), style = MaterialTheme.typography.bodyLarge, maxLines = roomFor(2), overflow = TextOverflow.Ellipsis)
             detail(item)?.let {
-                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = roomFor(3), overflow = TextOverflow.Ellipsis)
             }
         }
         if (target != null) Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)

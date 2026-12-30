@@ -45,7 +45,7 @@ class ServerStoreTest {
         val before = map.toMap()
         for (sealed in listOf(true, false)) {
             box.failing = 1
-            assertThrows(StorageBusyException::class.java) { store().resealAll(sealed) }
+            assertThrows(StorageBusyException::class.java) { store().resealAll { sealed } }
             assertEquals(before, map)
         }
         box.failing = 1
@@ -56,7 +56,7 @@ class ServerStoreTest {
         box.dead = setOf("old")
         val before = map.toMap()
         val s = store()
-        s.resealAll(true)
+        s.resealAll { true }
         assertEquals(before, map)
         val login = s.secrets("a")
         assertEquals(setOf("password", "ticket", "csrf"), login.unreadable)
@@ -82,13 +82,25 @@ class ServerStoreTest {
 
     @Test fun lockedNothingIsWritten() {
         val s = store()
-        s.resealAll(true)
+        s.resealAll { true }
         seal = true
         lock.isOpen = false
         val before = map.toMap()
         assertThrows(LockedException::class.java) { s.saveSecrets("a", ServerSecrets(ticket = "t2")) }
-        assertThrows(LockedException::class.java) { s.resealAll(false) }
+        assertThrows(LockedException::class.java) { s.resealAll { false } }
         assertEquals(before, map)
+    }
+
+    /** Decided outside it, the answer could be out of date when the login is written: see SealNow. */
+    @Test fun whetherToSealIsAskedUnderTheStoresOwnLock() {
+        var asked = 0
+        lateinit var s: ServerStore
+        s = ServerStore(FakePrefs(map), box, lock) { assertTrue(Thread.holdsLock(s)); asked++; true }
+        s.resealAll()
+        s.saveSecrets("a", ServerSecrets(password = "secret", ticket = "t2", csrf = "c2"))
+        s.renewSecrets("a", ServerSecrets(password = "secret", ticket = "t3", csrf = "c3"))
+        assertEquals(3, asked)
+        assertEquals("new:<t3", map["secret_a_ticket"])
     }
 
     @Test fun aDamagedListIsSaidAndKept() {
@@ -131,7 +143,7 @@ class ServerStoreTest {
         val s = start()
         assertTrue(s.damaged && s.unread)
         assertEquals(emptyList<Server>(), s.servers.value)
-        s.resealAll(false)
+        s.resealAll { false }
         s.setActive(null)
         assertEquals("not written over", "x", copy.readText())
         assertFalse(s.readAgain())

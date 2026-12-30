@@ -416,13 +416,16 @@ private fun JobRow(
             }
         }
         if (showRun) {
-            Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            FlowRow(
+                Modifier.padding(top = 8.dp),
+                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
                 CtrlSecondaryButton(onClick = onRun, enabled = canRun) {
                     Icon(Icons.Outlined.PlayArrow, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(stringResource(R.string.storage_job_run))
                 }
-                Spacer(Modifier.width(8.dp))
                 CtrlSecondaryButton(onClick = onEdit, enabled = canEdit) {
                     Icon(Icons.Outlined.Edit, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))

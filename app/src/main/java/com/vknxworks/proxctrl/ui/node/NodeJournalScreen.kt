@@ -2,6 +2,7 @@ package com.vknxworks.proxctrl.ui.node
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -52,6 +53,7 @@ import com.vknxworks.proxctrl.ui.components.CtrlTextField
 import com.vknxworks.proxctrl.ui.components.PollWhileVisible
 import com.vknxworks.proxctrl.ui.components.ScreenTopBar
 import com.vknxworks.proxctrl.ui.components.errorMessage
+import com.vknxworks.proxctrl.ui.components.roomFor
 import com.vknxworks.proxctrl.ui.theme.CtrlColors
 import com.vknxworks.proxctrl.ui.theme.Gutter
 
@@ -143,12 +145,12 @@ fun NodeJournalScreen(node: String) {
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search, autoCorrectEnabled = false),
             modifier = Modifier.fillMaxWidth().padding(horizontal = Gutter),
         )
-        Row(Modifier.fillMaxWidth().padding(horizontal = Gutter), verticalAlignment = Alignment.CenterVertically) {
+        // With large text the words beside the filter took all its room: they go under it.
+        FlowRow(Modifier.fillMaxWidth().padding(horizontal = Gutter), itemVerticalAlignment = Alignment.CenterVertically) {
             FilterChip(
                 selected = problemsOnly,
                 onClick = { problemsOnly = !problemsOnly },
                 label = { Text(stringResource(R.string.node_journal_problems), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
-                modifier = Modifier.weight(1f, fill = false),
             )
             Text(
                 when {
@@ -158,8 +160,7 @@ fun NodeJournalScreen(node: String) {
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = CtrlColors.Muted,
-                maxLines = 1,
-                softWrap = false,
+                maxLines = roomFor(1),
                 modifier = Modifier.padding(start = 12.dp),
             )
         }

@@ -99,7 +99,7 @@ import com.vknxworks.proxctrl.ui.theme.CtrlType
 /** Mono, upper-case section label ("PRIVACY", "CPU LOAD"). */
 @Composable
 fun CtrlSectionLabel(text: String, modifier: Modifier = Modifier, color: Color = CtrlColors.Muted) {
-    Text(text.uppercase(), style = CtrlType.Label, color = color, modifier = modifier, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Text(text.uppercase(), style = CtrlType.Label, color = color, modifier = modifier, maxLines = roomFor(1), overflow = TextOverflow.Ellipsis)
 }
 
 /** The "<NAME>/CTRL" wordmark with the slash in the accent. [name] is e.g. "PROX". */
@@ -232,8 +232,8 @@ fun CtrlListRow(
                 Spacer(Modifier.width(10.dp))
             }
             Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (!subtitle.isNullOrBlank()) Text(subtitle, style = CtrlType.Mono.copy(fontSize = MaterialTheme.typography.labelSmall.fontSize), color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), maxLines = roomFor(1), overflow = TextOverflow.Ellipsis)
+                if (!subtitle.isNullOrBlank()) Text(subtitle, style = CtrlType.Mono.copy(fontSize = MaterialTheme.typography.labelSmall.fontSize), color = CtrlColors.Muted, maxLines = roomFor(1), overflow = TextOverflow.Ellipsis)
             }
             if (status != null) {
                 Spacer(Modifier.width(10.dp))

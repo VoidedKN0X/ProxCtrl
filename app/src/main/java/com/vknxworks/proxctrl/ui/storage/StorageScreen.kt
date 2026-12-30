@@ -1,6 +1,7 @@
 package com.vknxworks.proxctrl.ui.storage
 
 import androidx.compose.foundation.lazy.rememberLazyListState
+import com.vknxworks.proxctrl.ui.components.roomFor
 import com.vknxworks.proxctrl.ui.nav.ScrollToTopOnReselect
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -225,7 +226,7 @@ private fun StorageRow(s: StorageInfo, warnAt: Int, onClick: () -> Unit) {
                 },
             )
             Spacer(Modifier.width(10.dp))
-            TitleAndValue({ Text(s.id, it, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis) }) {
+            TitleAndValue({ Text(s.id, it, style = MaterialTheme.typography.bodyLarge, maxLines = roomFor(1), overflow = TextOverflow.Ellipsis) }) {
                 Text(
                     listOfNotNull(s.type, if (s.shared) stringResource(R.string.storage_shared) else null).joinToString(" · "),
                     style = MaterialTheme.typography.labelMedium,

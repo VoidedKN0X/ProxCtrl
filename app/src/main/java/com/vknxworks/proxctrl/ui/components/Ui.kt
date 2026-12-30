@@ -319,7 +319,7 @@ private fun RowTexts(title: String, subtitle: String?, titleColor: Color, modifi
     Column(modifier) {
         // A soft hyphen in a title only counts with hyphenation on; without it a long word breaks at any letter.
         val hyphens = if ('\u00AD' in title) Hyphens.Auto else Hyphens.None
-        Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium, hyphens = hyphens), color = titleColor, maxLines = 4, overflow = TextOverflow.Ellipsis)
+        Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium, hyphens = hyphens), color = titleColor, maxLines = 6, overflow = TextOverflow.Ellipsis)
         if (!subtitle.isNullOrBlank()) {
             Text(
                 subtitle,
@@ -353,7 +353,7 @@ fun GroupRow(
     ) {
         if (icon != null) RowIcon(icon, iconTint)
         // A row that only shows information says all of it; one you tap keeps to six lines.
-        RowTexts(title, subtitle, titleColor, Modifier.weight(1f), subtitleLines = if (onClick == null) Int.MAX_VALUE else 6)
+        RowTexts(title, subtitle, titleColor, Modifier.weight(1f), subtitleLines = if (onClick == null) Int.MAX_VALUE else 10)
         if (trailing != null) {
             Spacer(Modifier.width(12.dp))
             trailing()
@@ -506,6 +506,10 @@ fun EmptyState(
     }
     }
 }
+
+/** How many lines a text may take: with large text three times as many, so that what fitted in [n] lines still does. */
+@Composable
+fun roomFor(n: Int): Int = if (LocalDensity.current.fontScale > 1.3f) n * 3 else n
 
 /**
  * A title with a value at its right. With large text a value that doesn't fit beside the whole title goes under it, so

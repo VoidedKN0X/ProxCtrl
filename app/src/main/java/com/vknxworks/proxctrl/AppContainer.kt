@@ -10,6 +10,7 @@ import com.vknxworks.proxctrl.data.lock.AppLock
 import com.vknxworks.proxctrl.data.lock.LockPrefs
 import com.vknxworks.proxctrl.data.lock.LockReset
 import com.vknxworks.proxctrl.data.lock.LockVault
+import com.vknxworks.proxctrl.data.lock.SealNow
 import com.vknxworks.proxctrl.data.notify.CheckStore
 import com.vknxworks.proxctrl.data.notify.Notifier
 import com.vknxworks.proxctrl.data.notify.NotifySettingsRepository
@@ -77,7 +78,9 @@ class AppContainer(val context: Context) {
     /** Background work (notifications) can't read the logins right now. */
     fun backgroundBlocked(): Boolean = sealing() && !vault.isOpen
 
-    val serverStore = ServerStore(context, vault, ::sealing)
+    /** The same for whoever writes a login, also while the lock is being turned off. */
+    private val sealNow = SealNow(::sealing)
+    val serverStore = ServerStore(context, vault) { sealNow() }
     /** Which saved sign-ins were refused: those aren't sent again by themselves. */
     private val refusals by lazy { context.getSharedPreferences(SignIns.PREFS, Context.MODE_PRIVATE) }
     val refusedNotice = RefusedNotice(
@@ -113,7 +116,7 @@ class AppContainer(val context: Context) {
             lockPrefs.backgroundChecks = backgroundChecks
             vault.setUp(pin)
             // The PIN counts from here on; what fails now is done at the next unlock.
-            runCatching { serverStore.resealAll(sealing()) }
+            runCatching { serverStore.resealAll() }
         }
         // The old lock (phone's screen lock) is replaced by the PIN; "Confirm changes" stays as it was.
         // Only the old lock's switch, which no longer counts once there is a PIN: the PIN is on, whether this is saved or not.
@@ -125,16 +128,17 @@ class AppContainer(val context: Context) {
         // Without its settings nothing changes: "Confirm changes" would stay on in them, and look like the old lock.
         val was = settings.saved() ?: throw IOException("the settings can't be read")
         withContext(Dispatchers.Default) {
-            vault.turnOff(
+            sealNow.turnOff(
+                vault,
                 sealAgain = {
                     // Still on: sealed again at once, and "Confirm changes" as it was. What can't be saved now either is sealed at the next unlock.
                     withContext(NonCancellable) {
-                        runCatching { serverStore.resealAll(sealing()) }
+                        runCatching { serverStore.resealAll() }
                         runCatching { settings.update(quiet = true) { it.copy(lockOnOpen = was.lockOnOpen, lockChanges = was.lockChanges) } }
                     }
                 },
             ) {
-                serverStore.resealAll(false)
+                serverStore.resealAll()
                 settings.update(quiet = true) { it.copy(lockOnOpen = false, lockChanges = false) }
             }
         }
@@ -148,7 +152,7 @@ class AppContainer(val context: Context) {
      */
     suspend fun setBackgroundChecks(on: Boolean): Boolean = withContext(Dispatchers.Default) {
         runCatching {
-            serverStore.resealAll(vault.enabled && !on)
+            serverStore.resealAll { sealNow { vault.enabled && !on } }
             lockPrefs.backgroundChecks = on
         }.isSuccess
     }
@@ -197,7 +201,7 @@ class AppContainer(val context: Context) {
         AppLock.markUnlocked()
         sessions.setLocked(false)
         // Seal any login left unsealed (ProxCtrl stopped between setting up the lock and sealing them).
-        if (vault.enabled) appScope.launch(Dispatchers.Default) { runCatching { serverStore.resealAll(sealing()) } }
+        if (vault.enabled) appScope.launch(Dispatchers.Default) { runCatching { serverStore.resealAll() } }
     }
 
     /**
@@ -215,7 +219,7 @@ class AppContainer(val context: Context) {
 
     init {
         // Without the lock's seal nothing else moves the logins to a new Keystore key, while the old one still works.
-        if (!sealing()) appScope.launch(Dispatchers.IO) { runCatching { serverStore.resealAll(false) } }
+        if (!sealing()) appScope.launch(Dispatchers.IO) { runCatching { serverStore.resealAll() } }
     }
 
     val guests = GuestRepository(context, sessions, appScope, sealedCache)
