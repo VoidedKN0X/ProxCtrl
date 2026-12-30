@@ -9,7 +9,7 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 Not checked on a phone yet.
 
 ### Fixed
-- **Turning the app lock off no longer loses a login.** When Proxmox gave ProxCtrl a new ticket in the moment the lock went off, that login, its password too, was saved with the lock's key, which is deleted right after. At the next start ProxCtrl asked you to sign in again. Now nothing is saved with that key any more once the lock is being turned off.
+- **Turning the app lock off could lose a server's login.** If Proxmox gave ProxCtrl a new ticket in the moment the lock went off, that server's whole saved login, its password too, was saved with the lock's key, which is deleted right after. At the next start ProxCtrl asked you to sign in again. It takes a rare moment; it was seen in a test copy that waits there on purpose. Now nothing is saved with that key any more once the lock is being turned off.
 - **With large text, words no longer stand one letter per line.** In German this happened to the count above the list of guests, to a guest's disks, to the heading of the network chart, and to "Refresh" where a container gets its template.
 - **With large text, a guest's power buttons show their whole words**, and so do the buttons for several guests at once. They take two rows then, instead of one with cut-off words.
 - With large text, buttons and values that don't fit beside each other go below each other: memory and disk on the Overview page, how long a guest has been running, "Refresh" and "Shell" on the updates page, "Run now" and "Edit" of a backup job, the count of lines in the system log, and the two fields for Wake-on-LAN.
