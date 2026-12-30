@@ -16,6 +16,7 @@ fun ServerStore(context: Context, vault: LockVault, sealing: () -> Boolean) = Se
     TwicePrefs.of(context, "servers"),
     KeystoreCrypto,
     object : Sealer {
+        override val isOn get() = vault.enabled
         override val isOpen get() = vault.isOpen
         override fun isSealed(plain: String) = LockVault.isSealed(plain)
         override fun seal(plain: String) = vault.seal(plain)

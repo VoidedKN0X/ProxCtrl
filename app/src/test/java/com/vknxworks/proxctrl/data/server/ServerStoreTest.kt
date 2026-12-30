@@ -26,7 +26,7 @@ class ServerStoreTest {
         override fun pause() = Unit
     }
 
-    private class Lock(override var isOpen: Boolean = true) : Sealer {
+    private class Lock(override var isOpen: Boolean = true, override var isOn: Boolean = true) : Sealer {
         override fun isSealed(plain: String) = plain.startsWith("<")
         override fun seal(plain: String) = if (isOpen) "<$plain" else null
         override fun open(sealed: String) = if (isOpen) sealed.removePrefix("<") else null
