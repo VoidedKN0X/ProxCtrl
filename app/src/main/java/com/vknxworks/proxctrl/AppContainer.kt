@@ -151,10 +151,10 @@ class AppContainer(val context: Context) {
      * logins couldn't be written the other way just now; nothing changed then.
      */
     suspend fun setBackgroundChecks(on: Boolean): Boolean = withContext(Dispatchers.Default) {
-        runCatching {
-            serverStore.resealAll { sealNow { vault.enabled && !on } }
-            lockPrefs.backgroundChecks = on
-        }.isSuccess
+        val was = lockPrefs.backgroundChecks
+        // First, so that a login renewed meanwhile is already written the new way.
+        lockPrefs.backgroundChecks = on
+        runCatching { serverStore.resealAll() }.onFailure { lockPrefs.backgroundChecks = was }.isSuccess
     }
 
     /**
