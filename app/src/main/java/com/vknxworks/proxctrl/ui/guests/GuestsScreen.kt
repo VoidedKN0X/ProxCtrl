@@ -64,7 +64,7 @@ import com.vknxworks.proxctrl.ui.components.PollWhileVisible
 import com.vknxworks.proxctrl.ui.components.StaleBanner
 import com.vknxworks.proxctrl.ui.components.TabTitle
 import com.vknxworks.proxctrl.ui.components.keyboardOnItsSide
-import com.vknxworks.proxctrl.ui.components.showNow
+import com.vknxworks.proxctrl.ui.components.rememberMessages
 import com.vknxworks.proxctrl.ui.nav.GuestRoute
 import com.vknxworks.proxctrl.ui.nav.LocalNavigator
 import com.vknxworks.proxctrl.ui.theme.Gutter
@@ -97,6 +97,7 @@ fun GuestsScreen() {
     var pendingAction by remember { mutableStateOf<PowerAction?>(null) }
     var refreshing by remember { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
+    val messages = rememberMessages(snackbar)
 
     PollWhileVisible(server?.id, POLL_MS) {
         c.guests.refresh()
@@ -278,7 +279,7 @@ fun GuestsScreen() {
                     scope.launch {
                         val message = runBulk(context, client, action, targets)
                         c.guests.refresh()
-                        snackbar.showNow(message)
+                        messages.say(message)
                     }
                 }
             },

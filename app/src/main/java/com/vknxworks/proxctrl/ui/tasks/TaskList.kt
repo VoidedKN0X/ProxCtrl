@@ -54,7 +54,7 @@ import com.vknxworks.proxctrl.ui.components.EmptyState
 import com.vknxworks.proxctrl.ui.components.PollWhileVisible
 import com.vknxworks.proxctrl.ui.components.StaleBanner
 import com.vknxworks.proxctrl.ui.components.errorMessage
-import com.vknxworks.proxctrl.ui.components.showNow
+import com.vknxworks.proxctrl.ui.components.rememberMessages
 import com.vknxworks.proxctrl.ui.nav.LocalNavigator
 import com.vknxworks.proxctrl.ui.theme.Gutter
 import kotlinx.coroutines.launch
@@ -85,6 +85,7 @@ fun TaskListContent(
     val server = active?.server
     val client = active?.client
     val snackbar = remember { SnackbarHostState() }
+    val messages = rememberMessages(snackbar)
 
     var nodes by remember(server?.id) { mutableStateOf<List<String>?>(null) }
     var running by remember(server?.id) { mutableStateOf<List<ProxTask>>(emptyList()) }
@@ -288,7 +289,7 @@ fun TaskListContent(
                         errorMessage(context, e, server?.host.orEmpty(), server?.auth)
                     }
                     loadRunning(cl)
-                    snackbar.showNow(message)
+                    messages.say(message)
                 }
             },
         )

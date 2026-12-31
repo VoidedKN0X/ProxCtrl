@@ -48,6 +48,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -83,6 +84,9 @@ import com.vknxworks.proxctrl.ui.theme.CtrlType
 import com.vknxworks.proxctrl.ui.theme.Gutter
 import com.vknxworks.proxctrl.ui.theme.PulseColors
 import com.vknxworks.proxctrl.ui.theme.pulseBackground
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
 // ---------- Top bars ----------
 
@@ -547,8 +551,19 @@ fun TitleAndValue(title: @Composable (Modifier) -> Unit, alignment: Alignment.Ve
     }
 }
 
-/** Shows [message] in place of the one that is still there: the newest is never waited for. */
-suspend fun SnackbarHostState.showNow(message: String) {
-    currentSnackbarData?.dismiss()
-    showSnackbar(message)
+/** Messages at the bottom of a page: the newest shows at once, one still there or still waiting makes room for it. */
+class Messages(private val host: SnackbarHostState, private val scope: CoroutineScope) {
+    private var saying: Job? = null
+
+    /** Doesn't wait until the message is gone, so nothing after it is held up. */
+    fun say(message: String) {
+        saying?.cancel()
+        saying = scope.launch { host.showSnackbar(message) }
+    }
+}
+
+@Composable
+fun rememberMessages(host: SnackbarHostState): Messages {
+    val scope = rememberCoroutineScope()
+    return remember(host) { Messages(host, scope) }
 }
