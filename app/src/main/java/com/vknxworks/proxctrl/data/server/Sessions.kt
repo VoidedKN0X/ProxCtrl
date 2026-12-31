@@ -89,13 +89,6 @@ class Sessions(
     @Volatile
     private var hadError = false
 
-    init {
-        signIns.onAccepted = { id -> if (id == active.value?.server?.id && _access.value.error is PveError.Unauthorized) refreshAccess() }
-        scope.launch {
-            active.collect { refreshAccess() }
-        }
-    }
-
     /** Retry was tapped: a login the active server refused may be sent once more. */
     fun tryAgain() {
         active.value?.server?.id?.let(signIns::tryAgain)
@@ -118,6 +111,13 @@ class Sessions(
     }
 
     private val lookAgain = LookAgain()
+
+    init {
+        signIns.onAccepted = { id -> if (id == active.value?.server?.id && _access.value.error is PveError.Unauthorized) refreshAccess() }
+        scope.launch {
+            active.collect { refreshAccess() }
+        }
+    }
 
     private fun unreachable(id: String) = id == active.value?.server?.id && _access.value.error is PveError.Unreachable
 

@@ -217,14 +217,14 @@ class AppContainer(val context: Context) {
         sealedCache.sealAll(listOf(File(context.noBackupFilesDir, "cache"), File(context.noBackupFilesDir, "notify")))
     }
 
+    val guests = GuestRepository(context, sessions, appScope, sealedCache)
+    val overview = OverviewRepository(context, sessions, guests, appScope, sealedCache)
+    val notifySettings = NotifySettingsRepository(settings.safe, appScope)
+
     init {
         // Without the lock's seal nothing else moves the logins to a new Keystore key, while the old one still works.
         if (!sealing()) appScope.launch(Dispatchers.IO) { runCatching { serverStore.resealAll() } }
     }
-
-    val guests = GuestRepository(context, sessions, appScope, sealedCache)
-    val overview = OverviewRepository(context, sessions, guests, appScope, sealedCache)
-    val notifySettings = NotifySettingsRepository(settings.safe, appScope)
 
     private companion object {
         const val DATA_KEY_ALIAS = "proxctrl_data_at_rest"

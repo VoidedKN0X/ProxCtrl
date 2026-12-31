@@ -127,17 +127,6 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
     /** The saved settings, or null while they can't be read. */
     suspend fun saved(): AppSettings? = stored.first().let { (s, real) -> s.takeIf { real } }
 
-    init {
-        // Versions before 1.0.2 stored the choice for the old opt-in stats under keys starting with
-        // "usage_". Nothing uses them any more, so they're deleted from the phone.
-        scope.launch {
-            // Only when they can be read: this isn't a change you asked for, so it isn't one to complain about.
-            safe.data.first().asMap().keys.filter { it.name.startsWith("usage_") }.takeIf { it.isNotEmpty() }?.let { old ->
-                runCatching { safe.edit { p -> old.forEach { p.remove(it) } } }
-            }
-        }
-    }
-
     private fun Preferences.toSettings() = AppSettings(
         theme = enumOr(this[K.theme], ThemeChoice.SYSTEM),
         dynamicColor = this[K.dynamic] ?: false,
@@ -158,6 +147,17 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
 
     /** A change that couldn't be saved although the settings can be read: the app says so ([com.vknxworks.proxctrl.ui.components.NotSavedNotice]). */
     val notSaved: SharedFlow<Unit> = _notSaved
+
+    init {
+        // Versions before 1.0.2 stored the choice for the old opt-in stats under keys starting with
+        // "usage_". Nothing uses them any more, so they're deleted from the phone.
+        scope.launch {
+            // Only when they can be read: this isn't a change you asked for, so it isn't one to complain about.
+            safe.data.first().asMap().keys.filter { it.name.startsWith("usage_") }.takeIf { it.isNotEmpty() }?.let { old ->
+                runCatching { safe.edit { p -> old.forEach { p.remove(it) } } }
+            }
+        }
+    }
 
     /** Throws an IOException, with nothing changed, when that isn't possible. [quiet]: whoever asks says so itself. */
     suspend fun update(quiet: Boolean = false, transform: (AppSettings) -> AppSettings) {
