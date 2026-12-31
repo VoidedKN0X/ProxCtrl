@@ -4,6 +4,14 @@ What changed in each ProxCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.19.6 (2026-12-31)
+
+Not checked on a phone yet.
+
+### Fixed
+- A field low on a page no longer ends up behind the keyboard: the password or the token secret when you add a server, and the command on a guest's agent page.
+- With the phone on its side and the keyboard open, a question with a field to type in shows the field, and its buttons can be scrolled to.
+
 ## v1.19.5 (2026-12-30)
 
 Checked before this release was published, with a made-up Proxmox server and test builds shrunk like the released ones, without a crash. **On a Samsung Galaxy S9:** the update from 1.19.4 with the app lock on, where the PIN and the login stayed; a wrong PIN, the lock off and on again, and the lock page on its side in English, German and Dutch; a new ticket that came while the lock went off, in test copies that wait six seconds there (1.19.4 lost the login, 1.19.5 kept it); a phone where 1.19.4 had lost it, updated to 1.19.5, where it said so, and signing in again worked; "Background checks while locked" off and on; with normal and the largest text, a container restarted, a backup and a backup job started, a job and a disk opened to change, and the log with problems only, in dark and light mode; with the largest text, two guests restarted together, the Wake-on-LAN address saved and removed, and "Refresh" for a container's template; the Overview page in German and French, also on its side; and "Rotate" in the console with typing before and after it (1.19.4 left the console). **On an Android emulator:** all other pages, sheets and questions with the largest text in German and French, upright and on their side, in a test build that wasn't shrunk; and a wrong PIN with the phone on its side. **Not tried:** a real Proxmox server, "Wake the node", a real fingerprint, and consoles with the largest text.
