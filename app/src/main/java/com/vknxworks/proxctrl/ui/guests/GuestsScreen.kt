@@ -63,6 +63,7 @@ import com.vknxworks.proxctrl.ui.components.LocalBottomClearance
 import com.vknxworks.proxctrl.ui.components.PollWhileVisible
 import com.vknxworks.proxctrl.ui.components.StaleBanner
 import com.vknxworks.proxctrl.ui.components.TabTitle
+import com.vknxworks.proxctrl.ui.components.keyboardOnItsSide
 import com.vknxworks.proxctrl.ui.nav.GuestRoute
 import com.vknxworks.proxctrl.ui.nav.LocalNavigator
 import com.vknxworks.proxctrl.ui.theme.Gutter
@@ -129,7 +130,7 @@ fun GuestsScreen() {
                     onAction = { pendingAction = it },
                 )
             } else {
-                TabTitle(stringResource(R.string.tab_guests)) {
+                if (!keyboardOnItsSide()) TabTitle(stringResource(R.string.tab_guests)) {
                     IconButton(onClick = { searching = !searching; if (!searching) filter = filter.copy(query = "") }) {
                         Icon(if (searching) Icons.Outlined.Close else Icons.Outlined.Search, stringResource(if (searching) R.string.close_search else R.string.search))
                     }
