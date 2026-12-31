@@ -111,6 +111,7 @@ import com.vknxworks.proxctrl.ui.components.formatCores
 import com.vknxworks.proxctrl.ui.components.formatUptime
 import com.vknxworks.proxctrl.ui.components.percent
 import com.vknxworks.proxctrl.ui.components.usageColor
+import com.vknxworks.proxctrl.ui.components.showNow
 import com.vknxworks.proxctrl.ui.nav.ConsoleRoute
 import com.vknxworks.proxctrl.ui.nav.LocalNavigator
 import com.vknxworks.proxctrl.ui.theme.Gutter
@@ -438,11 +439,12 @@ fun GuestScreen(node: String, type: String, vmid: Int) {
                     val result = cl.power(g, action)
                     val label = context.getString(action.label())
                     val e = result.error
-                    snackbar.showSnackbar(
+                    val message =
                         if (e == null) context.getString(R.string.power_started, g.name.ifBlank { g.vmid.toString() }, label)
                         else if (e is PveError.NoAnswer) errorMessage(context, e, server?.host.orEmpty())
-                        else context.getString(R.string.power_failed, label) + ": " + errorMessage(context, e, server?.host.orEmpty(), server?.auth),
-                    )
+                        else context.getString(R.string.power_failed, label) + ": " + errorMessage(context, e, server?.host.orEmpty(), server?.auth)
+                    // On its own: the new state doesn't wait until the message is gone.
+                    scope.launch { snackbar.showNow(message) }
                     // Pick up the new state quickly instead of waiting for the next poll.
                     repeat(3) {
                         delay(1_500)
@@ -657,11 +659,11 @@ fun GuestScreen(node: String, type: String, vmid: Int) {
                         GuestApi.setNotes(cl, ref, text, config?.digest)
                         editingNotes = false
                         configVersion++
-                        snackbar.showSnackbar(context.getString(R.string.notes_saved))
+                        snackbar.showNow(context.getString(R.string.notes_saved))
                     } catch (e: PveError) {
                         editingNotes = false
                         val conflict = (e as? PveError.Server)?.detail?.contains("modified", ignoreCase = true) == true
-                        snackbar.showSnackbar(
+                        snackbar.showNow(
                             if (conflict) context.getString(R.string.notes_conflict)
                             else errorMessage(context, e, server?.host.orEmpty(), server?.auth),
                         )
