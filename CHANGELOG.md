@@ -11,6 +11,9 @@ Not checked on a phone yet.
 ### Fixed
 - A field low on a page no longer ends up behind the keyboard: the password or the token secret when you add a server, and the command on a guest's agent page.
 - With the phone on its side and the keyboard open, a question with a field to type in shows the field, and its buttons can be scrolled to.
+- With the phone on its side and the keyboard open, the title of the list of guests makes room for its search field.
+- After you start, stop or reboot a guest, its page shows the new state at once. It waited until the message at the bottom was gone.
+- A new message at the bottom of a page shows at once instead of waiting for the ones before it.
 
 ## v1.19.5 (2026-12-30)
 
