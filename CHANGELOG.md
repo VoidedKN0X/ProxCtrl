@@ -6,7 +6,13 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v1.19.6 (2026-12-31)
 
-Not checked on a phone yet.
+Checked before this release was published, with stand-in servers and made-up guests and test builds shrunk like the released one, without a crash of ProxCtrl.
+
+**On a Samsung Galaxy S9:** the update from 1.19.5 with the app lock on, where the PIN and the login were kept, also after a restart; a wrong PIN, the PIN page on its side, and Cancel and Back while the lock is saved; the password or token field when you add a server and the command on a guest's agent page, upright and on its side; a guest's notes and a snapshot's description typed on its side in English and in German with the largest text, sent, and still there when the phone was turned; the search in the list of guests on its side; and guests shut down and started, also two right after each other.
+
+**On an Android emulator:** the same questions and searches, also in German with the largest text.
+
+**Not tried:** a real Proxmox server, a real fingerprint, and a phone that is really full.
 
 ### Fixed
 - A field low on a page no longer ends up behind the keyboard: the password or the token secret when you add a server, and the command on a guest's agent page.
