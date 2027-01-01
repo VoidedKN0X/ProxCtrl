@@ -200,7 +200,7 @@ internal fun EditResourcesDialog(
                     value = memory,
                     onValueChange = { memory = it.take(12) },
                     label = { Text(stringResource(R.string.res_memory_mib)) },
-                    supportingText = { (wholeHint(memory) ?: least?.let { stringResource(R.string.res_balloon_least, formatMiB(it)) } ?: m?.let(::formatMiB))?.let { Text(it) } },
+                    supportingText = { (wholeHint(memory) ?: least?.let { stringResource(R.string.res_balloon_least, it) } ?: m?.let(::formatMiB))?.let { Text(it) } },
                     enabled = canMemory,
                     isError = !memOk,
                     singleLine = true,

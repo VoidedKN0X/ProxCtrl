@@ -636,7 +636,7 @@
     <string name="res_edit_cpu_memory">Modifier les cœurs et la mémoire</string>
     <string name="res_cores_all">Tous les cœurs du nœud</string>
     <string name="res_cores_all_hint">Vide : tous les cœurs du nœud</string>
-    <string name="res_balloon_least">Le ballooning demande au moins %1$s. Proxmox refuse moins.</string>
+    <string name="res_balloon_least">Le ballooning demande au moins %1$d Mio. Proxmox refuse moins.</string>
     <string name="res_cores_label">Cœurs</string>
     <string name="res_cores_per_socket">Cœurs par socket</string>
     <string name="res_memory_mib">Mémoire (Mio)</string>

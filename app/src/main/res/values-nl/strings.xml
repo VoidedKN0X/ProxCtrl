@@ -601,7 +601,7 @@
     <string name="res_edit_cpu_memory">Cores en geheugen wijzigen</string>
     <string name="res_cores_all">Alle cores van de node</string>
     <string name="res_cores_all_hint">Leeg: alle cores van de node</string>
-    <string name="res_balloon_least">Ballooning heeft minstens %1$s nodig. Minder weigert Proxmox.</string>
+    <string name="res_balloon_least">Ballooning heeft minstens %1$d MiB nodig. Minder weigert Proxmox.</string>
     <string name="res_cores_label">Cores</string>
     <string name="res_cores_per_socket">Cores per socket</string>
     <string name="res_memory_mib">Geheugen (MiB)</string>

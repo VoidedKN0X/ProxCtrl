@@ -702,7 +702,7 @@
     <string name="res_edit_cpu_memory">Edit cores and memory</string>
     <string name="res_cores_all">All of the node\'s cores</string>
     <string name="res_cores_all_hint">Empty: all of the node\'s cores</string>
-    <string name="res_balloon_least">Ballooning needs at least %1$s. Proxmox refuses less.</string>
+    <string name="res_balloon_least">Ballooning needs at least %1$d MiB. Proxmox refuses less.</string>
     <string name="res_cores_label">Cores</string>
     <string name="res_cores_per_socket">Cores per socket</string>
     <string name="res_memory_mib">Memory (MiB)</string>
