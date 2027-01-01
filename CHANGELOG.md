@@ -4,6 +4,14 @@ What changed in each ProxCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.19.7 (2027-01-01)
+
+Not checked on a phone yet.
+
+### Fixed
+- **A number is kept as you type it.** A field for a whole number left out every sign that isn't a digit, so growing a disk by "1.5" GiB would have grown it by 15, and a grown disk can't be made smaller again. Now the field is marked, says why, and the button waits until it's right. This goes for a new VM or container, processor and memory, growing a disk, the speed limit when moving one, the ID of a guest or a clone, VLAN tags and the port to wake a computer.
+- A panel from the bottom that is almost as tall as the screen could stick, with the phone on its side and large text: no tap and no Back closed it. It keeps a fixed distance from the top now.
+
 ## v1.19.6 (2026-12-31)
 
 Checked before this release was published, with stand-in servers and made-up guests and test builds shrunk like the released one, without a crash of ProxCtrl.
