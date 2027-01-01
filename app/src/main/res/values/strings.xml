@@ -1244,6 +1244,7 @@
     <string name="create_node">Node</string>
     <string name="create_id">ID</string>
     <string name="create_id_range">IDs start at 100</string>
+    <string name="whole_only">Whole numbers only</string>
     <string name="create_type">Type</string>
     <string name="create_storage_free">%1$s · %2$s free</string>
     <string name="create_storage_not_allowed">Greyed-out storages need Datastore.AllocateSpace for your sign-in.</string>

@@ -1065,6 +1065,7 @@
     <string name="create_step_system">Systeem</string>
     <string name="create_step_confirm">Bevestigen</string>
     <string name="create_id_range">ID\'s beginnen bij 100</string>
+    <string name="whole_only">Alleen hele getallen</string>
     <string name="create_storage_free">%1$s · %2$s vrij</string>
     <string name="create_storage_not_allowed">Voor grijze opslag heeft je aanmelding Datastore.AllocateSpace nodig.</string>
     <string name="create_no_storage">Geen enkele actieve opslag op deze node kan dit bevatten.</string>

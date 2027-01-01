@@ -132,7 +132,7 @@ internal fun WizardField(
         label = { Text(label) },
         placeholder = if (placeholder != null) { { Text(placeholder) } } else null,
         isError = isError,
-        supportingText = if (supporting != null) { { Text(supporting) } } else null,
+        supportingText = ((if (number) wholeHint(value) else null) ?: supporting)?.let { { Text(it) } },
         singleLine = singleLine,
         minLines = minLines,
         visualTransformation = visualTransformation,
@@ -222,6 +222,13 @@ internal fun NodeChips(nodes: List<String>, node: String, onNode: (String) -> Un
     WizardChips(nodes.map { it to it }, node, onNode)
 }
 
+/** A whole number as it was typed, or null. Nothing is left out of it: 1.5 is no number here and never becomes 15. */
+internal fun whole(text: String, range: LongRange): Long? = text.trim().toLongOrNull()?.takeIf { it in range }
+
+/** Why a field for a whole number is marked, when what is typed isn't one. */
+@Composable
+internal fun wholeHint(text: String): String? = if (text.isNotBlank() && text.trim().toLongOrNull() == null) stringResource(R.string.whole_only) else null
+
 /** The guest ID field: the next free ID is filled in, and an ID already in use is flagged. */
 @Composable
 internal fun IdField(client: PveClient?, id: String, onId: (String) -> Unit, onValid: (Boolean) -> Unit) {
@@ -230,7 +237,7 @@ internal fun IdField(client: PveClient?, id: String, onId: (String) -> Unit, onV
         if (id.isBlank()) runCatching { ResourcesApi.nextId(cl) }.getOrNull()?.let { onId(it.toString()) }
     }
     var taken by remember { mutableStateOf(false) }
-    val n = id.toIntOrNull()
+    val n = whole(id, 0L..999_999_999L)?.toInt()
     LaunchedEffect(n) {
         val cl = client ?: return@LaunchedEffect
         taken = n != null && !ResourcesApi.isIdFree(cl, n)
@@ -239,7 +246,7 @@ internal fun IdField(client: PveClient?, id: String, onId: (String) -> Unit, onV
     LaunchedEffect(ok) { onValid(ok) }
     WizardField(
         value = id,
-        onValueChange = { onId(it.filter(Char::isDigit).take(9)) },
+        onValueChange = { onId(it.take(12)) },
         label = stringResource(R.string.create_id),
         isError = id.isNotEmpty() && !ok,
         supporting = when {
@@ -312,7 +319,7 @@ internal fun CreateErrorCard(message: String?, forbidden: Boolean, unknown: Bool
 /** Checks for the inputs both wizards share. */
 internal object CreateChecks {
     fun dnsName(s: String): Boolean = s.trim().length in 1..255 && CreateApi.DNS_NAME.matches(s.trim())
-    fun vlan(s: String): Boolean = s.isBlank() || (s.toIntOrNull() ?: 0) in 1..4094
+    fun vlan(s: String): Boolean = s.isBlank() || whole(s, 1L..4094L) != null
     fun bridge(s: String): Boolean = Regex("^[A-Za-z0-9_.-]{1,15}$").matches(s.trim())
     fun ipv4Cidr(s: String): Boolean = CreateApi.IPV4_CIDR.matches(s.trim()) && octetsOk(s.trim().substringBefore('/'))
     fun ipv4(s: String): Boolean = CreateApi.IPV4.matches(s.trim()) && octetsOk(s.trim())

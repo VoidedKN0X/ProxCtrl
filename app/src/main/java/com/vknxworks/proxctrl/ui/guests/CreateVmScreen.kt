@@ -140,26 +140,31 @@ fun CreateVmScreen() {
 
     val diskInfo = imageStorages?.firstOrNull { it.id == diskStorage }
     val diskIsFile = diskInfo?.let(CreateApi::isFileStorage) == true
-    val mem = memory.toLongOrNull()
-    val balloonMinVal = balloonMin.toLongOrNull()
+    val mem = whole(memory, 16L..99_999_999L)
+    val balloonMinVal = whole(balloonMin, 1L..99_999_999L)
     val systemOk = !ovmf || efiStorage != null
-    val diskOk = diskStorage != null && (diskGiB.toIntOrNull() ?: 0) in 1..131072
-    val cpuOk = (sockets.toIntOrNull() ?: 0) in 1..4 && (cores.toIntOrNull() ?: 0) in 1..512 && Regex("^[A-Za-z0-9_.+-]+$").matches(cpuType.trim())
-    val memOk = mem != null && mem >= 16 && (!ballooning || balloonMin.isBlank() || (balloonMinVal != null && balloonMinVal in 1..mem))
+    val disk = whole(diskGiB, 1L..131_072L)?.toInt()
+    val socketCount = whole(sockets, 1L..4L)?.toInt()
+    val coreCount = whole(cores, 1L..512L)?.toInt()
+    val diskOk = diskStorage != null && disk != null
+    val cpuOk = socketCount != null && coreCount != null && Regex("^[A-Za-z0-9_.+-]+$").matches(cpuType.trim())
+    val memOk = mem != null && (!ballooning || balloonMin.isBlank() || (balloonMinVal != null && balloonMinVal in 1..mem))
     val netOk = CreateChecks.bridge(bridge) && CreateChecks.vlan(vlan)
     val nameOk = name.isBlank() || CreateChecks.dnsName(name)
 
     fun spec(): VmSpec? {
-        val id = vmid.toIntOrNull() ?: return null
+        val id = whole(vmid, 100L..999_999_999L)?.toInt() ?: return null
         val ds = diskStorage ?: return null
+        // A number that can't be read never becomes another one: without all of them there is nothing to make.
+        if (disk == null || socketCount == null || coreCount == null || mem == null) return null
         return VmSpec(
             node = node, vmid = id, name = name, osType = osType, iso = iso,
             ovmf = ovmf, efiStorage = if (ovmf) efiStorage else null, preEnrolledKeys = preEnrolled, tpm = ovmf && tpm,
-            q35 = q35, scsiHw = scsiHw, diskBus = diskBus, storage = ds, diskGiB = diskGiB.toIntOrNull() ?: 32,
+            q35 = q35, scsiHw = scsiHw, diskBus = diskBus, storage = ds, diskGiB = disk,
             diskFormat = if (diskIsFile) diskFormat else null,
-            sockets = sockets.toIntOrNull() ?: 1, cores = cores.toIntOrNull() ?: 1, cpuType = cpuType.trim(),
-            memoryMiB = mem ?: 2048, ballooning = ballooning, balloonMinMiB = if (ballooning) balloonMinVal else null,
-            nicModel = nicModel, nic = NicSpec(bridge.trim(), vlan.toIntOrNull(), firewall), agent = agent, start = start,
+            sockets = socketCount, cores = coreCount, cpuType = cpuType.trim(),
+            memoryMiB = mem, ballooning = ballooning, balloonMinMiB = if (ballooning) balloonMinVal else null,
+            nicModel = nicModel, nic = NicSpec(bridge.trim(), whole(vlan, 1L..4094L)?.toInt(), firewall), agent = agent, start = start,
         )
     }
 
@@ -272,8 +277,8 @@ fun CreateVmScreen() {
                 WizardLabel(stringResource(R.string.create_disk_storage))
                 StorageChips(imageStorages, diskStorage, allowed = { c.sessions.canWrite("/storage/$it", CreateApi.PRIV_SPACE) }) { diskStorage = it }
                 WizardField(
-                    diskGiB, { diskGiB = it.filter(Char::isDigit).take(6) }, stringResource(R.string.create_disk_size),
-                    isError = (diskGiB.toIntOrNull() ?: 0) !in 1..131072, number = true,
+                    diskGiB, { diskGiB = it.take(12) }, stringResource(R.string.create_disk_size),
+                    isError = disk == null, number = true,
                 )
                 if (diskIsFile) {
                     WizardLabel(stringResource(R.string.create_disk_format))
@@ -283,19 +288,19 @@ fun CreateVmScreen() {
                 }
             }
             4 -> {
-                WizardField(sockets, { sockets = it.filter(Char::isDigit).take(1) }, stringResource(R.string.create_sockets), isError = (sockets.toIntOrNull() ?: 0) !in 1..4, number = true)
-                WizardField(cores, { cores = it.filter(Char::isDigit).take(3) }, stringResource(R.string.res_cores_per_socket), isError = (cores.toIntOrNull() ?: 0) !in 1..512, number = true)
+                WizardField(sockets, { sockets = it.take(12) }, stringResource(R.string.create_sockets), isError = socketCount == null, number = true)
+                WizardField(cores, { cores = it.take(12) }, stringResource(R.string.res_cores_per_socket), isError = coreCount == null, number = true)
                 WizardLabel(stringResource(R.string.create_cpu_type))
                 WizardChips(CPU_TYPES.map { it to it }, cpuType, { cpuType = it })
                 WizardField(cpuType, { cpuType = it.trim().take(64) }, stringResource(R.string.create_cpu_type_custom), isError = !cpuOk && cpuType.isNotEmpty(), supporting = stringResource(R.string.create_cpu_type_hint))
             }
             5 -> {
-                WizardField(memory, { memory = it.filter(Char::isDigit).take(8) }, stringResource(R.string.res_memory_mib), isError = (mem ?: 0) < 16, supporting = mem?.let(::formatMiB), number = true)
+                WizardField(memory, { memory = it.take(12) }, stringResource(R.string.res_memory_mib), isError = mem == null, supporting = mem?.let(::formatMiB), number = true)
                 WizardChips(listOf(1024L, 2048L, 4096L, 8192L, 16384L).map { it.toString() to formatMiB(it) }, memory, { memory = it })
                 WizardSwitch(stringResource(R.string.create_ballooning), stringResource(R.string.create_ballooning_hint), ballooning) { ballooning = it }
                 if (ballooning) {
                     WizardField(
-                        balloonMin, { balloonMin = it.filter(Char::isDigit).take(8) }, stringResource(R.string.create_balloon_min),
+                        balloonMin, { balloonMin = it.take(12) }, stringResource(R.string.create_balloon_min),
                         isError = balloonMin.isNotEmpty() && (balloonMinVal == null || mem == null || balloonMinVal !in 1..mem),
                         supporting = stringResource(R.string.create_balloon_min_hint), number = true,
                     )

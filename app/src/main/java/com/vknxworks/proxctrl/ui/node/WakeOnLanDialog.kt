@@ -85,7 +85,7 @@ internal fun WakeOnLanDialog(
                 val portField = @Composable { m: Modifier ->
                     CtrlTextField(
                         value = port,
-                        onValueChange = { v -> port = v.filter(Char::isDigit).take(5) },
+                        onValueChange = { port = it.take(12) },
                         singleLine = true,
                         label = { Text(stringResource(R.string.node_wol_port)) },
                         isError = !portOk,

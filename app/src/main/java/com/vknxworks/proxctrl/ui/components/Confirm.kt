@@ -42,6 +42,8 @@ fun TypedConfirmDialog(
     onConfirm: () -> Unit,
     icon: ImageVector = Icons.Outlined.Warning,
     extra: (@Composable () -> Unit)? = null,
+    /** False while something in [extra] still has to be filled in. */
+    ready: Boolean = true,
 ) {
     // A confirmation of something that can't be undone: no other app's floating window over it.
     ShieldScreen(sensitiveData = false)
@@ -75,8 +77,8 @@ fun TypedConfirmDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onConfirm, enabled = matches) {
-                Text(confirmLabel, color = if (matches) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f))
+            TextButton(onClick = onConfirm, enabled = matches && ready) {
+                Text(confirmLabel, color = if (matches && ready) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f))
             }
         },
         dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },

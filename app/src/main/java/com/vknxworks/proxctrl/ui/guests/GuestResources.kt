@@ -166,12 +166,12 @@ internal fun EditResourcesDialog(
     var cores by remember { mutableStateOf(res.cores.toString()) }
     var memory by remember { mutableStateOf(res.memoryMiB.toString()) }
     var swap by remember { mutableStateOf(res.swapMiB?.toString().orEmpty()) }
-    val c = cores.toIntOrNull()
-    val m = memory.toLongOrNull()
-    val s = if (type == GuestType.LXC) swap.toLongOrNull() else null
-    val coresOk = c != null && c in 1..512
-    val memOk = m != null && m >= 16
-    val swapOk = type != GuestType.LXC || (s != null && s >= 0)
+    val c = whole(cores, 1L..512L)?.toInt()
+    val m = whole(memory, 16L..99_999_999L)
+    val s = if (type == GuestType.LXC) whole(swap, 0L..99_999_999L) else null
+    val coresOk = c != null
+    val memOk = m != null
+    val swapOk = type != GuestType.LXC || s != null
     val changed = c != res.cores || m != res.memoryMiB || (type == GuestType.LXC && s != res.swapMiB)
     CtrlDialog(
         onDismissRequest = onDismiss,
@@ -180,8 +180,9 @@ internal fun EditResourcesDialog(
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 CtrlTextField(
                     value = cores,
-                    onValueChange = { cores = it.filter(Char::isDigit).take(3) },
+                    onValueChange = { cores = it.take(12) },
                     label = { Text(stringResource(if (type == GuestType.QEMU && res.sockets > 1) R.string.res_cores_per_socket else R.string.res_cores_label)) },
+                    supportingText = wholeHint(cores)?.let { { Text(it) } },
                     enabled = canCpu,
                     isError = !coresOk,
                     singleLine = true,
@@ -191,9 +192,9 @@ internal fun EditResourcesDialog(
                 Spacer(Modifier.height(8.dp))
                 CtrlTextField(
                     value = memory,
-                    onValueChange = { memory = it.filter(Char::isDigit).take(8) },
+                    onValueChange = { memory = it.take(12) },
                     label = { Text(stringResource(R.string.res_memory_mib)) },
-                    supportingText = { m?.let { Text(formatMiB(it)) } },
+                    supportingText = { (wholeHint(memory) ?: m?.let(::formatMiB))?.let { Text(it) } },
                     enabled = canMemory,
                     isError = !memOk,
                     singleLine = true,
@@ -214,9 +215,9 @@ internal fun EditResourcesDialog(
                     Spacer(Modifier.height(8.dp))
                     CtrlTextField(
                         value = swap,
-                        onValueChange = { swap = it.filter(Char::isDigit).take(8) },
+                        onValueChange = { swap = it.take(12) },
                         label = { Text(stringResource(R.string.res_swap_mib)) },
-                        supportingText = { s?.let { Text(formatMiB(it)) } },
+                        supportingText = { (wholeHint(swap) ?: s?.let(::formatMiB))?.let { Text(it) } },
                         enabled = canMemory,
                         isError = !swapOk,
                         singleLine = true,
@@ -232,7 +233,7 @@ internal fun EditResourcesDialog(
         },
         confirmButton = {
             TextButton(
-                onClick = { onSave(c ?: res.cores, m ?: res.memoryMiB, s) },
+                onClick = { if (c != null && m != null) onSave(c, m, s) },
                 enabled = coresOk && memOk && swapOk && changed,
             ) { Text(stringResource(R.string.save)) }
         },
@@ -299,7 +300,7 @@ internal fun TagsDialog(initial: List<String>, colors: TagColors, onDismiss: () 
 @Composable
 internal fun GrowDiskDialog(vmid: Int, disk: GuestDisk, onDismiss: () -> Unit, onGrow: (Int) -> Unit) {
     var add by remember { mutableStateOf("") }
-    val gib = add.toIntOrNull()?.takeIf { it in 1..65536 }
+    val gib = whole(add, 1L..65_536L)?.toInt()
     val newSize = (disk.size ?: 0L) + (gib ?: 0) * 1024L * MIB
     TypedConfirmDialog(
         title = stringResource(R.string.res_grow_title, disk.key),
@@ -311,9 +312,10 @@ internal fun GrowDiskDialog(vmid: Int, disk: GuestDisk, onDismiss: () -> Unit, o
             Column {
                 CtrlTextField(
                     value = add,
-                    onValueChange = { add = it.filter(Char::isDigit).take(5) },
+                    onValueChange = { add = it.take(12) },
                     label = { Text(stringResource(R.string.res_grow_by)) },
-                    supportingText = { if (gib != null) Text(stringResource(R.string.res_grow_new_size, formatBytes(newSize))) },
+                    supportingText = { (wholeHint(add) ?: if (gib != null) stringResource(R.string.res_grow_new_size, formatBytes(newSize)) else null)?.let { Text(it) } },
+                    isError = add.isNotEmpty() && gib == null,
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth(),
@@ -321,6 +323,7 @@ internal fun GrowDiskDialog(vmid: Int, disk: GuestDisk, onDismiss: () -> Unit, o
                 Text(stringResource(R.string.res_grow_warning), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             }
         },
+        ready = gib != null,
         onDismiss = onDismiss,
         onConfirm = { gib?.let(onGrow) },
     )
@@ -351,7 +354,7 @@ internal fun CloneDialog(
         storages = runCatching { BackupApi.storages(cl, ref.node, if (ref.type == GuestType.LXC) "rootdir" else "images") }
             .getOrDefault(emptyList()).filter { it.active && c.sessions.canWrite("/storage/${it.id}", BackupApi.STORAGE_PRIV) }
     }
-    val id = newId.toIntOrNull()
+    val id = whole(newId, 0L..999_999_999L)?.toInt()
     LaunchedEffect(id) {
         val cl = client ?: return@LaunchedEffect
         idTaken = id != null && !ResourcesApi.isIdFree(cl, id)
@@ -367,10 +370,10 @@ internal fun CloneDialog(
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 CtrlTextField(
                     value = newId,
-                    onValueChange = { newId = it.filter(Char::isDigit).take(9) },
+                    onValueChange = { newId = it.take(12) },
                     label = { Text(stringResource(R.string.clone_new_id)) },
                     isError = !idOk,
-                    supportingText = { if (idTaken) Text(stringResource(R.string.clone_id_taken)) },
+                    supportingText = { (wholeHint(newId) ?: if (idTaken) stringResource(R.string.clone_id_taken) else null)?.let { Text(it) } },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth(),

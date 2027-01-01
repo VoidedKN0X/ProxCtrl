@@ -167,8 +167,12 @@ fun CreateLxcScreen() {
     val passwordOk = password.isEmpty() || (password.length >= 5 && password == password2)
     val keysOk = sshKeys.lines().map { it.trim() }.filter { it.isNotEmpty() }.all { it.startsWith("ssh-") || it.startsWith("ecdsa-") || it.startsWith("sk-") }
     val loginOk = passwordOk && keysOk && (password.isNotEmpty() || sshKeys.isNotBlank())
-    val diskOk = diskStorage != null && (diskGiB.toIntOrNull() ?: 0) in 1..65536
-    val cpuOk = (cores.toIntOrNull() ?: 0) in 1..512 && (memory.toLongOrNull() ?: 0) >= 16 && swap.toLongOrNull() != null
+    val disk = whole(diskGiB, 1L..65_536L)?.toInt()
+    val coreCount = whole(cores, 1L..512L)?.toInt()
+    val mem = whole(memory, 16L..99_999_999L)
+    val swapMem = whole(swap, 0L..99_999_999L)
+    val diskOk = diskStorage != null && disk != null
+    val cpuOk = coreCount != null && mem != null && swapMem != null
     val netOk = CreateChecks.bridge(bridge) && CreateChecks.vlan(vlan) &&
         (ipv4 != Ipv4Mode.STATIC || (CreateChecks.ipv4Cidr(ipv4Cidr) && (ipv4Gw.isBlank() || CreateChecks.ipv4(ipv4Gw)))) &&
         (ipv6 != Ipv6Mode.STATIC || (CreateChecks.ipv6Cidr(ipv6Cidr) && (ipv6Gw.isBlank() || CreateChecks.ipv6(ipv6Gw))))
@@ -176,13 +180,15 @@ fun CreateLxcScreen() {
 
     fun spec(): LxcSpec? {
         val t = template ?: return null
-        val id = vmid.toIntOrNull() ?: return null
+        val id = whole(vmid, 100L..999_999_999L)?.toInt() ?: return null
         val ds = diskStorage ?: return null
+        // A number that can't be read never becomes another one: without all of them there is nothing to make.
+        if (disk == null || coreCount == null || mem == null || swapMem == null) return null
         return LxcSpec(
             node = node, vmid = id, hostname = hostname, template = t, password = password, sshKeys = sshKeys,
-            unprivileged = unprivileged, nesting = nesting, storage = ds, diskGiB = diskGiB.toIntOrNull() ?: 8,
-            cores = cores.toIntOrNull() ?: 1, memoryMiB = memory.toLongOrNull() ?: 512, swapMiB = swap.toLongOrNull() ?: 0,
-            nic = NicSpec(bridge.trim(), vlan.toIntOrNull(), firewall),
+            unprivileged = unprivileged, nesting = nesting, storage = ds, diskGiB = disk,
+            cores = coreCount, memoryMiB = mem, swapMiB = swapMem,
+            nic = NicSpec(bridge.trim(), whole(vlan, 1L..4094L)?.toInt(), firewall),
             ipv4 = ipv4, ipv4Cidr = ipv4Cidr, ipv4Gateway = ipv4Gw, ipv6 = ipv6, ipv6Cidr = ipv6Cidr, ipv6Gateway = ipv6Gw,
             dnsDomain = dnsDomain, dnsServers = dnsServers, start = start,
         )
@@ -328,22 +334,22 @@ fun CreateLxcScreen() {
                 StorageChips(diskStorages, diskStorage, allowed = { c.sessions.canWrite("/storage/$it", CreateApi.PRIV_SPACE) }) { diskStorage = it }
                 WizardField(
                     value = diskGiB,
-                    onValueChange = { diskGiB = it.filter(Char::isDigit).take(5) },
+                    onValueChange = { diskGiB = it.take(12) },
                     label = stringResource(R.string.create_disk_size),
-                    isError = (diskGiB.toIntOrNull() ?: 0) !in 1..65536,
+                    isError = disk == null,
                     number = true,
                 )
             }
             4 -> {
-                WizardField(cores, { cores = it.filter(Char::isDigit).take(3) }, stringResource(R.string.res_cores_label), isError = (cores.toIntOrNull() ?: 0) !in 1..512, number = true)
+                WizardField(cores, { cores = it.take(12) }, stringResource(R.string.res_cores_label), isError = coreCount == null, number = true)
                 WizardField(
-                    memory, { memory = it.filter(Char::isDigit).take(8) }, stringResource(R.string.res_memory_mib),
-                    isError = (memory.toLongOrNull() ?: 0) < 16, supporting = memory.toLongOrNull()?.let(::formatMiB), number = true,
+                    memory, { memory = it.take(12) }, stringResource(R.string.res_memory_mib),
+                    isError = mem == null, supporting = mem?.let(::formatMiB), number = true,
                 )
                 WizardChips(listOf(512L, 1024L, 2048L, 4096L, 8192L).map { it.toString() to formatMiB(it) }, memory, { memory = it })
                 WizardField(
-                    swap, { swap = it.filter(Char::isDigit).take(8) }, stringResource(R.string.res_swap_mib),
-                    isError = swap.toLongOrNull() == null, supporting = swap.toLongOrNull()?.let(::formatMiB), number = true,
+                    swap, { swap = it.take(12) }, stringResource(R.string.res_swap_mib),
+                    isError = swapMem == null, supporting = swapMem?.let(::formatMiB), number = true,
                 )
             }
             5 -> {
@@ -426,7 +432,7 @@ internal fun NetworkFields(
         WizardField(bridge, { onBridge(it.trim().take(15)) }, stringResource(R.string.create_bridge), isError = !CreateChecks.bridge(bridge), supporting = stringResource(R.string.create_bridge_hint))
     }
     WizardField(
-        vlan, { onVlan(it.filter(Char::isDigit).take(4)) }, stringResource(R.string.create_vlan),
+        vlan, { onVlan(it.take(12)) }, stringResource(R.string.create_vlan),
         isError = !CreateChecks.vlan(vlan), supporting = stringResource(R.string.create_vlan_hint), number = true,
     )
     WizardSwitch(stringResource(R.string.create_firewall), stringResource(R.string.create_firewall_hint), firewall, onChange = onFirewall)

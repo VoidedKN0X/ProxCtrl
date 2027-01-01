@@ -1145,6 +1145,7 @@
     <string name="create_node">Node</string>
     <string name="create_id">ID</string>
     <string name="create_id_range">IDs beginnen bei 100</string>
+    <string name="whole_only">Nur ganze Zahlen</string>
     <string name="create_type">Typ</string>
     <string name="create_storage_free">%1$s · %2$s frei</string>
     <string name="create_storage_not_allowed">Ausgegraute Speicher brauchen Datastore.AllocateSpace für deine Anmeldung.</string>

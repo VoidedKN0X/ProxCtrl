@@ -25,6 +25,7 @@ import com.vknxworks.proxctrl.R
 import com.vknxworks.proxctrl.data.guests.TagColors
 import com.vknxworks.proxctrl.data.settings.GuestSort
 import com.vknxworks.proxctrl.ui.components.TagChip
+import com.vknxworks.proxctrl.ui.components.panelTop
 
 @Composable
 fun SortFilterSheet(
@@ -40,7 +41,7 @@ fun SortFilterSheet(
     onDismiss: () -> Unit,
 ) {
     if (com.vknxworks.proxctrl.ui.components.LocalAppCovered.current) return
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surfaceContainer, shape = com.vknxworks.proxctrl.ui.components.CtrlSheetShape) {
+    ModalBottomSheet(modifier = panelTop(), onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surfaceContainer, shape = com.vknxworks.proxctrl.ui.components.CtrlSheetShape) {
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 24.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),

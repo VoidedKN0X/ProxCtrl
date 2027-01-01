@@ -78,7 +78,7 @@ internal fun MoveDiskDialog(
     val targetInfo = storages?.firstOrNull { it.id == target }
     // TPM state is always raw, so its format can't be picked.
     val fileTarget = ref.type == GuestType.QEMU && !disk.key.startsWith("tpmstate") && targetInfo?.let(CreateApi::isFileStorage) == true
-    val limitVal = limit.toIntOrNull()?.takeIf { it > 0 }
+    val limitVal = whole(limit, 1L..999_999L)?.toInt()
     val limitOk = limit.isBlank() || limitVal != null
     val deleteBlocked = deleteSource && hasSnapshots
 
@@ -139,9 +139,9 @@ internal fun MoveDiskDialog(
                 Spacer(Modifier.height(8.dp))
                 CtrlTextField(
                     value = limit,
-                    onValueChange = { limit = it.filter(Char::isDigit).take(6) },
+                    onValueChange = { limit = it.take(12) },
                     label = { Text(stringResource(R.string.move_bwlimit)) },
-                    supportingText = { Text(stringResource(R.string.move_bwlimit_hint)) },
+                    supportingText = { Text(wholeHint(limit) ?: stringResource(R.string.move_bwlimit_hint)) },
                     isError = !limitOk,
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
