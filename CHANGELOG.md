@@ -11,6 +11,9 @@ Not checked on a phone yet.
 ### Fixed
 - **A number is kept as you type it.** A field for a whole number left out every sign that isn't a digit, so growing a disk by "1.5" GiB would have grown it by 15, and a grown disk can't be made smaller again. Now the field is marked, says why, and the button waits until it's right. This goes for a new VM or container, processor and memory, growing a disk, the speed limit when moving one, the ID of a guest or a clone, VLAN tags and the port to wake a computer.
 - A panel from the bottom that is almost as tall as the screen could stick, with the phone on its side and large text: no tap and no Back closed it. It keeps a fixed distance from the top now.
+- A container without a limit on its cores says "All of the node's cores". It said "1 core", and a limit of 1 couldn't be saved.
+- Less memory than a VM's minimum for ballooning is marked, with that minimum. Proxmox refused it only after saving.
+- In light mode, a switch that is on is easier to see: a darker colour behind its white knob.
 
 ## v1.19.6 (2026-12-31)
 
