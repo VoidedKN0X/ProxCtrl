@@ -4,9 +4,9 @@ What changed in each ProxCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
-## v1.19.7 (2027-01-01)
+## v1.19.7 (2027-01-02)
 
-Not checked on a phone yet.
+Checked before this release was published, with a made-up Proxmox server on a computer and test copies shrunk like the released one that can't reach any other address, and without a crash of ProxCtrl. **On a Samsung Galaxy S9:** updated from 1.19.6 with the app lock on: the PIN and the sign-in were kept, a wrong PIN was refused, and the PIN page was whole on its side in three languages. A number with a point or a comma, like "1.5", typed key by key: the field was marked and nothing was sent, and a whole number typed after it arrived at the server as typed. This was done for a new VM (its ID, disk, cores, memory and VLAN tag), for a new container (disk, cores, memory and swap), for the cores, memory and swap of a guest, for a VM's ballooning minimum, for growing a disk, the speed limit for moving one and the ID of a clone. The port to wake a computer waited with "9.5" and was saved with 7; no computer was woken. A panel with choices, at four text sizes on its side and two upright: its last entry took a tap, and "Back" closed it. The switches in light and dark, with and without the wallpaper's colour; the switches and choices in Settings and Notifications, still as set after a restart. **On an Android emulator:** the middle entry of that panel in the same six views, and "Sort and filter". **Not tried:** a real Proxmox server, TalkBack, and a real finger.
 
 ### Fixed
 - **A number is kept as you type it.** A field for a whole number left out every sign that isn't a digit, so growing a disk by "1.5" GiB would have grown it by 15, and a grown disk can't be made smaller again. **If you have made a disk larger in ProxCtrl, look once at its size.** Now the field is marked, says why, and the button waits until it's right. This goes for a new VM or container, processor and memory, growing a disk, the speed limit when moving one, the ID of a guest or a clone, VLAN tags and the port to wake a computer.
