@@ -64,6 +64,25 @@ class GuestEditingTest {
         assertEquals("icmp-type", FirewallApi.ruleParams(RuleDraft.from(original).copy(proto = "tcp"), original)["delete"])
     }
 
+    private fun resources(type: GuestType, json: String) = ResourcesApi.parse(type, Json.parseToJsonElement(json).jsonObject)
+
+    @Test
+    fun `a container without cores has all of them, and one core can be set`() {
+        val all = resources(GuestType.LXC, """{"memory":1024,"digest":"d"}""")
+        assertTrue(all.allCores)
+        assertEquals(mapOf("cores" to "1", "digest" to "d"), ResourcesApi.cpuMemoryParams(GuestType.LXC, all, 1, 1024, 512))
+        assertEquals(mapOf("memory" to "2048", "digest" to "d"), ResourcesApi.cpuMemoryParams(GuestType.LXC, all, null, 2048, 512))
+    }
+
+    @Test
+    fun `cores that are set are sent only when changed, and a VM without them has one`() {
+        val set = resources(GuestType.LXC, """{"cores":1,"memory":1024}""")
+        assertFalse(set.allCores)
+        assertEquals(emptyMap<String, String>(), ResourcesApi.cpuMemoryParams(GuestType.LXC, set, 1, 1024, 512))
+        assertEquals(mapOf("cores" to "2"), ResourcesApi.cpuMemoryParams(GuestType.LXC, set, 2, 1024, 512))
+        assertFalse(resources(GuestType.QEMU, """{"memory":1024}""").allCores)
+    }
+
     @Test
     fun `moving one place`() {
         // Proxmox puts the rule in front of the one at "moveto": [a, b, c], a down -> moveto 2 -> [b, a, c].

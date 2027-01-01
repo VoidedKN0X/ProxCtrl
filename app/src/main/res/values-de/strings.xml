@@ -634,6 +634,9 @@
     <string name="res_vlan">VLAN %1$s</string>
     <string name="res_firewall_on">Firewall an</string>
     <string name="res_edit_cpu_memory">Kerne und Arbeitsspeicher bearbeiten</string>
+    <string name="res_cores_all">Alle Kerne der Node</string>
+    <string name="res_cores_all_hint">Leer: alle Kerne der Node</string>
+    <string name="res_balloon_least">Ballooning braucht mindestens %1$s. Weniger lehnt Proxmox ab.</string>
     <string name="res_cores_label">Kerne</string>
     <string name="res_cores_per_socket">Kerne pro Socket</string>
     <string name="res_memory_mib">Arbeitsspeicher (MiB)</string>

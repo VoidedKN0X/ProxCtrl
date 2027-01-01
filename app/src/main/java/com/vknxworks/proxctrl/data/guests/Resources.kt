@@ -41,6 +41,8 @@ data class GuestResources(
     val nics: List<GuestNic>,
     val tags: List<String>,
     val digest: String?,
+    /** Containers: no number of cores is set, so it may use all of the node's; [cores] says nothing then. */
+    val allCores: Boolean = false,
 )
 
 /** A guest's options the app shows read-only. Values are as Proxmox stores them. */
@@ -162,6 +164,7 @@ object ResourcesApi {
             nics = nics,
             tags = o.str("tags").orEmpty().split(';', ',', ' ').map { it.trim() }.filter { it.isNotEmpty() },
             digest = o.str("digest"),
+            allCores = type == GuestType.LXC && o.long("cores") == null,
         )
     }
 
@@ -181,16 +184,18 @@ object ResourcesApi {
 
     /**
      * Saves cores and memory (and swap for containers). Only changed values are sent. A running VM may
-     * take some changes only at its next restart (Proxmox keeps them as pending).
+     * take some changes only at its next restart (Proxmox keeps them as pending). [cores] null: left as they are.
      */
-    suspend fun setCpuMemory(client: PveClient, ref: GuestRef, current: GuestResources, cores: Int, memoryMiB: Long, swapMiB: Long?) {
-        val params = buildMap {
-            if (cores != current.cores) put("cores", cores.toString())
-            if (memoryMiB != current.memoryMiB) put("memory", memoryMiB.toString())
-            if (ref.type == GuestType.LXC && swapMiB != null && swapMiB != current.swapMiB) put("swap", swapMiB.toString())
-            if (!current.digest.isNullOrBlank()) put("digest", current.digest)
-        }
+    suspend fun setCpuMemory(client: PveClient, ref: GuestRef, current: GuestResources, cores: Int?, memoryMiB: Long, swapMiB: Long?) {
+        val params = cpuMemoryParams(ref.type, current, cores, memoryMiB, swapMiB)
         if (params.keys.any { it != "digest" }) client.put("${ref.base}/config", params)
+    }
+
+    fun cpuMemoryParams(type: GuestType, current: GuestResources, cores: Int?, memoryMiB: Long, swapMiB: Long?): Map<String, String> = buildMap {
+        if (cores != null && (current.allCores || cores != current.cores)) put("cores", cores.toString())
+        if (memoryMiB != current.memoryMiB) put("memory", memoryMiB.toString())
+        if (type == GuestType.LXC && swapMiB != null && swapMiB != current.swapMiB) put("swap", swapMiB.toString())
+        if (!current.digest.isNullOrBlank()) put("digest", current.digest)
     }
 
     suspend fun setTags(client: PveClient, ref: GuestRef, tags: List<String>, digest: String?) {

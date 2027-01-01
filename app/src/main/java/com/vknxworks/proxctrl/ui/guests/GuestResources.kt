@@ -83,6 +83,8 @@ internal fun ResourcesGroup(
     Group(stringResource(R.string.group_resources)) {
         val cpu = if (type == GuestType.QEMU && res.sockets > 1) {
             stringResource(R.string.res_cpu_sockets, pluralStringResource(R.plurals.count_sockets, res.sockets, res.sockets), pluralStringResource(R.plurals.count_cores, res.cores, res.cores), res.sockets * res.cores)
+        } else if (res.allCores) {
+            stringResource(R.string.res_cores_all)
         } else {
             pluralStringRes(R.plurals.res_cores, res.cores)
         }
@@ -161,18 +163,22 @@ internal fun EditResourcesDialog(
     canCpu: Boolean,
     canMemory: Boolean,
     onDismiss: () -> Unit,
-    onSave: (cores: Int, memoryMiB: Long, swapMiB: Long?) -> Unit,
+    onSave: (cores: Int?, memoryMiB: Long, swapMiB: Long?) -> Unit,
 ) {
-    var cores by remember { mutableStateOf(res.cores.toString()) }
+    var cores by remember { mutableStateOf(if (res.allCores) "" else res.cores.toString()) }
     var memory by remember { mutableStateOf(res.memoryMiB.toString()) }
     var swap by remember { mutableStateOf(res.swapMiB?.toString().orEmpty()) }
     val c = whole(cores, 1L..512L)?.toInt()
     val m = whole(memory, 16L..99_999_999L)
     val s = if (type == GuestType.LXC) whole(swap, 0L..99_999_999L) else null
-    val coresOk = c != null
-    val memOk = m != null
+    // Without a number set, an empty field leaves it that way.
+    val coresLeft = res.allCores && cores.isBlank()
+    val coresOk = c != null || coresLeft
+    // Proxmox refuses less memory than the VM's minimum for ballooning.
+    val least = res.balloonMiB?.takeIf { m != null && m != res.memoryMiB && m < it }
+    val memOk = m != null && least == null
     val swapOk = type != GuestType.LXC || s != null
-    val changed = c != res.cores || m != res.memoryMiB || (type == GuestType.LXC && s != res.swapMiB)
+    val changed = (if (res.allCores) c != null else c != res.cores) || m != res.memoryMiB || (type == GuestType.LXC && s != res.swapMiB)
     CtrlDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.res_edit_cpu_memory)) },
@@ -182,7 +188,7 @@ internal fun EditResourcesDialog(
                     value = cores,
                     onValueChange = { cores = it.take(12) },
                     label = { Text(stringResource(if (type == GuestType.QEMU && res.sockets > 1) R.string.res_cores_per_socket else R.string.res_cores_label)) },
-                    supportingText = wholeHint(cores)?.let { { Text(it) } },
+                    supportingText = (wholeHint(cores) ?: if (coresLeft) stringResource(R.string.res_cores_all_hint) else null)?.let { { Text(it) } },
                     enabled = canCpu,
                     isError = !coresOk,
                     singleLine = true,
@@ -194,7 +200,7 @@ internal fun EditResourcesDialog(
                     value = memory,
                     onValueChange = { memory = it.take(12) },
                     label = { Text(stringResource(R.string.res_memory_mib)) },
-                    supportingText = { (wholeHint(memory) ?: m?.let(::formatMiB))?.let { Text(it) } },
+                    supportingText = { (wholeHint(memory) ?: least?.let { stringResource(R.string.res_balloon_least, formatMiB(it)) } ?: m?.let(::formatMiB))?.let { Text(it) } },
                     enabled = canMemory,
                     isError = !memOk,
                     singleLine = true,
@@ -233,7 +239,7 @@ internal fun EditResourcesDialog(
         },
         confirmButton = {
             TextButton(
-                onClick = { if (c != null && m != null) onSave(c, m, s) },
+                onClick = { if (coresOk && m != null) onSave(c, m, s) },
                 enabled = coresOk && memOk && swapOk && changed,
             ) { Text(stringResource(R.string.save)) }
         },
