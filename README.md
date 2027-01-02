@@ -380,6 +380,8 @@ While the lock, PIN, **Confirm changes** or sign-in screen or a confirmation suc
 
 Found a security problem? Please don't open a public issue: [report it privately](https://github.com/VoidedKN0X/ProxCtrl/security/advisories/new). [SECURITY.md](SECURITY.md) says what counts, which versions get fixes and how releases are built and protected.
 
+**Certificate authorities:** ProxCtrl checks your servers' certificates with Android's own list and the ones you installed yourself in Android's settings, so a server with its own certificate authority works too. Only install a certificate authority you trust.
+
 ## How ProxCtrl is made
 
 ProxCtrl is a one-person project by VoidedKN0X (VKNXWorks). Much of the code is written with the help of AI (Claude, by Anthropic). I decide what the app does, review the changes and use the app myself. Every change is listed in the [changelog](CHANGELOG.md), and you can read every line of code here.
